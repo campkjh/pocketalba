@@ -1,0 +1,366 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(uuid())
+  role         String   @default("USER") // USER | BUSINESS | ADMIN
+  email        String   @unique
+  passwordHash String
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  businessProfile  BusinessProfile?
+  creditBalance    CreditBalance?
+  creditLogs       CreditLog[]
+  rechargeRequests RechargeRequest[]
+  banners          Banner[]
+  notifications    Notification[]
+  messages         Message[]
+  jobApplications  JobApplication[]
+  couponUsages     CouponUsage[]
+  shorts           Short[]
+  shortLikes       ShortLike[]
+}
+
+model BusinessProfile {
+  id                    String    @id @default(uuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id])
+  phone                 String    @unique
+  emailId               String
+  emailDomain           String
+  dateOfBirth           DateTime?
+  gender                String?
+  industry              String
+  businessName          String?
+  businessRegNumber     String?
+  businessAddress       String?
+  businessAddressDetail String?
+  contactNumber         String?
+  kakaoId               String
+  lineId                String
+  wechatId              String
+  telegramId            String
+  referralCode          String?
+  level                 String    @default("BRONZE")
+  totalCharged          Int       @default(0)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  jobPosts     JobPost[]
+  jumpSettings JumpSetting[]
+  mapSetting   MapSetting?
+}
+
+// ─── Jobs ────────────────────────────────────────────────────────────────────
+
+model JobPost {
+  id                String          @id @default(uuid())
+  businessProfileId String
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  title             String
+  salaryType        String
+  salaryMin         Int?
+  salaryMax         Int?
+  mainImage         String?
+  employmentType    String
+  regionCity        String
+  regionDetail      String
+  industry          String
+  description       String
+  status            String          @default("DRAFT")
+  jumpedAt          DateTime?
+  rejectionReason   String?
+  durationDays      Int             @default(14)
+  creditCost        Int             @default(100)
+  expiresAt         DateTime?
+  viewCount         Int             @default(0)
+  clickCount        Int             @default(0)
+  applicationCount  Int             @default(0)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  companyImages JobCompanyImage[]
+  applications  JobApplication[]
+  creditLogs    CreditLog[]
+  keywords      JobPostKeyword[]
+  benefits      JobPostBenefit[]
+  stats         JobStat[]
+  jumpSetting   JumpSetting?
+}
+
+model JobCompanyImage {
+  id        String  @id @default(uuid())
+  jobPostId String
+  jobPost   JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int     @default(0)
+}
+
+model JobApplication {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  jobPostId String
+  jobPost   JobPost  @relation(fields: [jobPostId], references: [id])
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobPostId])
+}
+
+// ─── Keywords ────────────────────────────────────────────────────────────────
+
+model Keyword {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  type      String   // JOB | BENEFIT
+  isActive  Boolean  @default(true)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  jobPostKeywords JobPostKeyword[]
+  jobPostBenefits JobPostBenefit[]
+}
+
+model JobPostKeyword {
+  id        String  @id @default(uuid())
+  jobPostId String
+  jobPost   JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  keywordId String
+  keyword   Keyword @relation(fields: [keywordId], references: [id])
+
+  @@unique([jobPostId, keywordId])
+}
+
+model JobPostBenefit {
+  id        String  @id @default(uuid())
+  jobPostId String
+  jobPost   JobPost @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  keywordId String
+  keyword   Keyword @relation(fields: [keywordId], references: [id])
+
+  @@unique([jobPostId, keywordId])
+}
+
+// ─── Jump ────────────────────────────────────────────────────────────────────
+
+model JumpSetting {
+  id                String          @id @default(uuid())
+  jobPostId         String          @unique
+  jobPost           JobPost         @relation(fields: [jobPostId], references: [id])
+  businessProfileId String
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  isActive          Boolean         @default(false)
+  timeSlots         String          @default("[]") // JSON ["07:00","09:00"]
+  maxPerDay         Int             @default(12)
+  todayCount        Int             @default(0)
+  lastResetDate     String?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+// ─── Map ─────────────────────────────────────────────────────────────────────
+
+model MapSetting {
+  id                String          @id @default(uuid())
+  businessProfileId String          @unique
+  businessProfile   BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  isActive          Boolean         @default(false)
+  lat               Float           @default(0)
+  lng               Float           @default(0)
+  markerTitle       String?
+  markerDesc        String?
+  lastChargedAt     DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+// ─── Credits ─────────────────────────────────────────────────────────────────
+
+model CreditBalance {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model CreditLog {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  type         String   // RECHARGE|JUMP|BANNER|REFUND|ADMIN_ADJUST|REFERRAL|JOB_POST
+  amount       Int
+  balanceAfter Int
+  jobPostId    String?
+  jobPost      JobPost? @relation(fields: [jobPostId], references: [id])
+  bannerId     String?
+  note         String?
+  createdAt    DateTime @default(now())
+}
+
+model RechargeRequest {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  amount        Int
+  status        String   @default("PENDING")
+  bankName      String?
+  bankAccount   String?
+  depositorName String?
+  note          String?
+  adminNote     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ─── Coupons ─────────────────────────────────────────────────────────────────
+
+model Coupon {
+  id          String        @id @default(uuid())
+  code        String        @unique
+  type        String        // DISCOUNT_PERCENT | CREDIT_REDUCE
+  value       Int
+  description String?
+  isActive    Boolean       @default(true)
+  usageLimit  Int?
+  usageCount  Int           @default(0)
+  expiresAt   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  usages CouponUsage[]
+}
+
+model CouponUsage {
+  id       String   @id @default(uuid())
+  couponId String
+  coupon   Coupon   @relation(fields: [couponId], references: [id])
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  usedAt   DateTime @default(now())
+}
+
+// ─── Notifications & Messages ────────────────────────────────────────────────
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  type      String   @default("INBOX")
+  title     String
+  content   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// ─── Banners ─────────────────────────────────────────────────────────────────
+
+model Banner {
+  id              String    @id @default(uuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id])
+  position        String    // TOP | SIDE | HERO_SLIDE
+  imageUrl        String
+  linkUrl         String?
+  title           String?   // HERO_SLIDE 전용
+  subtitle        String?   // HERO_SLIDE 전용
+  creditCost      Int
+  status          String    @default("PENDING")
+  rejectionReason String?
+  startDate       DateTime?
+  endDate         DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+// ─── Stats ───────────────────────────────────────────────────────────────────
+
+model JobStat {
+  id        String  @id @default(uuid())
+  jobPostId String
+  jobPost   JobPost @relation(fields: [jobPostId], references: [id])
+  date      String
+  views     Int     @default(0)
+  clicks    Int     @default(0)
+  applies   Int     @default(0)
+
+  @@unique([jobPostId, date])
+}
+
+// ─── System Config ───────────────────────────────────────────────────────────
+
+model SystemConfig {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Shorts (꿀템공유) ────────────────────────────────────────────────────────
+
+model Short {
+  id              String      @id @default(uuid())
+  userId          String
+  user            User        @relation(fields: [userId], references: [id])
+  title           String
+  description     String?
+  linkUrl         String
+  videoUrl        String
+  status          String      @default("PENDING") // PENDING | APPROVED | REJECTED
+  rejectionReason String?
+  likes           Int         @default(0)
+  views           Int         @default(0)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  likedBy ShortLike[]
+}
+
+model ShortLike {
+  id      String @id @default(uuid())
+  shortId String
+  short   Short  @relation(fields: [shortId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@unique([shortId, userId])
+}
+
+model Notice {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  imageUrl  String?
+  isPinned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SearchLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  keyword   String
+  createdAt DateTime @default(now())
+}
