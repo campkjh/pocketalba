@@ -47,6 +47,18 @@ async function main() {
     create: { code: 'WELCOME10', type: 'DISCOUNT_PERCENT', value: 10, description: '신규 가입 10% 할인 쿠폰', isActive: true },
   });
 
+  // Community categories
+  const cats = [
+    { name: '자유게시판', sortOrder: 0 },
+    { name: '정보공유', sortOrder: 1 },
+    { name: '질문답변', sortOrder: 2 },
+    { name: '후기', sortOrder: 3 },
+  ];
+  for (const c of cats) {
+    const existing = await prisma.communityCategory.findFirst({ where: { name: c.name } });
+    if (!existing) await prisma.communityCategory.create({ data: c });
+  }
+
   // Skip if data already seeded
   const jobCount = await prisma.jobPost.count();
   if (jobCount >= 100) {

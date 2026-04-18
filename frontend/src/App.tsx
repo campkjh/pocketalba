@@ -36,6 +36,8 @@ import AdminShorts from './pages/admin/AdminShorts';
 import AdminNotices from './pages/admin/AdminNotices';
 import NoticeList from './pages/NoticeList';
 import NoticeDetail from './pages/NoticeDetail';
+import Community from './pages/Community';
+import { ToastProvider } from './lib/toast';
 
 function RequireRole({ role, children }: { role: string | string[]; children: import('react').ReactNode }) {
   const { user, loading } = useAuth();
@@ -49,6 +51,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <ToastProvider>
         <Layout>
           <Routes>
             {/* Public */}
@@ -66,6 +69,7 @@ export default function App() {
             <Route path="/my" element={<MyPage />} />
             <Route path="/notices" element={<NoticeList />} />
             <Route path="/notices/:id" element={<NoticeDetail />} />
+            <Route path="/community" element={<Community />} />
 
             {/* User */}
             <Route path="/my/applications" element={
@@ -133,6 +137,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Layout>
+        </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
   );

@@ -39,6 +39,18 @@ function IconShorts({ active }: { active: boolean }) {
   );
 }
 
+function IconCommunity({ active }: { active: boolean }) {
+  const c = active ? '#2B313D' : '#9CA3AF';
+  return (
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+      <path d="M15 6.5C10.0294 6.5 6 9.7 6 13.65c0 2.05 1.08 3.9 2.82 5.22L8 23l3.9-2.2c.98.23 2.02.35 3.1.35 4.97 0 9-3.2 9-7.15S19.97 6.5 15 6.5Z" stroke={c} strokeWidth="1.6" strokeLinejoin="round"/>
+      <circle cx="11" cy="13.5" r="1.1" fill={c}/>
+      <circle cx="15" cy="13.5" r="1.1" fill={c}/>
+      <circle cx="19" cy="13.5" r="1.1" fill={c}/>
+    </svg>
+  );
+}
+
 function IconMyPage({ active }: { active: boolean }) {
   const c = active ? '#2B313D' : '#9CA3AF';
   return (
@@ -52,6 +64,7 @@ function IconMyPage({ active }: { active: boolean }) {
 const NAV_ITEMS = [
   { to: '/', label: '홈', exact: true, Icon: IconHome },
   { to: '/jobs', label: '구인공고', exact: false, Icon: IconJobs },
+  { to: '/community', label: '커뮤니티', exact: false, Icon: IconCommunity },
   { to: '/search', label: '검색', exact: false, Icon: IconSearch },
   { to: '/shorts', label: '꿀템공유', exact: false, Icon: IconShorts },
   { to: '/my', label: '마이페이지', exact: false, Icon: IconMyPage },

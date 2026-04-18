@@ -1,0 +1,324 @@
+import { Router, Response } from 'express';
+import jwt from 'jsonwebtoken';
+import prisma from '../lib/prisma';
+import { authenticate, AuthRequest } from '../middleware/auth';
+import { upload } from '../middleware/upload';
+
+const router = Router();
+
+function getUserId(req: AuthRequest): string | null {
+  const header = req.headers.authorization;
+  if (!header?.startsWith('Bearer ')) return null;
+  try {
+    const payload = jwt.verify(header.slice(7), process.env.JWT_SECRET!) as { id: string };
+    return payload.id;
+  } catch { return null; }
+}
+
+function displayName(user: { nickname: string | null; email: string; businessProfile?: { businessName: string | null } | null }): string {
+  if (user.nickname) return user.nickname;
+  if (user.businessProfile?.businessName) return user.businessProfile.businessName;
+  return user.email.split('@')[0];
+}
+
+function serializeMediaUrls(media: string): string[] {
+  try { const arr = JSON.parse(media); return Array.isArray(arr) ? arr : []; } catch { return []; }
+}
+
+// POST /api/community/upload — multipart image upload → returns url
+router.post('/upload', authenticate, upload.single('image'), async (req: AuthRequest, res: Response) => {
+  if (!req.file) { res.status(400).json({ error: '이미지 필요' }); return; }
+  res.json({ url: `/uploads/${req.file.filename}` });
+});
+
+// GET /api/community/categories — public
+router.get('/categories', async (_req, res: Response) => {
+  const categories = await prisma.communityCategory.findMany({ where: { isActive: true }, orderBy: { sortOrder: 'asc' } });
+  res.json({ categories });
+});
+
+// GET /api/community/categories/all — admin only
+router.get('/categories/all', authenticate, async (req: AuthRequest, res: Response) => {
+  if (req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  const categories = await prisma.communityCategory.findMany({ orderBy: { sortOrder: 'asc' } });
+  res.json({ categories });
+});
+
+// POST /api/community/categories — admin create
+router.post('/categories', authenticate, async (req: AuthRequest, res: Response) => {
+  if (req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  const { name, sortOrder } = req.body;
+  const c = await prisma.communityCategory.create({ data: { name, sortOrder: sortOrder ?? 0 } });
+  res.json({ category: c });
+});
+
+// PATCH /api/community/categories/:id — admin update
+router.patch('/categories/:id', authenticate, async (req: AuthRequest, res: Response) => {
+  if (req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  const { name, sortOrder, isActive } = req.body;
+  const data: any = {};
+  if (name !== undefined) data.name = name;
+  if (sortOrder !== undefined) data.sortOrder = sortOrder;
+  if (isActive !== undefined) data.isActive = isActive;
+  await prisma.communityCategory.update({ where: { id: req.params.id }, data });
+  res.json({ ok: true });
+});
+
+// DELETE /api/community/categories/:id — admin
+router.delete('/categories/:id', authenticate, async (req: AuthRequest, res: Response) => {
+  if (req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  await prisma.communityCategory.delete({ where: { id: req.params.id } });
+  res.json({ ok: true });
+});
+
+// GET /api/community/posts — public, optional auth
+router.get('/posts', async (req: AuthRequest, res: Response) => {
+  const uid = getUserId(req);
+  const categoryId = (req.query.categoryId as string | undefined) || undefined;
+
+  // Blocked user list
+  let blockedIds: string[] = [];
+  if (uid) {
+    const blocks = await prisma.communityBlock.findMany({ where: { blockerId: uid } });
+    blockedIds = blocks.map(b => b.blockedId);
+  }
+
+  const posts = await prisma.communityPost.findMany({
+    where: {
+      isActive: true,
+      ...(categoryId ? { categoryId } : {}),
+      ...(blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : {}),
+    },
+    include: {
+      author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } },
+      repostOf: {
+        include: {
+          author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } },
+        },
+      },
+      ...(uid ? { likes: { where: { userId: uid }, select: { id: true } } } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    take: 50,
+  });
+
+  // My reposts
+  let myRepostedIds = new Set<string>();
+  if (uid) {
+    const myReposts = await prisma.communityPost.findMany({
+      where: { authorId: uid, isActive: true, repostOfId: { not: null } },
+      select: { repostOfId: true },
+    });
+    myRepostedIds = new Set(myReposts.map(r => r.repostOfId!).filter(Boolean));
+  }
+
+  res.json({
+    posts: posts.map((p: any) => ({
+      id: p.id,
+      author_profile_id: p.authorId,
+      author_name: displayName(p.author),
+      author_avatar: p.author.avatarUrl,
+      content: p.content,
+      media_urls: serializeMediaUrls(p.mediaUrls),
+      like_count: p.likeCount,
+      comment_count: p.commentCount,
+      repost_count: p.repostCount,
+      view_count: p.viewCount,
+      is_blurred: p.isBlurred,
+      category_id: p.categoryId,
+      created_at: p.createdAt.toISOString(),
+      liked_by_me: uid ? (p.likes?.length ?? 0) > 0 : false,
+      reposted_by_me: myRepostedIds.has(p.id),
+      repost_of: p.repostOf ? {
+        id: p.repostOf.id,
+        author_name: displayName(p.repostOf.author),
+        author_avatar: p.repostOf.author.avatarUrl,
+        content: p.repostOf.content,
+        media_urls: serializeMediaUrls(p.repostOf.mediaUrls),
+      } : null,
+    })),
+  });
+});
+
+// POST /api/community/posts — auth
+router.post('/posts', authenticate, async (req: AuthRequest, res: Response) => {
+  const { content, media_urls, is_blurred, category_id } = req.body;
+  const mediaArr: string[] = Array.isArray(media_urls) ? media_urls : [];
+  const post = await prisma.communityPost.create({
+    data: {
+      authorId: req.user!.id,
+      content: content || '',
+      mediaUrls: JSON.stringify(mediaArr),
+      postType: mediaArr.length > 0 ? 'image' : 'text',
+      isBlurred: !!is_blurred,
+      categoryId: category_id || null,
+    },
+  });
+  res.json({ data: { id: post.id } });
+});
+
+// PATCH /api/community/posts/:id
+router.patch('/posts/:id', authenticate, async (req: AuthRequest, res: Response) => {
+  const { content } = req.body;
+  const post = await prisma.communityPost.findUnique({ where: { id: req.params.id } });
+  if (!post) { res.status(404).json({ error: 'Not found' }); return; }
+  if (post.authorId !== req.user!.id && req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  await prisma.communityPost.update({ where: { id: req.params.id }, data: { content } });
+  res.json({ ok: true });
+});
+
+// DELETE /api/community/posts/:id (soft delete)
+router.delete('/posts/:id', authenticate, async (req: AuthRequest, res: Response) => {
+  const post = await prisma.communityPost.findUnique({ where: { id: req.params.id } });
+  if (!post) { res.status(404).json({ error: 'Not found' }); return; }
+  if (post.authorId !== req.user!.id && req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  await prisma.communityPost.update({ where: { id: req.params.id }, data: { isActive: false } });
+  res.json({ ok: true });
+});
+
+// POST /api/community/posts/:id/like
+router.post('/posts/:id/like', authenticate, async (req: AuthRequest, res: Response) => {
+  try {
+    await prisma.communityLike.create({ data: { postId: req.params.id, userId: req.user!.id } });
+    await prisma.communityPost.update({ where: { id: req.params.id }, data: { likeCount: { increment: 1 } } });
+  } catch {}
+  res.json({ ok: true });
+});
+
+// DELETE /api/community/posts/:id/like
+router.delete('/posts/:id/like', authenticate, async (req: AuthRequest, res: Response) => {
+  const existing = await prisma.communityLike.findUnique({ where: { postId_userId: { postId: req.params.id, userId: req.user!.id } } });
+  if (existing) {
+    await prisma.communityLike.delete({ where: { id: existing.id } });
+    await prisma.communityPost.update({ where: { id: req.params.id }, data: { likeCount: { decrement: 1 } } });
+  }
+  res.json({ ok: true });
+});
+
+// POST /api/community/posts/:id/view
+router.post('/posts/:id/view', async (req: AuthRequest, res: Response) => {
+  await prisma.communityPost.update({ where: { id: req.params.id }, data: { viewCount: { increment: 1 } } }).catch(() => {});
+  res.json({ ok: true });
+});
+
+// POST /api/community/posts/:id/repost — auth
+router.post('/posts/:id/repost', authenticate, async (req: AuthRequest, res: Response) => {
+  const original = await prisma.communityPost.findUnique({ where: { id: req.params.id } });
+  if (!original) { res.status(404).json({ error: 'Not found' }); return; }
+  const { content } = req.body;
+  await prisma.communityPost.create({
+    data: {
+      authorId: req.user!.id,
+      content: content || '',
+      mediaUrls: '[]',
+      repostOfId: req.params.id,
+    },
+  });
+  await prisma.communityPost.update({ where: { id: req.params.id }, data: { repostCount: { increment: 1 } } });
+  res.json({ ok: true });
+});
+
+// POST /api/community/posts/:id/report
+router.post('/posts/:id/report', authenticate, async (req: AuthRequest, res: Response) => {
+  const { reason } = req.body;
+  await prisma.communityReport.create({ data: { postId: req.params.id, reporterId: req.user!.id, reason: reason || '부적절한 콘텐츠' } });
+  res.json({ ok: true });
+});
+
+// GET /api/community/posts/:id/comments
+router.get('/posts/:id/comments', async (req: AuthRequest, res: Response) => {
+  const comments = await prisma.communityComment.findMany({
+    where: { postId: req.params.id, deletedAt: null },
+    include: { author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } } },
+    orderBy: { createdAt: 'asc' },
+  });
+  res.json({
+    comments: comments.map((c: any) => ({
+      id: c.id,
+      post_id: c.postId,
+      author_profile_id: c.authorId,
+      author_name: displayName(c.author),
+      author_avatar: c.author.avatarUrl,
+      parent_comment_id: c.parentCommentId,
+      content: c.content,
+      image_url: c.imageUrl,
+      created_at: c.createdAt.toISOString(),
+    })),
+  });
+});
+
+// POST /api/community/posts/:id/comments
+router.post('/posts/:id/comments', authenticate, async (req: AuthRequest, res: Response) => {
+  const { content, parent_comment_id, image_url } = req.body;
+  const comment = await prisma.communityComment.create({
+    data: {
+      postId: req.params.id,
+      authorId: req.user!.id,
+      content: content || '',
+      parentCommentId: parent_comment_id || null,
+      imageUrl: image_url || null,
+    },
+  });
+  await prisma.communityPost.update({ where: { id: req.params.id }, data: { commentCount: { increment: 1 } } });
+  res.json({ data: { id: comment.id } });
+});
+
+// DELETE /api/community/comments/:id
+router.delete('/comments/:id', authenticate, async (req: AuthRequest, res: Response) => {
+  const comment = await prisma.communityComment.findUnique({ where: { id: req.params.id } });
+  if (!comment) { res.status(404).json({ error: 'Not found' }); return; }
+  if (comment.authorId !== req.user!.id && req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
+  await prisma.communityComment.update({ where: { id: req.params.id }, data: { deletedAt: new Date() } });
+  await prisma.communityPost.update({ where: { id: comment.postId }, data: { commentCount: { decrement: 1 } } });
+  res.json({ ok: true });
+});
+
+// POST /api/community/block
+router.post('/block', authenticate, async (req: AuthRequest, res: Response) => {
+  const { blocked_id } = req.body;
+  try {
+    await prisma.communityBlock.create({ data: { blockerId: req.user!.id, blockedId: blocked_id } });
+  } catch {}
+  res.json({ ok: true });
+});
+
+// DELETE /api/community/block
+router.delete('/block', authenticate, async (req: AuthRequest, res: Response) => {
+  const { blocked_id } = req.body;
+  await prisma.communityBlock.deleteMany({ where: { blockerId: req.user!.id, blockedId: blocked_id } });
+  res.json({ ok: true });
+});
+
+// GET /api/community/block
+router.get('/block', authenticate, async (req: AuthRequest, res: Response) => {
+  const blocks = await prisma.communityBlock.findMany({
+    where: { blockerId: req.user!.id },
+    include: { blocked: { select: { id: true, nickname: true, email: true } } },
+  });
+  res.json({
+    blocked_ids: blocks.map(b => b.blockedId),
+    users: blocks.map(b => ({ blocked_id: b.blockedId, display_name: b.blocked.nickname || b.blocked.email.split('@')[0] })),
+  });
+});
+
+// GET /api/community/me — current user profile for community (name, avatar)
+router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.user!.id },
+    select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } },
+  });
+  if (!user) { res.status(404).json({ error: 'Not found' }); return; }
+  res.json({ id: user.id, display_name: displayName(user), avatar_url: user.avatarUrl });
+});
+
+// PATCH /api/community/me
+router.patch('/me', authenticate, async (req: AuthRequest, res: Response) => {
+  const { nickname, avatar_url } = req.body;
+  const data: any = {};
+  if (nickname !== undefined) data.nickname = nickname;
+  if (avatar_url !== undefined) data.avatarUrl = avatar_url;
+  await prisma.user.update({ where: { id: req.user!.id }, data });
+  res.json({ ok: true });
+});
+
+export default router;

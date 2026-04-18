@@ -14,6 +14,8 @@ model User {
   role         String   @default("USER") // USER | BUSINESS | ADMIN
   email        String   @unique
   passwordHash String
+  nickname     String?
+  avatarUrl    String?
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -29,6 +31,13 @@ model User {
   couponUsages     CouponUsage[]
   shorts           Short[]
   shortLikes       ShortLike[]
+
+  communityPosts    CommunityPost[]
+  communityComments CommunityComment[]
+  communityLikes    CommunityLike[]
+  blockedBy         CommunityBlock[] @relation("BlockedUser")
+  blocking          CommunityBlock[] @relation("BlockerUser")
+  communityReports  CommunityReport[]
 }
 
 model BusinessProfile {
@@ -363,4 +372,94 @@ model SearchLog {
   userId    String?
   keyword   String
   createdAt DateTime @default(now())
+}
+
+// ─── Community (커뮤니티) ─────────────────────────────────────────────────────
+
+model CommunityCategory {
+  id        String   @id @default(uuid())
+  name      String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  posts CommunityPost[]
+}
+
+model CommunityPost {
+  id          String   @id @default(uuid())
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  categoryId  String?
+  category    CommunityCategory? @relation(fields: [categoryId], references: [id])
+  postType    String   @default("text") // text | image
+  content     String   @default("")
+  mediaUrls   String   @default("[]") // JSON array of urls
+  likeCount   Int      @default(0)
+  commentCount Int     @default(0)
+  viewCount   Int      @default(0)
+  repostCount Int      @default(0)
+  repostOfId  String?
+  repostOf    CommunityPost?  @relation("Repost", fields: [repostOfId], references: [id])
+  reposts     CommunityPost[] @relation("Repost")
+  isBlurred   Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  comments CommunityComment[]
+  likes    CommunityLike[]
+  reports  CommunityReport[]
+
+  @@index([createdAt])
+  @@index([authorId])
+}
+
+model CommunityComment {
+  id               String   @id @default(uuid())
+  postId           String
+  post             CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId         String
+  author           User     @relation(fields: [authorId], references: [id])
+  parentCommentId  String?
+  parent           CommunityComment?  @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies          CommunityComment[] @relation("CommentReplies")
+  content          String
+  imageUrl         String?
+  createdAt        DateTime @default(now())
+  deletedAt        DateTime?
+
+  @@index([postId])
+}
+
+model CommunityLike {
+  id        String   @id @default(uuid())
+  postId    String
+  post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
+}
+
+model CommunityReport {
+  id         String   @id @default(uuid())
+  postId     String
+  post       CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id])
+  reason     String
+  createdAt  DateTime @default(now())
+}
+
+model CommunityBlock {
+  id        String   @id @default(uuid())
+  blockerId String
+  blocker   User     @relation("BlockerUser", fields: [blockerId], references: [id])
+  blockedId String
+  blocked   User     @relation("BlockedUser", fields: [blockedId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
 }

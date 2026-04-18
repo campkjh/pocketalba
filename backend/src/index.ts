@@ -15,7 +15,9 @@ import adminRoutes from './routes/admin';
 import mapRoutes from './routes/map';
 import shortsRoutes from './routes/shorts';
 import noticeRoutes from './routes/notices';
+import communityRoutes from './routes/community';
 import { startJumpScheduler } from './lib/cron';
+import prisma from './lib/prisma';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -36,6 +38,7 @@ app.use('/api/notices', noticeRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/map', mapRoutes);
 app.use('/api/shorts', shortsRoutes);
+app.use('/api/community', communityRoutes);
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '2.0.0' }));
 
@@ -49,6 +52,20 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 startJumpScheduler();
+
+(async () => {
+  const count = await prisma.communityCategory.count().catch(() => -1);
+  if (count === 0) {
+    const defaults = [
+      { name: '자유게시판', sortOrder: 0 },
+      { name: '정보공유', sortOrder: 1 },
+      { name: '질문답변', sortOrder: 2 },
+      { name: '후기', sortOrder: 3 },
+    ];
+    for (const c of defaults) await prisma.communityCategory.create({ data: c });
+    console.log('Seeded community categories');
+  }
+})();
 
 app.listen(PORT, () => {
   console.log(`포켓알바 API v2 running on http://localhost:${PORT}`);
