@@ -11,3 +11,4 @@ backend/.env
 backend/uploads/
 .DS_Store
 *.log
+.vercel

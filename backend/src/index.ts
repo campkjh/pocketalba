@@ -51,7 +51,9 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-startJumpScheduler();
+if (!process.env.VERCEL) {
+  startJumpScheduler();
+}
 
 (async () => {
   const count = await prisma.communityCategory.count().catch(() => -1);
@@ -67,6 +69,10 @@ startJumpScheduler();
   }
 })();
 
-app.listen(PORT, () => {
-  console.log(`포켓알바 API v2 running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`포켓알바 API v2 running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
