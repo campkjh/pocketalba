@@ -1,4 +1,4 @@
-# QueenAlba – Setup Guide
+# 포켓알바 – Setup Guide
 
 ## Prerequisites
 - Node.js 18+
@@ -8,7 +8,7 @@
 
 Create a PostgreSQL database:
 ```sql
-CREATE DATABASE queenalba;
+CREATE DATABASE pocketalba;
 ```
 
 Edit `backend/.env` with your DB credentials.
@@ -46,7 +46,7 @@ npm run dev
 ## Architecture
 
 ```
-queenalba/
+pocketalba/
 ├── backend/
 │   ├── prisma/
 │   │   ├── schema.prisma     # Database schema

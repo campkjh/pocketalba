@@ -1,4 +1,4 @@
-app = "queenalba"
+app = "pocketalba"
 primary_region = "nrt"
 
 [build]

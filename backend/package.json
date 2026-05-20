@@ -1,5 +1,5 @@
 {
-  "name": "queenalba-backend",
+  "name": "pocketalba-backend",
   "version": "2.0.0",
   "scripts": {
     "dev": "ts-node-dev --respawn src/index.ts",

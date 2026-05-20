@@ -90,7 +90,7 @@ router.post('/register/business', async (req: Request, res: Response) => {
     }
   }
 
-  await createNotification(user.id, 'WELCOME', '가입을 환영합니다', 'QueenAlba 사업자 회원으로 가입하셨습니다.');
+  await createNotification(user.id, 'WELCOME', '가입을 환영합니다', '포켓알바 사업자 회원으로 가입하셨습니다.');
 
   const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, { expiresIn: '30d' });
   res.status(201).json({ token, user: { id: user.id, role: user.role, email: user.email } });

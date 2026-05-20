@@ -187,7 +187,7 @@ function MobileFooter() {
       <div className="border border-gray-100 rounded-xl px-3 py-1 mb-4 divide-y divide-gray-50">
         {BANK_ACCOUNTS.map(b => <BankAccountRow key={b.name} {...b} />)}
       </div>
-      <p className="text-[10px] text-[#BBBBBB]">© mylittlealba All rights reserved.</p>
+      <p className="text-[10px] text-[#BBBBBB]">© pocketalba All rights reserved.</p>
     </div>
   );
 }
@@ -295,7 +295,7 @@ export default function Home() {
             <div className="absolute inset-0 flex items-center justify-center">
               <button className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/25 rounded-full flex items-center justify-center text-white text-lg">‹</button>
               <div className="text-center px-12">
-                <p className="font-black text-lg text-gray-800 leading-snug">새로운 일자리의 총집합 리틀알바</p>
+                <p className="font-black text-lg text-gray-800 leading-snug">새로운 일자리의 총집합 포켓알바</p>
                 <p className="text-sm text-gray-500 mt-1">구인구직 1,000건이 넘는 대규모 알바 사이트</p>
               </div>
               <button className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-black/25 rounded-full flex items-center justify-center text-white text-lg">›</button>

@@ -272,7 +272,7 @@ export default function Layout({ children }: { children: import('react').ReactNo
                 <a href="#" className="hover:text-gray-700 transition-colors">취소 및 환불 정책</a>
                 <a href="#" className="hover:text-gray-700 transition-colors">고객지원</a>
               </div>
-              <p className="text-xs text-[#BBBBBB]">© mylittlealba All rights reserved.</p>
+              <p className="text-xs text-[#BBBBBB]">© pocketalba All rights reserved.</p>
             </div>
             {/* Right: 채팅상담 + 은행계좌 */}
             <div className="flex flex-col gap-2 flex-shrink-0 w-[240px]">
