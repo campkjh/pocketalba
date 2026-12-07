@@ -117,9 +117,12 @@ function NaverEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, o
       cb.current.onBounds?.({ s: b.getMin().y, w: b.getMin().x, n: b.getMax().y, e: b.getMax().x, lat: c.y, lng: c.x });
     };
     N.Event.addListener(map.current, 'idle', fire);
+    N.Event.once(map.current, 'init', fire);
+    const t0 = window.setTimeout(fire, 300); // 첫 idle 이 리스너보다 먼저 지나가는 경우
     N.Event.addListener(map.current, 'click', (e: any) => cb.current.onClickMap?.({ lat: e.coord.y, lng: e.coord.x }));
     return () => {
       // 인증 실패 뒤 destroy 는 네이버 쪽에서 오류를 던짐 → 앱 전체가 죽지 않게
+      window.clearTimeout(t0);
       try { map.current?.destroy(); } catch { /* 무시 */ }
       map.current = null;
     };
@@ -149,7 +152,8 @@ function NaverEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, o
     if (me) meMarker.current = new N.Marker({ position: new N.LatLng(me.lat, me.lng), map: map.current, icon: { content: ME_HTML, anchor: new N.Point(11, 11) }, zIndex: 200 });
   }, [me?.lat, me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return <div ref={el} className={className} />;
+  // 네이버가 칸에 position:relative 를 박아서 바깥 칸이 크기를 잡고 안쪽은 꽉 채움
+  return <div className={className}><div ref={el} style={{ width: '100%', height: '100%' }} /></div>;
 }
 
 function LeafletEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, onBounds, onClickMap, single, className, recenterKey }: Props) {
