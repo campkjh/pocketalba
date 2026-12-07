@@ -166,6 +166,15 @@ export async function runSchedulerTick() {
     } catch (expErr) {
       console.error('[Cron] Expire error:', expErr);
     }
+    // ── 개인정보: 예약일 다음날 지난 예약의 휴대폰 번호 지우기 ─────────────────
+    try {
+      await prisma.reservation.updateMany({
+        where: { phone: { not: null }, startsAt: { lt: new Date(nowMs - 36 * 3600 * 1000) } },
+        data: { phone: null },
+      });
+    } catch (e) {
+      console.error('[Cron] phone cleanup error:', e);
+    }
     void currentTime;
   }
 }

@@ -1,29 +1,29 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
+import AppShell from './shop/AppShell';
+import { PageHeader } from './shop/ui';
+import Home from './shop/pages/Home';
+import Nearby from './shop/pages/Nearby';
+import SearchPage from './shop/pages/SearchPage';
+import ShopDetail from './shop/pages/ShopDetail';
+import Reserve from './shop/pages/Reserve';
+import Talk, { TalkWrite } from './shop/pages/Talk';
+import { MyHome, MyReservations, ReservationLookup, MyFavorites, MyRecent, MyReviews, MyCoupons, ShopReviews } from './shop/pages/My';
+import OwnerShops from './shop/pages/owner/OwnerShops';
+import OwnerShopForm from './shop/pages/owner/OwnerShopForm';
+import OwnerReservations from './shop/pages/owner/OwnerReservations';
+import AdminShops from './pages/admin/AdminShops';
 
-import RegionJobs from './pages/RegionJobs';
 import Login from './pages/Login';
 import RegisterChoice from './pages/RegisterChoice';
 import RegisterUser from './pages/RegisterUser';
 import RegisterBusiness from './pages/RegisterBusiness';
-import JobDetail from './pages/JobDetail';
-import Search from './pages/Search';
 import Notifications from './pages/Notifications';
 
-import BusinessDashboard from './pages/business/Dashboard';
-import JobForm from './pages/business/JobForm';
-import JumpSettings from './pages/business/JumpSettings';
-import BannerManage from './pages/business/BannerForm';
-import MapPage from './pages/MapPage';
-import MapSettings from './pages/business/MapSettings';
 
-import MyApplications from './pages/user/MyApplications';
-import MyScraps from './pages/user/MyScraps';
 
-import Shorts from './pages/Shorts';
-import MyPage from './pages/MyPage';
-import ShortsUpload from './pages/business/ShortsUpload';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminJobs from './pages/admin/AdminJobs';
 import AdminBanners from './pages/admin/AdminBanners';
@@ -36,7 +36,6 @@ import AdminShorts from './pages/admin/AdminShorts';
 import AdminNotices from './pages/admin/AdminNotices';
 import NoticeList from './pages/NoticeList';
 import NoticeDetail from './pages/NoticeDetail';
-import Community from './pages/Community';
 import { ToastProvider } from './lib/toast';
 
 function RequireRole({ role, children }: { role: string | string[]; children: import('react').ReactNode }) {
@@ -47,100 +46,78 @@ function RequireRole({ role, children }: { role: string | string[]; children: im
   return <>{children}</>;
 }
 
+function Frame({ children }: { children: import('react').ReactNode }) {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/admin')) return <Layout>{children}</Layout>;
+  return <AppShell>{children}</AppShell>;
+}
+
+// 예전 화면(공지·알림·로그인·가입)을 앱 칸 안에 머리줄과 함께
+function Plain({ title, children }: { title: string; children: import('react').ReactNode }) {
+  return <div className="min-h-screen bg-white"><PageHeader title={title} /><div className="p-4">{children}</div></div>;
+}
+
+const biz = (el: JSX.Element) => <RequireRole role={['BUSINESS', 'ADMIN']}>{el}</RequireRole>;
+const admin = (el: JSX.Element) => <RequireRole role="ADMIN">{el}</RequireRole>;
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-        <Layout>
+        <Frame>
           <Routes>
-            {/* Public */}
-            <Route path="/" element={<RegionJobs />} />
-            <Route path="/region/:slug" element={<RegionJobs />} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<RegisterChoice />} />
-            <Route path="/register/user" element={<RegisterUser />} />
-            <Route path="/register/business" element={<RegisterBusiness />} />
-            <Route path="/jobs" element={<Navigate to="/" replace />} />
-            <Route path="/jobs/:id" element={<JobDetail />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/notifications" element={<Notifications />} />
-            <Route path="/map" element={<MapPage />} />
-            <Route path="/shorts" element={<Shorts />} />
-            <Route path="/my" element={<MyPage />} />
-            <Route path="/notices" element={<NoticeList />} />
-            <Route path="/notices/:id" element={<NoticeDetail />} />
-            <Route path="/community" element={<Community />} />
+            <Route path="/" element={<Home />} />
+            <Route path="/nearby" element={<Nearby />} />
+            <Route path="/search" element={<SearchPage />} />
+            <Route path="/shops/:id" element={<ShopDetail />} />
+            <Route path="/shops/:id/reviews" element={<ShopReviews />} />
+            <Route path="/reserve/:shopId" element={<Reserve />} />
+            <Route path="/reservations/lookup" element={<ReservationLookup />} />
+            <Route path="/talk" element={<Talk />} />
+            <Route path="/talk/write" element={<TalkWrite />} />
 
-            {/* User */}
-            <Route path="/my/scraps" element={
-              <RequireRole role={['USER', 'BUSINESS', 'ADMIN']}><MyScraps /></RequireRole>
-            } />
-            <Route path="/my/applications" element={
-              <RequireRole role="USER"><MyApplications /></RequireRole>
-            } />
+            <Route path="/my" element={<MyHome />} />
+            <Route path="/my/reservations" element={<MyReservations />} />
+            <Route path="/my/favorites" element={<MyFavorites />} />
+            <Route path="/my/recent" element={<MyRecent />} />
+            <Route path="/my/reviews" element={<MyReviews />} />
+            <Route path="/my/coupons" element={<MyCoupons />} />
 
-            {/* Business */}
-            <Route path="/business/dashboard" element={
-              <RequireRole role="BUSINESS"><BusinessDashboard /></RequireRole>
-            } />
-            <Route path="/business/jobs/new" element={
-              <RequireRole role="BUSINESS"><JobForm /></RequireRole>
-            } />
-            <Route path="/business/jobs/:id/edit" element={
-              <RequireRole role="BUSINESS"><JobForm /></RequireRole>
-            } />
-            <Route path="/business/jump/:jobId" element={
-              <RequireRole role="BUSINESS"><JumpSettings /></RequireRole>
-            } />
-            <Route path="/business/banners" element={
-              <RequireRole role="BUSINESS"><BannerManage /></RequireRole>
-            } />
-            <Route path="/business/banners/new" element={
-              <RequireRole role="BUSINESS"><BannerManage /></RequireRole>
-            } />
-            <Route path="/business/map" element={
-              <RequireRole role="BUSINESS"><MapSettings /></RequireRole>
-            } />
-            <Route path="/business/shorts/new" element={
-              <RequireRole role="BUSINESS"><ShortsUpload /></RequireRole>
-            } />
+            <Route path="/login" element={<Plain title="로그인"><Login /></Plain>} />
+            <Route path="/register" element={<Plain title="회원가입"><RegisterChoice /></Plain>} />
+            <Route path="/register/user" element={<Plain title="일반 회원가입"><RegisterUser /></Plain>} />
+            <Route path="/register/business" element={<Plain title="사장님 회원가입"><RegisterBusiness /></Plain>} />
+            <Route path="/notifications" element={<Plain title="알림"><Notifications /></Plain>} />
+            <Route path="/notices" element={<Plain title="공지사항"><NoticeList /></Plain>} />
+            <Route path="/notices/:id" element={<Plain title="공지사항"><NoticeDetail /></Plain>} />
 
-            {/* Admin */}
-            <Route path="/admin" element={
-              <RequireRole role="ADMIN"><AdminDashboard /></RequireRole>
-            } />
-            <Route path="/admin/jobs" element={
-              <RequireRole role="ADMIN"><AdminJobs /></RequireRole>
-            } />
-            <Route path="/admin/banners" element={
-              <RequireRole role="ADMIN"><AdminBanners /></RequireRole>
-            } />
-            <Route path="/admin/users" element={
-              <RequireRole role="ADMIN"><AdminUsers /></RequireRole>
-            } />
-            <Route path="/admin/recharge" element={
-              <RequireRole role="ADMIN"><AdminRecharge /></RequireRole>
-            } />
-            <Route path="/admin/keywords" element={
-              <RequireRole role="ADMIN"><AdminKeywords /></RequireRole>
-            } />
-            <Route path="/admin/coupons" element={
-              <RequireRole role="ADMIN"><AdminCoupons /></RequireRole>
-            } />
-            <Route path="/admin/config" element={
-              <RequireRole role="ADMIN"><AdminConfig /></RequireRole>
-            } />
-            <Route path="/admin/shorts" element={
-              <RequireRole role="ADMIN"><AdminShorts /></RequireRole>
-            } />
-            <Route path="/admin/notices" element={
-              <RequireRole role="ADMIN"><AdminNotices /></RequireRole>
-            } />
+            <Route path="/business/shops" element={biz(<OwnerShops />)} />
+            <Route path="/business/shops/new" element={biz(<OwnerShopForm />)} />
+            <Route path="/business/shops/:id/edit" element={biz(<OwnerShopForm />)} />
+            <Route path="/business/reservations" element={biz(<OwnerReservations />)} />
+            <Route path="/business/*" element={<Navigate to="/business/shops" replace />} />
 
+            <Route path="/admin" element={admin(<AdminDashboard />)} />
+            <Route path="/admin/shops" element={admin(<AdminShops />)} />
+            <Route path="/admin/jobs" element={admin(<AdminJobs />)} />
+            <Route path="/admin/banners" element={admin(<AdminBanners />)} />
+            <Route path="/admin/users" element={admin(<AdminUsers />)} />
+            <Route path="/admin/recharge" element={admin(<AdminRecharge />)} />
+            <Route path="/admin/keywords" element={admin(<AdminKeywords />)} />
+            <Route path="/admin/coupons" element={admin(<AdminCoupons />)} />
+            <Route path="/admin/config" element={admin(<AdminConfig />)} />
+            <Route path="/admin/shorts" element={admin(<AdminShorts />)} />
+            <Route path="/admin/notices" element={admin(<AdminNotices />)} />
+
+            {/* 예전 구인 주소 */}
+            <Route path="/community" element={<Navigate to="/talk" replace />} />
+            <Route path="/map" element={<Navigate to="/nearby" replace />} />
+            <Route path="/my/scraps" element={<Navigate to="/my/favorites" replace />} />
+            <Route path="/my/applications" element={<Navigate to="/my/reservations" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </Layout>
+        </Frame>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+<defs>
+ <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B5B4B"/><stop offset="1" stop-color="#4A3F35"/></linearGradient>
+ <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2D3C1"/><stop offset="1" stop-color="#E2D3C1" stop-opacity=".75"/></linearGradient>
+ <radialGradient id="g" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#FFF4DC" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="640" height="480" fill="url(#w)"/>
+<rect y="330" width="640" height="150" fill="url(#f)"/>
+<path d="M0 330h640" stroke="#000" stroke-opacity=".15" stroke-width="3"/>
+<ellipse cx="270" cy="120" rx="260" ry="200" fill="url(#g)"/>
+<!-- 액자 -->
+<rect x="200" y="80" width="150" height="100" rx="6" fill="#A0826D" opacity=".9"/>
+<rect x="212" y="92" width="126" height="76" rx="3" fill="#FFF4DC" opacity=".35"/>
+<path d="M220 160 l28-30 22 20 18-14 32 24z" fill="#fff" opacity=".35"/>
+<!-- 펜던트 조명 -->
+<path d="M450 0v70" stroke="#000" stroke-opacity=".35" stroke-width="2"/>
+<path d="M428 92a22 22 0 0 1 44 0z" fill="#FFF4DC"/>
+<ellipse cx="450" cy="96" rx="40" ry="10" fill="#FFF4DC" opacity=".35"/>
+<!-- 마사지 베드 -->
+<rect x="150" y="268" width="260" height="34" rx="12" fill="#fff" opacity=".95"/>
+<rect x="158" y="258" width="70" height="16" rx="8" fill="#fff"/>
+<rect x="160" y="302" width="14" height="60" rx="4" fill="#000" opacity=".35"/>
+<rect x="386" y="302" width="14" height="60" rx="4" fill="#000" opacity=".35"/>
+<rect x="240" y="262" width="150" height="10" rx="5" fill="#A0826D" opacity=".7"/>
+<!-- 수건 -->
+<rect x="330" y="250" width="56" height="16" rx="6" fill="#FFF4DC"/>
+<rect x="336" y="238" width="44" height="14" rx="6" fill="#fff"/>
+<!-- 화분 -->
+<path d="M520 330h50l-6 46h-38z" fill="#000" opacity=".3"/>
+<path d="M545 330c-30-30-34-70-10-96 6 30 14 50 10 96zM545 330c22-34 40-60 24-100-14 36-22 60-24 100zM545 330c-40-12-58-40-54-70 22 22 40 40 54 70z" fill="#4C7A4F"/>
+<!-- 바닥 반사 -->
+<ellipse cx="280" cy="372" rx="160" ry="12" fill="#000" opacity=".12"/>
+</svg>

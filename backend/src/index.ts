@@ -21,6 +21,10 @@ import noticeRoutes from './routes/notices';
 import communityRoutes from './routes/community';
 import uploadRoutes from './routes/uploads';
 import cronRoutes from './routes/cron';
+import shopRoutes from './routes/shops';
+import reservationRoutes, { reviewRouter } from './routes/reservations';
+import ownerShopRoutes from './routes/ownerShops';
+import adminShopRoutes from './routes/adminShops';
 import { startJumpScheduler } from './lib/cron';
 import prisma from './lib/prisma';
 
@@ -50,6 +54,11 @@ app.use('/api/shorts', shortsRoutes);
 app.use('/api/community', communityRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/cron', cronRoutes);
+app.use('/api/shops', shopRoutes);
+app.use('/api/reservations', reservationRoutes);
+app.use('/api/shop-reviews', reviewRouter);
+app.use('/api/owner/shops', ownerShopRoutes);
+app.use('/api/admin/shops', adminShopRoutes);
 
 // 위 라우트에서 throw 된 에러(잘못된 입력 등) → 500 한 번 응답하고 끝 (프로세스 안 죽음)
 app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

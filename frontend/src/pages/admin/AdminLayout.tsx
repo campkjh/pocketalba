@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 const NAV = [
   { to: '/admin', label: '대시보드', icon: '📊', exact: true },
+  { to: '/admin/shops', label: '샵 관리', icon: '💆' },
   { to: '/admin/jobs', label: '공고 관리', icon: '📋' },
   { to: '/admin/banners', label: '배너 관리', icon: '🎯' },
   { to: '/admin/users', label: '회원 관리', icon: '👥' },

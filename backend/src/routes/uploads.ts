@@ -2,6 +2,8 @@
 import { Router, Response } from 'express';
 import { handleUpload, type HandleUploadBody } from '@vercel/blob/client';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import { upload } from '../middleware/upload';
+import { uploadedUrl } from '../lib/storage';
 import { blobEnabled, IMAGE_TYPES, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, VIDEO_TYPES } from '../lib/storage';
 
 const router = Router();
@@ -39,6 +41,13 @@ router.post('/token', authenticate, async (req: AuthRequest, res: Response) => {
   } catch (e: any) {
     res.status(400).json({ error: e?.message || '업로드 토큰 발급 실패' });
   }
+});
+
+// 사진 한 장 올리고 주소 받기 (샵 사진 등). 운영에선 인터셉터가 Blob 주소로 바꿔 보냄
+router.post('/image', authenticate, upload.single('image'), async (req: AuthRequest, res: Response) => {
+  const url = await uploadedUrl(req, 'image');
+  if (!url) { res.status(400).json({ error: '사진을 골라 주세요 (jpg·png·webp·gif, 10MB 이하)' }); return; }
+  res.json({ url });
 });
 
 export default router;

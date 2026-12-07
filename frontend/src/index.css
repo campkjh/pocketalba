@@ -125,3 +125,28 @@
   .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+/* ── 샵 찾기·예약 (261207) ─────────────────────────────────────────── */
+:root {
+  --pa-red: #D9343F;
+  --pa-red-soft: #FFF1F2;
+  --pa-orange: #FF6B3D;
+  --pa-blue: #2F6FED;
+  --pa-ink: #111318;
+  --pa-sub: #6B7280;
+  --pa-line: #EEF0F3;
+  --pa-bg: #F4F5F7;
+}
+.pa-app { font-family: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif; letter-spacing: -0.01em; color: var(--pa-ink); }
+.pa-app input, .pa-app textarea, .pa-app select { font-size: 16px; }
+.pa-pin-wrap { background: none; border: 0; }
+.pa-pin { display: inline-flex; align-items: center; gap: 0; transform: translate(0, 0); cursor: pointer; white-space: nowrap; filter: drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.pa-pin-dot { width: 28px; height: 28px; border-radius: 999px; color: #fff; font: 700 13px/28px 'Pretendard Variable', sans-serif; text-align: center; border: 2px solid #fff; position: relative; z-index: 1; }
+.pa-pin-body { margin-left: -10px; padding: 3px 10px 3px 14px; background: #fff; border: 1.5px solid #CBD5E1; border-radius: 999px; display: flex; flex-direction: column; line-height: 1.15; font-family: 'Pretendard Variable', sans-serif; }
+.pa-pin-body b { font-size: 12px; font-weight: 700; color: #111; }
+.pa-pin-body em { font-style: normal; font-size: 11px; color: #555; }
+.pa-pin.is-on .pa-pin-body { background: var(--pa-red); border-color: var(--pa-red); }
+.pa-pin.is-on .pa-pin-body b, .pa-pin.is-on .pa-pin-body em { color: #fff; }
+.pa-me { width: 22px; height: 22px; border-radius: 999px; background: rgba(47,111,237,.22); display: flex; align-items: center; justify-content: center; }
+.pa-me span { width: 12px; height: 12px; border-radius: 999px; background: var(--pa-blue); border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.leaflet-container { font-family: 'Pretendard Variable', sans-serif; }

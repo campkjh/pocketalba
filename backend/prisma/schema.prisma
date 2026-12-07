@@ -41,6 +41,12 @@ model User {
 
   jobScraps   JobScrap[]
   jobComments JobComment[]
+
+  shops         Shop[]
+  reservations  Reservation[]
+  shopReviews   ShopReview[]
+  shopFavorites ShopFavorite[]
+  shopCoupons   ShopCoupon[]
 }
 
 model BusinessProfile {
@@ -399,6 +405,7 @@ model CommunityPost {
   categoryId   String?
   category     CommunityCategory? @relation(fields: [categoryId], references: [id])
   postType     String             @default("text") // text | image
+  shopId       String? // 톡 방문후기에 붙인 샵
   content      String             @default("")
   mediaUrls    String             @default("[]") // JSON array of urls
   likeCount    Int                @default(0)
@@ -499,4 +506,143 @@ model JobComment {
 model DailyVisit {
   date  String @id // YYYY-MM-DD (KST)
   count Int    @default(0)
+}
+
+// ─── 샵 찾기·예약 (261207 마맵식 전환) ─────────────────────────────────────────
+
+model Shop {
+  id             String    @id @default(uuid())
+  ownerId        String
+  owner          User      @relation(fields: [ownerId], references: [id])
+  name           String
+  region         String // 서울·경기…
+  district       String // 강남구
+  area           String // 논현동 (카드 앞에 붙는 동 이름)
+  address        String
+  addressDetail  String?
+  lat            Float
+  lng            Float
+  station        String? // "신논현역 3번출구 도보 10분"
+  phone          String
+  openTime       String    @default("10:00")
+  closeTime      String    @default("05:00") // 여는 시각보다 이르면 다음날 새벽
+  is24h          Boolean   @default(false)
+  categories     String    @default("[]") // JSON ["스웨디시","아로마"]
+  mainType       String    @default("스웨디시") // 카드에 보이는 대표 종류
+  therapist      String    @default("한국") // 한국·중국·태국·베트남 관리사
+  customerGender String    @default("ALL") // MALE·FEMALE·ALL
+  intro          String    @default("")
+  notice         String    @default("")
+  rules          String    @default("")
+  facilities     String    @default("[]") // JSON ["주차가능","샤워가능","커플실","단체예약"]
+  benefits       String    @default("[]") // JSON ["오전 11시~오후 5시 1만원 할인"]
+  eventTags      String    @default("[]") // JSON ["첫방문","단체할인","코스할인","후기할인"]
+  images         String    @default("[]") // JSON url 배열
+  appDiscountPct Int       @default(0) // 앱 예약 쿠폰 할인율
+  status         String    @default("PENDING") // PENDING·APPROVED·REJECTED·HIDDEN
+  rejectReason   String?
+  isPremium      Boolean   @default(false)
+  jumpedAt       DateTime?
+  viewCount      Int       @default(0)
+  ratingSum      Int       @default(0) // 10점 만점 합
+  reviewCount    Int       @default(0)
+  requestCount   Int       @default(0) // 예약 신청 수
+  confirmCount   Int       @default(0) // 확정 수 (확정률 = confirm / 결정된 것)
+  decidedCount   Int       @default(0) // 확정+거절 수
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  courses      ShopCourse[]
+  reservations Reservation[]
+  reviews      ShopReview[]
+  favorites    ShopFavorite[]
+  coupons      ShopCoupon[]
+
+  @@index([status, region])
+  @@index([lat, lng])
+}
+
+model ShopCourse {
+  id        String  @id @default(uuid())
+  shopId    String
+  shop      Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  group     String  @default("") // "스웨디시 관리" 같은 묶음 이름
+  name      String // "60분"
+  minutes   Int
+  price     Int // 정가
+  salePrice Int // 회원가
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+}
+
+model Reservation {
+  id         String    @id @default(uuid())
+  code       String    @unique // 비회원 조회용 6자리
+  shopId     String
+  shop       Shop      @relation(fields: [shopId], references: [id])
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id])
+  phone      String? // 예약일 다음날 자동 삭제
+  date       String // 2026-12-07 (영업일 기준)
+  time       String // 17:00
+  startsAt   DateTime
+  items      String // JSON [{courseId,name,minutes,price,count}]
+  totalPrice Int
+  discount   Int       @default(0)
+  finalPrice Int
+  couponId   String?
+  request    String    @default("")
+  status     String    @default("REQUESTED") // REQUESTED·CONFIRMED·REJECTED·CANCELLED·COMPLETED·NOSHOW
+  ownerMemo  String?
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  review ShopReview?
+
+  @@index([shopId, startsAt])
+  @@index([userId])
+  @@index([phone])
+}
+
+model ShopReview {
+  id            String       @id @default(uuid())
+  shopId        String
+  shop          Shop         @relation(fields: [shopId], references: [id])
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  reservationId String?      @unique
+  reservation   Reservation? @relation(fields: [reservationId], references: [id])
+  rating        Int // 2~10 (별 1~5개 × 2)
+  content       String
+  keywords      String       @default("[]") // JSON ["친절해요"]
+  isHidden      Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+
+  @@index([shopId, createdAt])
+}
+
+model ShopFavorite {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, shopId])
+}
+
+model ShopCoupon {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  shopId        String
+  shop          Shop      @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  pct           Int
+  usedAt        DateTime?
+  reservationId String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, shopId])
 }
