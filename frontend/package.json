@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@toast-ui/react-editor": "^3.2.3",
+    "@vercel/blob": "^2.9.0",
     "axios": "^1.6.8",
     "dompurify": "^3.5.1",
     "framer-motion": "^12.38.0",

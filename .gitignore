@@ -12,3 +12,7 @@ backend/uploads/
 .DS_Store
 *.log
 .vercel
+.env*
+
+# 로컬 비밀 메모
+*.local.txt

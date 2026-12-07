@@ -5,6 +5,7 @@ import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { createNotification } from '../lib/notifications';
 import { calculateLevel } from '../lib/levels';
 import { upload } from '../middleware/upload';
+import { uploadedUrl } from '../lib/storage';
 
 const router = Router();
 router.use(authenticate, requireRole('ADMIN'));
@@ -19,23 +20,42 @@ router.get('/jobs', async (_req, res) => {
 });
 
 router.patch('/jobs/:id/approve', async (req, res) => {
-  const job = await prisma.jobPost.update({
-    where: { id: req.params.id },
-    data: { status: 'APPROVED', rejectionReason: null },
-    include: { businessProfile: true },
+  const found = await prisma.jobPost.findUnique({ where: { id: req.params.id } });
+  if (!found) { res.status(404).json({ error: '공고 없음' }); return; }
+  // 게시 기간은 승인한 때부터 셈 (검토가 늦어져도 사장님 기간이 줄지 않게)
+  const expiresAt = new Date(Date.now() + found.durationDays * 86400000);
+  const r = await prisma.jobPost.updateMany({
+    where: { id: found.id, status: 'SUBMITTED' },
+    data: { status: 'APPROVED', rejectionReason: null, expiresAt },
   });
+  if (r.count === 0) { res.status(409).json({ error: '검토 중인 공고만 승인할 수 있어요' }); return; }
+  const job = await prisma.jobPost.findUniqueOrThrow({ where: { id: found.id }, include: { businessProfile: true } });
   await createNotification(job.businessProfile.userId, 'JOB_APPROVED', '공고 승인됨', `'${job.title}' 공고가 승인되었습니다.`);
   res.json(job);
 });
 
 router.patch('/jobs/:id/reject', async (req, res) => {
   const { reason } = req.body;
-  const job = await prisma.jobPost.update({
-    where: { id: req.params.id },
-    data: { status: 'REJECTED', rejectionReason: reason || '미입력' },
-    include: { businessProfile: true },
+  const found = await prisma.jobPost.findUnique({ where: { id: req.params.id }, include: { businessProfile: true } });
+  if (!found) { res.status(404).json({ error: '공고 없음' }); return; }
+  // 검토 중일 때만 반려+환불 (두 번 눌러도 한 번만 환불). 제출 때 실제로 낸 만큼만 돌려줌
+  const refunded = await runTx(async tx => {
+    const r = await tx.jobPost.updateMany({
+      where: { id: found.id, status: 'SUBMITTED' },
+      data: { status: 'REJECTED', rejectionReason: reason || '미입력' },
+    });
+    if (r.count === 0) return null;
+    const paid = await tx.creditLog.findFirst({
+      where: { jobPostId: found.id, type: 'JOB_POST' },
+      orderBy: { createdAt: 'desc' },
+    });
+    const amount = paid ? -paid.amount : 0;
+    if (amount > 0) await addCredits(tx, found.businessProfile.userId, amount, { type: 'REFUND', note: '공고 반려 환불', jobPostId: found.id });
+    return amount;
   });
-  await createNotification(job.businessProfile.userId, 'JOB_REJECTED', '공고 반려됨', `'${job.title}' 공고가 반려되었습니다. 사유: ${reason}`);
+  if (refunded === null) { res.status(409).json({ error: '검토 중인 공고만 반려할 수 있어요' }); return; }
+  const job = { ...found, status: 'REJECTED', rejectionReason: reason || '미입력' };
+  await createNotification(job.businessProfile.userId, 'JOB_REJECTED', '공고 반려됨', `'${job.title}' 공고가 반려되었습니다. 사유: ${reason || '미입력'}${refunded ? ` (${refunded} 크레딧 환불)` : ''}`);
   res.json(job);
 });
 
@@ -43,15 +63,16 @@ router.patch('/jobs/:id/reject', async (req, res) => {
 // POST /admin/banners — admin creates banner directly (auto-approved, no credit cost)
 router.post('/banners', upload.single('image'), async (req: AuthRequest, res: Response) => {
   const { position, linkUrl, title, subtitle } = req.body;
-  if (!req.file) { res.status(400).json({ error: '이미지를 업로드하세요' }); return; }
   if (!['TOP', 'SIDE', 'HERO_SLIDE'].includes(position)) { res.status(400).json({ error: '위치는 TOP, SIDE, 또는 HERO_SLIDE' }); return; }
   if (position === 'HERO_SLIDE' && (!title || !subtitle)) { res.status(400).json({ error: '슬라이드 배너는 타이틀과 서브타이틀이 필요합니다' }); return; }
+  const imageUrl = await uploadedUrl(req, 'image');
+  if (!imageUrl) { res.status(400).json({ error: '이미지를 업로드하세요' }); return; }
 
   const banner = await prisma.banner.create({
     data: {
       userId: req.user!.id,
       position,
-      imageUrl: `/uploads/${req.file.filename}`,
+      imageUrl,
       linkUrl: linkUrl || null,
       title: title || null,
       subtitle: subtitle || null,
@@ -260,14 +281,15 @@ router.get('/notices', async (_req, res) => {
 });
 router.post('/notices', upload.single('image'), async (req: AuthRequest, res: Response) => {
   const { title, content, isPinned } = req.body;
-  const imageUrl = req.file ? `/uploads/${req.file.filename}` : null;
+  const imageUrl = (await uploadedUrl(req, 'image')) ?? null;
   const notice = await db.notice.create({ data: { title, content, imageUrl, isPinned: isPinned === 'true' } });
   res.status(201).json(notice);
 });
 router.patch('/notices/:id', upload.single('image'), async (req: AuthRequest, res: Response) => {
   const { title, content, isPinned } = req.body;
   const data: any = { title, content, isPinned: isPinned === 'true' };
-  if (req.file) data.imageUrl = `/uploads/${req.file.filename}`;
+  const imageUrl = await uploadedUrl(req, 'image');
+  if (imageUrl) data.imageUrl = imageUrl;
   const notice = await db.notice.update({ where: { id: req.params.id }, data });
   res.json(notice);
 });

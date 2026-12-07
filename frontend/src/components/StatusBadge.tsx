@@ -4,6 +4,7 @@ const STATUS: Record<string, { label: string; className: string }> = {
   PENDING:   { label: '검토중',   className: 'badge badge-yellow' },
   APPROVED:  { label: '승인됨',   className: 'badge badge-green' },
   REJECTED:  { label: '반려됨',   className: 'badge badge-red' },
+  EXPIRED:   { label: '기간만료', className: 'badge-gray' },
 };
 
 export default function StatusBadge({ status }: { status: string }) {

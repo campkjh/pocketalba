@@ -16,7 +16,8 @@ const INDUSTRIES = [
   { value: 'ROOM_SALON', label: '룸살롱' }, { value: 'KARAOKE', label: '노래방' },
   { value: 'MASSAGE', label: '마사지' }, { value: 'OTHER', label: '기타' },
 ];
-const DURATION_OPTS = [
+// 서버(/api/jobs/pricing)가 진짜 가격. 불러오기 전엔 기본값
+const DEFAULT_DURATION_OPTS = [
   { days: 14, label: '14일', credits: 100 }, { days: 30, label: '30일', credits: 200 },
   { days: 60, label: '60일', credits: 360 }, { days: 90, label: '90일', credits: 500 },
 ];
@@ -32,6 +33,12 @@ export default function JobForm() {
     regionCity: '', regionDetail: '', industry: 'ROOM_SALON', description: '',
   });
   const [durationDays, setDurationDays] = useState(14);
+  const [DURATION_OPTS, setDurationOpts] = useState(DEFAULT_DURATION_OPTS);
+  useEffect(() => {
+    api.get('/jobs/pricing').then(r => {
+      setDurationOpts((r.data as { days: number; credits: number }[]).map(p => ({ days: p.days, label: `${p.days}일`, credits: p.credits })));
+    }).catch(() => {});
+  }, []);
   const [keywords, setKeywords] = useState<any[]>([]);
   const [benefitKeywords, setBenefitKeywords] = useState<any[]>([]);
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);

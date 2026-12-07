@@ -4,6 +4,7 @@ import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { upload } from '../middleware/upload';
 import { InsufficientCreditsError, runTx, spendCredits } from '../lib/credits';
 import { safeLinkUrl } from '../lib/validate';
+import { uploadedUrl } from '../lib/storage';
 
 const router = Router();
 
@@ -25,7 +26,7 @@ router.get('/my', authenticate, requireRole('BUSINESS'), async (req: AuthRequest
 // POST /api/banners
 router.post('/', authenticate, requireRole('BUSINESS'), upload.single('image'), async (req: AuthRequest, res: Response) => {
   const { position, linkUrl, title, subtitle } = req.body;
-  if (!position || !req.file) { res.status(400).json({ error: '위치와 이미지가 필요합니다' }); return; }
+  if (!position) { res.status(400).json({ error: '위치와 이미지가 필요합니다' }); return; }
   if (!['TOP', 'SIDE', 'HERO_SLIDE'].includes(position)) { res.status(400).json({ error: '올바른 위치를 선택하세요' }); return; }
   if (position === 'HERO_SLIDE' && (!title || !subtitle)) { res.status(400).json({ error: '슬라이드 배너는 타이틀과 서브타이틀이 필요합니다' }); return; }
 
@@ -39,6 +40,8 @@ router.post('/', authenticate, requireRole('BUSINESS'), upload.single('image'), 
 
   const link = safeLinkUrl(linkUrl);
   if (link === undefined) { res.status(400).json({ error: '링크는 http(s) 주소만 쓸 수 있어요' }); return; }
+  const imageUrl = await uploadedUrl(req, 'image');
+  if (!imageUrl) { res.status(400).json({ error: '위치와 이미지가 필요합니다' }); return; }
 
   try {
     const banner = await runTx(async tx => {
@@ -46,7 +49,7 @@ router.post('/', authenticate, requireRole('BUSINESS'), upload.single('image'), 
         data: {
           userId: req.user!.id,
           position,
-          imageUrl: `/uploads/${req.file!.filename}`,
+          imageUrl,
           linkUrl: link,
           title: title || null,
           subtitle: subtitle || null,

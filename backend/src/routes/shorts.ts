@@ -4,6 +4,7 @@ import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { safeLinkUrl } from '../lib/validate';
 import { videoUpload } from '../middleware/upload';
+import { uploadedUrl } from '../lib/storage';
 
 const router = Router();
 
@@ -48,9 +49,10 @@ router.get('/my', authenticate, async (req: AuthRequest, res: Response) => {
 // POST /api/shorts — business upload video
 router.post('/', authenticate, requireRole('BUSINESS'), videoUpload.single('video'), async (req: AuthRequest, res: Response) => {
   const { title, description, linkUrl } = req.body;
-  if (!req.file) { res.status(400).json({ error: '영상을 업로드하세요' }); return; }
   if (!title || !linkUrl) { res.status(400).json({ error: '제목과 링크 URL이 필요합니다' }); return; }
   if (!safeLinkUrl(linkUrl)) { res.status(400).json({ error: '링크는 http(s) 주소만 쓸 수 있어요' }); return; }
+  const videoUrl = await uploadedUrl(req, 'video', 'video');
+  if (!videoUrl) { res.status(400).json({ error: '영상을 업로드하세요' }); return; }
 
   const short = await prisma.short.create({
     data: {
@@ -58,7 +60,7 @@ router.post('/', authenticate, requireRole('BUSINESS'), videoUpload.single('vide
       title,
       description: description || null,
       linkUrl,
-      videoUrl: `/uploads/${req.file.filename}`,
+      videoUrl,
     },
   });
   res.status(201).json(short);

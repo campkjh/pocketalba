@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import prisma from '../lib/prisma';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import { upload } from '../middleware/upload';
+import { uploadedUrl } from '../lib/storage';
 
 const router = Router();
 
@@ -31,8 +32,9 @@ function serializeMediaUrls(media: string): string[] {
 
 // POST /api/community/upload — multipart image upload → returns url
 router.post('/upload', authenticate, upload.single('image'), async (req: AuthRequest, res: Response) => {
-  if (!req.file) { res.status(400).json({ error: '이미지 필요' }); return; }
-  res.json({ url: `/uploads/${req.file.filename}` });
+  const url = await uploadedUrl(req, 'image');
+  if (!url) { res.status(400).json({ error: '이미지 필요' }); return; }
+  res.json({ url });
 });
 
 // GET /api/community/categories — public

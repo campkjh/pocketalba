@@ -4,8 +4,9 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  // Admin user
-  const hash = await bcrypt.hash('admin1234', 10);
+  // Admin user — 비밀번호는 코드에 두지 않음. SEED_ADMIN_PASSWORD 없으면 무작위로 만들고 한 번만 출력
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD || require('crypto').randomBytes(12).toString('base64url');
+  const hash = await bcrypt.hash(adminPassword, 10);
   await prisma.user.upsert({
     where: { email: 'admin@pocketrecruit.com' },
     update: {},
@@ -243,7 +244,7 @@ async function main() {
   }).catch(() => {});
 
   console.log(`\n✅ Seed complete! 총 ${totalJobs}개 공고 생성`);
-  console.log('관리자: admin@pocketrecruit.com / admin1234');
+  console.log(`관리자: admin@pocketrecruit.com / ${process.env.SEED_ADMIN_PASSWORD ? '(SEED_ADMIN_PASSWORD)' : adminPassword} (새로 만든 경우에만 적용)`);
 }
 
 main().catch(console.error).finally(() => prisma.$disconnect());

@@ -4,6 +4,7 @@ import { Router, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import prisma from '../lib/prisma';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import { jobPricing } from '../lib/jobPricing';
 
 const router = Router();
 
@@ -44,6 +45,10 @@ router.get('/ranking', async (req, res) => {
 });
 
 // GET /api/jobs/regions — 지역별 공고 수
+router.get('/pricing', async (_req, res) => {
+  res.json(await jobPricing());
+});
+
 router.get('/regions', async (_req, res) => {
   const rows = await prisma.jobPost.groupBy({
     by: ['regionCity'],

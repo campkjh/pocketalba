@@ -33,6 +33,7 @@ export default function AdminJobs() {
     { value: 'SUBMITTED', label: '제출됨' },
     { value: 'APPROVED', label: '승인됨' },
     { value: 'REJECTED', label: '반려됨' },
+    { value: 'EXPIRED', label: '만료' },
     { value: '', label: '전체' },
   ];
 
