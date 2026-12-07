@@ -1,6 +1,6 @@
 // 지도: 네이버 지도(VITE_NAVER_MAP_CLIENT_ID 있을 때) → 인증 실패·키 없음이면 OpenStreetMap(Leaflet)로 대신
 // 가격 말풍선 핀·내 위치·보이는 범위 변경 알림을 두 엔진에서 같게 맞춤
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 import 'leaflet/dist/leaflet.css';
 
 export interface MapPin {
@@ -67,7 +67,22 @@ function loadNaver(): Promise<boolean> {
   return naverLoading;
 }
 
+// 지도 쪽 오류가 화면 전체를 죽이지 않게
+class MapBoundary extends Component<{ className?: string; children: ReactNode }, { err: boolean }> {
+  state = { err: false };
+  static getDerivedStateFromError() { return { err: true }; }
+  componentDidCatch(e: unknown) { console.warn('[map]', e); }
+  render() {
+    if (this.state.err) return <div className={`bg-[#EEF0F3] flex items-center justify-center text-[13px] text-[#8B8F98] ${this.props.className ?? ''}`}>지도를 불러오지 못했어요</div>;
+    return this.props.children;
+  }
+}
+
 export default function ShopMap(props: Props) {
+  return <MapBoundary className={props.className}><ShopMapInner {...props} /></MapBoundary>;
+}
+
+function ShopMapInner(props: Props) {
   const [engine, setEngine] = useState<'naver' | 'leaflet' | null>(null);
   useEffect(() => {
     let alive = true;
@@ -96,13 +111,18 @@ function NaverEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, o
       logoControlOptions: { position: N.Position.BOTTOM_LEFT },
     });
     const fire = () => {
+      if (!map.current) return;
       const b = map.current.getBounds();
       const c = map.current.getCenter();
       cb.current.onBounds?.({ s: b.getMin().y, w: b.getMin().x, n: b.getMax().y, e: b.getMax().x, lat: c.y, lng: c.x });
     };
     N.Event.addListener(map.current, 'idle', fire);
     N.Event.addListener(map.current, 'click', (e: any) => cb.current.onClickMap?.({ lat: e.coord.y, lng: e.coord.x }));
-    return () => { map.current?.destroy(); };
+    return () => {
+      // 인증 실패 뒤 destroy 는 네이버 쪽에서 오류를 던짐 → 앱 전체가 죽지 않게
+      try { map.current?.destroy(); } catch { /* 무시 */ }
+      map.current = null;
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -112,7 +132,7 @@ function NaverEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, o
 
   useEffect(() => {
     const N = (window as any).naver.maps;
-    markers.current.forEach(m => m.setMap(null));
+    markers.current.forEach(m => { try { m.setMap(null); } catch { /* 무시 */ } });
     markers.current = pins.map(p => {
       const m = new N.Marker({
         position: new N.LatLng(p.lat, p.lng), map: map.current, zIndex: p.id === selectedId ? 100 : 1,
@@ -125,7 +145,7 @@ function NaverEngine({ center, zoom = 15, pins = [], selectedId, me, onSelect, o
 
   useEffect(() => {
     const N = (window as any).naver.maps;
-    meMarker.current?.setMap(null);
+    try { meMarker.current?.setMap(null); } catch { /* 무시 */ }
     if (me) meMarker.current = new N.Marker({ position: new N.LatLng(me.lat, me.lng), map: map.current, icon: { content: ME_HTML, anchor: new N.Point(11, 11) }, zIndex: 200 });
   }, [me?.lat, me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
