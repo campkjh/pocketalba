@@ -2,6 +2,8 @@ import { Router, Response } from 'express';
 import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { upload } from '../middleware/upload';
+import { InsufficientCreditsError, runTx, spendCredits } from '../lib/credits';
+import { safeLinkUrl } from '../lib/validate';
 
 const router = Router();
 
@@ -35,30 +37,30 @@ router.post('/', authenticate, requireRole('BUSINESS'), upload.single('image'), 
   const cfg = await prisma.systemConfig.findUnique({ where: { key: keyMap[position] } });
   const cost = cfg ? parseInt(cfg.value) : (position === 'HERO_SLIDE' ? 200 : 30);
 
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: req.user!.id } });
-  if (!balance || balance.amount < cost) { res.status(402).json({ error: '크레딧이 부족합니다' }); return; }
+  const link = safeLinkUrl(linkUrl);
+  if (link === undefined) { res.status(400).json({ error: '링크는 http(s) 주소만 쓸 수 있어요' }); return; }
 
-  const newBalance = balance.amount - cost;
-
-  const [banner] = await prisma.$transaction([
-    prisma.banner.create({
-      data: {
-        userId: req.user!.id,
-        position,
-        imageUrl: `/uploads/${req.file.filename}`,
-        linkUrl: linkUrl || null,
-        title: title || null,
-        subtitle: subtitle || null,
-        creditCost: cost,
-      },
-    }),
-    prisma.creditBalance.update({ where: { userId: req.user!.id }, data: { amount: newBalance } }),
-    prisma.creditLog.create({
-      data: { userId: req.user!.id, type: 'BANNER', amount: -cost, balanceAfter: newBalance, note: `배너 ${position}` },
-    }),
-  ]);
-
-  res.status(201).json(banner);
+  try {
+    const banner = await runTx(async tx => {
+      const b = await tx.banner.create({
+        data: {
+          userId: req.user!.id,
+          position,
+          imageUrl: `/uploads/${req.file!.filename}`,
+          linkUrl: link,
+          title: title || null,
+          subtitle: subtitle || null,
+          creditCost: cost,
+        },
+      });
+      await spendCredits(tx, req.user!.id, cost, { type: 'BANNER', note: `배너 ${position}`, bannerId: b.id });
+      return b;
+    });
+    res.status(201).json(banner);
+  } catch (e) {
+    if (e instanceof InsufficientCreditsError) { res.status(402).json({ error: e.message }); return; }
+    throw e;
+  }
 });
 
 export default router;

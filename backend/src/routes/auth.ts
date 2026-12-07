@@ -78,17 +78,8 @@ router.post('/register/business', async (req: Request, res: Response) => {
 
   await prisma.creditBalance.create({ data: { userId: user.id, amount: 0 } });
 
-  // Referral reward
-  if (referralCode) {
-    const cfg = await prisma.systemConfig.findUnique({ where: { key: 'referral_credit_reward' } });
-    const reward = cfg ? parseInt(cfg.value) : 0;
-    if (reward > 0) {
-      await prisma.creditBalance.update({ where: { userId: user.id }, data: { amount: { increment: reward } } });
-      await prisma.creditLog.create({
-        data: { userId: user.id, type: 'REFERRAL', amount: reward, balanceAfter: reward, note: `추천 코드: ${referralCode}` },
-      });
-    }
-  }
+  // 추천 보상: 아무 문자열이나 넣으면 지급되던 구멍이 있어서 막아 둠.
+  // 추천코드 표(누가 누구를 추천했는지)를 만들고 휴대폰 인증 뒤에 지급하도록 바꿀 때 다시 켤 것.
 
   await createNotification(user.id, 'WELCOME', '가입을 환영합니다', '포켓알바 사업자 회원으로 가입하셨습니다.');
 
@@ -130,12 +121,8 @@ router.post('/verify-referral', async (req: Request, res: Response) => {
   const { code } = req.body;
   if (!code) { res.status(400).json({ error: '코드를 입력하세요' }); return; }
 
-  const cfg = await prisma.systemConfig.findUnique({ where: { key: 'referral_credit_reward' } });
-  const reward = cfg ? parseInt(cfg.value) : 0;
-
-  // For demo: any non-empty code is valid
-  // In production, verify against a referral code table
-  res.json({ valid: true, reward, message: `유효한 코드입니다. ${reward} 크레딧이 지급됩니다.` });
+  // 추천 보상은 현재 중지 (위 register/business 주석 참고)
+  res.json({ valid: false, reward: 0, message: '추천코드 보상은 준비 중이에요.' });
 });
 
 export default router;

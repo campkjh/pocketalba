@@ -2,12 +2,11 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Layout from './components/Layout';
 
-import Home from './pages/Home';
+import RegionJobs from './pages/RegionJobs';
 import Login from './pages/Login';
 import RegisterChoice from './pages/RegisterChoice';
 import RegisterUser from './pages/RegisterUser';
 import RegisterBusiness from './pages/RegisterBusiness';
-import JobList from './pages/JobList';
 import JobDetail from './pages/JobDetail';
 import Search from './pages/Search';
 import Notifications from './pages/Notifications';
@@ -20,6 +19,7 @@ import MapPage from './pages/MapPage';
 import MapSettings from './pages/business/MapSettings';
 
 import MyApplications from './pages/user/MyApplications';
+import MyScraps from './pages/user/MyScraps';
 
 import Shorts from './pages/Shorts';
 import MyPage from './pages/MyPage';
@@ -55,12 +55,13 @@ export default function App() {
         <Layout>
           <Routes>
             {/* Public */}
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<RegionJobs />} />
+            <Route path="/region/:slug" element={<RegionJobs />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<RegisterChoice />} />
             <Route path="/register/user" element={<RegisterUser />} />
             <Route path="/register/business" element={<RegisterBusiness />} />
-            <Route path="/jobs" element={<JobList />} />
+            <Route path="/jobs" element={<Navigate to="/" replace />} />
             <Route path="/jobs/:id" element={<JobDetail />} />
             <Route path="/search" element={<Search />} />
             <Route path="/notifications" element={<Notifications />} />
@@ -72,6 +73,9 @@ export default function App() {
             <Route path="/community" element={<Community />} />
 
             {/* User */}
+            <Route path="/my/scraps" element={
+              <RequireRole role={['USER', 'BUSINESS', 'ADMIN']}><MyScraps /></RequireRole>
+            } />
             <Route path="/my/applications" element={
               <RequireRole role="USER"><MyApplications /></RequireRole>
             } />

@@ -1,10 +1,13 @@
 import 'dotenv/config';
+import 'express-async-errors';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
 
 import authRoutes from './routes/auth';
 import jobRoutes from './routes/jobs';
+import jobExtraRoutes from './routes/jobExtras';
+import visitRoutes from './routes/visits';
 import jumpRoutes from './routes/jump';
 import creditRoutes from './routes/credits';
 import bannerRoutes from './routes/banners';
@@ -24,10 +27,14 @@ const PORT = process.env.PORT || 4000;
 
 app.use(cors({ origin: '*' }));
 app.use(express.json());
-app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || 'uploads')));
+app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || (process.env.VERCEL ? '/tmp/uploads' : 'uploads')), {
+  setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff'),
+}));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/jobs', jobExtraRoutes);
 app.use('/api/jobs', jobRoutes);
+app.use('/api/visits', visitRoutes);
 app.use('/api/jump', jumpRoutes);
 app.use('/api/credits', creditRoutes);
 app.use('/api/banners', bannerRoutes);
@@ -39,6 +46,16 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/map', mapRoutes);
 app.use('/api/shorts', shortsRoutes);
 app.use('/api/community', communityRoutes);
+
+// 위 라우트에서 throw 된 에러(잘못된 입력 등) → 500 한 번 응답하고 끝 (프로세스 안 죽음)
+app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  if (err?.name === 'MulterError') { res.status(400).json({ error: '파일이 너무 크거나 형식이 맞지 않아요' }); return; }
+  if (err?.code === 'P2025') { res.status(404).json({ error: '찾을 수 없어요' }); return; }
+  if (err?.code === 'P2002') { res.status(409).json({ error: '이미 있어요' }); return; }
+  if (err?.code === 'P2003' || err?.code === 'P2023') { res.status(400).json({ error: '잘못된 요청이에요' }); return; }
+  console.error('[api error]', err);
+  res.status(500).json({ error: '서버 오류가 났어요' });
+});
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '2.0.0' }));
 

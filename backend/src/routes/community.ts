@@ -15,10 +15,14 @@ function getUserId(req: AuthRequest): string | null {
   } catch { return null; }
 }
 
-function displayName(user: { nickname: string | null; email: string; businessProfile?: { businessName: string | null } | null }): string {
+// 닉네임이 없으면 이메일 아이디를 보여주던 것 → 신원 노출 위험이라 '익명####' 로
+function displayName(user: { id?: string; nickname: string | null; email: string; businessProfile?: { businessName: string | null } | null }): string {
   if (user.nickname) return user.nickname;
   if (user.businessProfile?.businessName) return user.businessProfile.businessName;
-  return user.email.split('@')[0];
+  const seed = user.id ?? user.email;
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return `익명${String(h % 10000).padStart(4, '0')}`;
 }
 
 function serializeMediaUrls(media: string): string[] {
@@ -268,8 +272,10 @@ router.delete('/comments/:id', authenticate, async (req: AuthRequest, res: Respo
   const comment = await prisma.communityComment.findUnique({ where: { id: req.params.id } });
   if (!comment) { res.status(404).json({ error: 'Not found' }); return; }
   if (comment.authorId !== req.user!.id && req.user!.role !== 'ADMIN') { res.status(403).json({ error: 'Forbidden' }); return; }
-  await prisma.communityComment.update({ where: { id: req.params.id }, data: { deletedAt: new Date() } });
-  await prisma.communityPost.update({ where: { id: comment.postId }, data: { commentCount: { decrement: 1 } } });
+  const r = await prisma.communityComment.updateMany({ where: { id: req.params.id, deletedAt: null }, data: { deletedAt: new Date() } });
+  if (r.count > 0) {
+    await prisma.communityPost.updateMany({ where: { id: comment.postId, commentCount: { gt: 0 } }, data: { commentCount: { decrement: 1 } } });
+  }
   res.json({ ok: true });
 });
 

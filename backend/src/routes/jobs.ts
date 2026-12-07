@@ -3,6 +3,7 @@ import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { upload } from '../middleware/upload';
 import { createNotification } from '../lib/notifications';
+import { cleanHtml, idList, pageParams } from '../lib/validate';
 
 const router = Router();
 
@@ -11,16 +12,21 @@ const JOB_INCLUDE = {
   companyImages: { orderBy: { order: 'asc' as const } },
   keywords: { include: { keyword: true } },
   benefits: { include: { keyword: true } },
+  _count: { select: { scraps: true, comments: true } },
 };
 
 // GET /api/jobs — public approved jobs
 router.get('/', async (req, res) => {
-  const { industry, city, salary, keyword, page = '1', limit = '20' } = req.query as Record<string, string>;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const { industry, city, salary, keyword } = req.query as Record<string, string>;
+  const { page, limit, skip } = pageParams(req.query.page, req.query.limit);
 
   const where: any = { status: 'APPROVED' };
   if (industry) where.industry = industry;
-  if (city) where.regionCity = { contains: city };
+  if (city) {
+    // '경기,수원,성남' 처럼 여러 개 → 그중 하나라도 포함
+    const cities = city.split(',').map(c => c.trim()).filter(Boolean).slice(0, 30);
+    where.AND = [...(where.AND ?? []), { OR: cities.map(c => ({ regionCity: { contains: c } })) }];
+  }
   if (salary) where.salaryType = salary;
   if (keyword) {
     where.OR = [
@@ -36,12 +42,12 @@ router.get('/', async (req, res) => {
       include: { ...JOB_INCLUDE },
       orderBy: [{ jumpedAt: 'desc' }, { createdAt: 'desc' }],
       skip,
-      take: parseInt(limit),
+      take: limit,
     }),
     prisma.jobPost.count({ where }),
   ]);
 
-  res.json({ jobs, total, page: parseInt(page), limit: parseInt(limit) });
+  res.json({ jobs, total, page, limit });
 });
 
 // GET /api/jobs/my/posts — business
@@ -133,8 +139,9 @@ router.post('/',
     const mainImageFile = files?.mainImage?.[0];
     const companyImageFiles = files?.companyImages || [];
 
-    const parsedKeywords: string[] = keywordIds ? (Array.isArray(keywordIds) ? keywordIds : [keywordIds]) : [];
-    const parsedBenefits: string[] = benefitIds ? (Array.isArray(benefitIds) ? benefitIds : [benefitIds]) : [];
+    // 화면은 keywords/benefits(JSON)로 보내서 예전엔 키워드가 저장 안 됐음 → 둘 다 받음
+    const parsedKeywords = idList(keywordIds, req.body.keywords);
+    const parsedBenefits = idList(benefitIds, req.body.benefits);
 
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + durationDays);
@@ -145,7 +152,7 @@ router.post('/',
         title, salaryType,
         salaryMin: salaryMin ? parseInt(salaryMin) : null,
         salaryMax: salaryMax ? parseInt(salaryMax) : null,
-        employmentType, regionCity, regionDetail, industry, description,
+        employmentType, regionCity, regionDetail, industry, description: cleanHtml(description),
         mainImage: mainImageFile ? `/uploads/${mainImageFile.filename}` : null,
         status: 'SUBMITTED',
         durationDays,
@@ -180,8 +187,9 @@ router.patch('/:id',
     const { title, salaryType, salaryMin, salaryMax, employmentType, regionCity, regionDetail, industry, description, keywordIds, benefitIds } = req.body;
     const mainImageFile = files?.mainImage?.[0];
     const companyImageFiles = files?.companyImages || [];
-    const parsedKeywords: string[] = keywordIds ? (Array.isArray(keywordIds) ? keywordIds : [keywordIds]) : [];
-    const parsedBenefits: string[] = benefitIds ? (Array.isArray(benefitIds) ? benefitIds : [benefitIds]) : [];
+    // 화면은 keywords/benefits(JSON)로 보내서 예전엔 키워드가 저장 안 됐음 → 둘 다 받음
+    const parsedKeywords = idList(keywordIds, req.body.keywords);
+    const parsedBenefits = idList(benefitIds, req.body.benefits);
 
     const updated = await prisma.jobPost.update({
       where: { id: req.params.id },
@@ -195,7 +203,7 @@ router.patch('/:id',
         regionCity: regionCity || undefined,
         regionDetail: regionDetail || undefined,
         industry: industry || undefined,
-        description: description || undefined,
+        description: description ? cleanHtml(description) : undefined,
         status: 'SUBMITTED',
         ...(parsedKeywords.length > 0 && {
           keywords: { deleteMany: {}, create: parsedKeywords.map(id => ({ keywordId: id })) },

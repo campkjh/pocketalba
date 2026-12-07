@@ -1,15 +1,18 @@
 import cron from 'node-cron';
 import prisma from './prisma';
 import { createNotification } from './notifications';
+import { InsufficientCreditsError, runTx, spendCredits } from './credits';
 
 // Runs every minute — checks if any active jump should fire at current HH:MM
 export function startJumpScheduler() {
   cron.schedule('* * * * *', async () => {
-    const now = new Date();
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
+    // 서버 시간대와 상관없이 한국 시각 기준
+    const kst = new Date(Date.now() + 9 * 3600 * 1000);
+    const hh = String(kst.getUTCHours()).padStart(2, '0');
+    const mm = String(kst.getUTCMinutes()).padStart(2, '0');
     const currentTime = `${hh}:${mm}`;
-    const today = now.toISOString().split('T')[0];
+    const today = kst.toISOString().slice(0, 10);
+    const now = new Date();
 
     try {
       const activeJumps = await prisma.jumpSetting.findMany({
@@ -19,7 +22,6 @@ export function startJumpScheduler() {
           businessProfile: {
             select: {
               userId: true,
-              user: { select: { creditBalance: true } },
             },
           },
         },
@@ -43,27 +45,21 @@ export function startJumpScheduler() {
         const config = await prisma.systemConfig.findUnique({ where: { key: 'jump_credit_cost' } });
         const cost = config ? parseInt(config.value) : 10;
         const userId = jump.businessProfile.userId;
-        const balance = jump.businessProfile.user.creditBalance;
 
-        if (!balance || balance.amount < cost) {
+        let newBalance: number;
+        try {
+          newBalance = await runTx(async tx => {
+            const after = await spendCredits(tx, userId, cost, { type: 'JUMP', note: `Auto jump ${currentTime}`, jobPostId: jump.jobPostId });
+            await tx.jobPost.update({ where: { id: jump.jobPostId }, data: { jumpedAt: new Date() } });
+            await tx.jumpSetting.update({ where: { id: jump.id }, data: { todayCount: { increment: 1 } } });
+            return after;
+          });
+        } catch (e) {
+          if (!(e instanceof InsufficientCreditsError)) throw e;
           await prisma.jumpSetting.update({ where: { id: jump.id }, data: { isActive: false } });
           await createNotification(userId, 'CREDIT_ZERO', '크레딧 부족', '크레딧이 부족하여 자동 점프가 중지되었습니다. 충전 후 다시 활성화하세요.');
           continue;
         }
-
-        const newBalance = balance.amount - cost;
-
-        await prisma.$transaction([
-          prisma.creditBalance.update({ where: { userId }, data: { amount: newBalance } }),
-          prisma.creditLog.create({
-            data: { userId, type: 'JUMP', amount: -cost, balanceAfter: newBalance, jobPostId: jump.jobPostId, note: `Auto jump ${currentTime}` },
-          }),
-          prisma.jobPost.update({ where: { id: jump.jobPostId }, data: { jumpedAt: new Date() } }),
-          prisma.jumpSetting.update({ where: { id: jump.id }, data: { todayCount: jump.todayCount + 1 } }),
-        ]);
-
-        // Update balance reference for alert checks
-        balance.amount = newBalance;
 
         // Alert logic
         const alertCfg = await prisma.systemConfig.findUnique({ where: { key: 'credit_alert_threshold' } });
@@ -93,7 +89,6 @@ export function startJumpScheduler() {
           businessProfile: {
             select: {
               userId: true,
-              user: { select: { creditBalance: true } },
             },
           },
         },
@@ -104,22 +99,20 @@ export function startJumpScheduler() {
         if (now.getTime() - lastCharged < intervalMs) continue;
 
         const userId = ms.businessProfile.userId;
-        const balance = ms.businessProfile.user.creditBalance;
 
-        if (!balance || balance.amount < mapCost) {
+        let newBalance: number;
+        try {
+          newBalance = await runTx(async tx => {
+            const after = await spendCredits(tx, userId, mapCost, { type: 'MAP', note: '지도 노출 크레딧 차감' });
+            await tx.mapSetting.update({ where: { id: ms.id }, data: { lastChargedAt: now } });
+            return after;
+          });
+        } catch (e) {
+          if (!(e instanceof InsufficientCreditsError)) throw e;
           await prisma.mapSetting.update({ where: { id: ms.id }, data: { isActive: false } });
           await createNotification(userId, 'CREDIT_ZERO', '맵 노출 중지', '크레딧 부족으로 지도 노출이 중지되었습니다. 충전 후 다시 활성화하세요.');
           continue;
         }
-
-        const newBalance = balance.amount - mapCost;
-        await prisma.$transaction([
-          prisma.creditBalance.update({ where: { userId }, data: { amount: newBalance } }),
-          prisma.creditLog.create({
-            data: { userId, type: 'MAP', amount: -mapCost, balanceAfter: newBalance, note: '지도 노출 크레딧 차감' },
-          }),
-          prisma.mapSetting.update({ where: { id: ms.id }, data: { lastChargedAt: now } }),
-        ]);
 
         if (newBalance === 0) {
           await prisma.mapSetting.update({ where: { id: ms.id }, data: { isActive: false } });

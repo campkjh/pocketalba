@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
+import { InsufficientCreditsError, runTx, spendCredits } from '../lib/credits';
 
 const router = Router();
 
@@ -75,19 +76,17 @@ router.post('/:jobId/manual', authenticate, requireRole('BUSINESS'), async (req:
   const cfg = await prisma.systemConfig.findUnique({ where: { key: 'jump_credit_cost' } });
   const cost = cfg ? parseInt(cfg.value) : 10;
 
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: req.user!.id } });
-  if (!balance || balance.amount < cost) { res.status(402).json({ error: '크레딧이 부족합니다' }); return; }
-
-  const newBalance = balance.amount - cost;
-  await prisma.$transaction([
-    prisma.creditBalance.update({ where: { userId: req.user!.id }, data: { amount: newBalance } }),
-    prisma.creditLog.create({
-      data: { userId: req.user!.id, type: 'JUMP', amount: -cost, balanceAfter: newBalance, jobPostId: job.id, note: '수동 점프' },
-    }),
-    prisma.jobPost.update({ where: { id: job.id }, data: { jumpedAt: new Date() } }),
-  ]);
-
-  res.json({ message: '점프 완료', creditCost: cost, newBalance });
+  try {
+    const newBalance = await runTx(async tx => {
+      const after = await spendCredits(tx, req.user!.id, cost, { type: 'JUMP', note: '수동 점프', jobPostId: job.id });
+      await tx.jobPost.update({ where: { id: job.id }, data: { jumpedAt: new Date() } });
+      return after;
+    });
+    res.json({ message: '점프 완료', creditCost: cost, newBalance });
+  } catch (e) {
+    if (e instanceof InsufficientCreditsError) { res.status(402).json({ error: e.message }); return; }
+    throw e;
+  }
 });
 
 export default router;

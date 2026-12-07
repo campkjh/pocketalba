@@ -35,9 +35,12 @@ model User {
   communityPosts    CommunityPost[]
   communityComments CommunityComment[]
   communityLikes    CommunityLike[]
-  blockedBy         CommunityBlock[] @relation("BlockedUser")
-  blocking          CommunityBlock[] @relation("BlockerUser")
+  blockedBy         CommunityBlock[]   @relation("BlockedUser")
+  blocking          CommunityBlock[]   @relation("BlockerUser")
   communityReports  CommunityReport[]
+
+  jobScraps   JobScrap[]
+  jobComments JobComment[]
 }
 
 model BusinessProfile {
@@ -105,6 +108,8 @@ model JobPost {
   benefits      JobPostBenefit[]
   stats         JobStat[]
   jumpSetting   JumpSetting?
+  scraps        JobScrap[]
+  comments      JobComment[]
 }
 
 model JobCompanyImage {
@@ -132,7 +137,7 @@ model JobApplication {
 model Keyword {
   id        String   @id @default(uuid())
   name      String   @unique
-  type      String   // JOB | BENEFIT
+  type      String // JOB | BENEFIT
   isActive  Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())
@@ -208,7 +213,7 @@ model CreditLog {
   id           String   @id @default(uuid())
   userId       String
   user         User     @relation(fields: [userId], references: [id])
-  type         String   // RECHARGE|JUMP|BANNER|REFUND|ADMIN_ADJUST|REFERRAL|JOB_POST
+  type         String // RECHARGE|JUMP|BANNER|REFUND|ADMIN_ADJUST|REFERRAL|JOB_POST
   amount       Int
   balanceAfter Int
   jobPostId    String?
@@ -236,17 +241,17 @@ model RechargeRequest {
 // ─── Coupons ─────────────────────────────────────────────────────────────────
 
 model Coupon {
-  id          String        @id @default(uuid())
-  code        String        @unique
-  type        String        // DISCOUNT_PERCENT | CREDIT_REDUCE
+  id          String    @id @default(uuid())
+  code        String    @unique
+  type        String // DISCOUNT_PERCENT | CREDIT_REDUCE
   value       Int
   description String?
-  isActive    Boolean       @default(true)
+  isActive    Boolean   @default(true)
   usageLimit  Int?
-  usageCount  Int           @default(0)
+  usageCount  Int       @default(0)
   expiresAt   DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   usages CouponUsage[]
 }
@@ -290,11 +295,11 @@ model Banner {
   id              String    @id @default(uuid())
   userId          String
   user            User      @relation(fields: [userId], references: [id])
-  position        String    // TOP | SIDE | HERO_SLIDE
+  position        String // TOP | SIDE | HERO_SLIDE
   imageUrl        String
   linkUrl         String?
-  title           String?   // HERO_SLIDE 전용
-  subtitle        String?   // HERO_SLIDE 전용
+  title           String? // HERO_SLIDE 전용
+  subtitle        String? // HERO_SLIDE 전용
   creditCost      Int
   status          String    @default("PENDING")
   rejectionReason String?
@@ -330,19 +335,19 @@ model SystemConfig {
 // ─── Shorts (꿀템공유) ────────────────────────────────────────────────────────
 
 model Short {
-  id              String      @id @default(uuid())
+  id              String   @id @default(uuid())
   userId          String
-  user            User        @relation(fields: [userId], references: [id])
+  user            User     @relation(fields: [userId], references: [id])
   title           String
   description     String?
   linkUrl         String
   videoUrl        String
-  status          String      @default("PENDING") // PENDING | APPROVED | REJECTED
+  status          String   @default("PENDING") // PENDING | APPROVED | REJECTED
   rejectionReason String?
-  likes           Int         @default(0)
-  views           Int         @default(0)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  likes           Int      @default(0)
+  views           Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   likedBy ShortLike[]
 }
@@ -387,25 +392,25 @@ model CommunityCategory {
 }
 
 model CommunityPost {
-  id          String   @id @default(uuid())
-  authorId    String
-  author      User     @relation(fields: [authorId], references: [id])
-  categoryId  String?
-  category    CommunityCategory? @relation(fields: [categoryId], references: [id])
-  postType    String   @default("text") // text | image
-  content     String   @default("")
-  mediaUrls   String   @default("[]") // JSON array of urls
-  likeCount   Int      @default(0)
-  commentCount Int     @default(0)
-  viewCount   Int      @default(0)
-  repostCount Int      @default(0)
-  repostOfId  String?
-  repostOf    CommunityPost?  @relation("Repost", fields: [repostOfId], references: [id])
-  reposts     CommunityPost[] @relation("Repost")
-  isBlurred   Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String             @id @default(uuid())
+  authorId     String
+  author       User               @relation(fields: [authorId], references: [id])
+  categoryId   String?
+  category     CommunityCategory? @relation(fields: [categoryId], references: [id])
+  postType     String             @default("text") // text | image
+  content      String             @default("")
+  mediaUrls    String             @default("[]") // JSON array of urls
+  likeCount    Int                @default(0)
+  commentCount Int                @default(0)
+  viewCount    Int                @default(0)
+  repostCount  Int                @default(0)
+  repostOfId   String?
+  repostOf     CommunityPost?     @relation("Repost", fields: [repostOfId], references: [id])
+  reposts      CommunityPost[]    @relation("Repost")
+  isBlurred    Boolean            @default(false)
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 
   comments CommunityComment[]
   likes    CommunityLike[]
@@ -416,41 +421,41 @@ model CommunityPost {
 }
 
 model CommunityComment {
-  id               String   @id @default(uuid())
-  postId           String
-  post             CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
-  authorId         String
-  author           User     @relation(fields: [authorId], references: [id])
-  parentCommentId  String?
-  parent           CommunityComment?  @relation("CommentReplies", fields: [parentCommentId], references: [id])
-  replies          CommunityComment[] @relation("CommentReplies")
-  content          String
-  imageUrl         String?
-  createdAt        DateTime @default(now())
-  deletedAt        DateTime?
+  id              String             @id @default(uuid())
+  postId          String
+  post            CommunityPost      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId        String
+  author          User               @relation(fields: [authorId], references: [id])
+  parentCommentId String?
+  parent          CommunityComment?  @relation("CommentReplies", fields: [parentCommentId], references: [id])
+  replies         CommunityComment[] @relation("CommentReplies")
+  content         String
+  imageUrl        String?
+  createdAt       DateTime           @default(now())
+  deletedAt       DateTime?
 
   @@index([postId])
 }
 
 model CommunityLike {
-  id        String   @id @default(uuid())
+  id        String        @id @default(uuid())
   postId    String
   post      CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
   userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  createdAt DateTime @default(now())
+  user      User          @relation(fields: [userId], references: [id])
+  createdAt DateTime      @default(now())
 
   @@unique([postId, userId])
 }
 
 model CommunityReport {
-  id         String   @id @default(uuid())
+  id         String        @id @default(uuid())
   postId     String
   post       CommunityPost @relation(fields: [postId], references: [id], onDelete: Cascade)
   reporterId String
-  reporter   User     @relation(fields: [reporterId], references: [id])
+  reporter   User          @relation(fields: [reporterId], references: [id])
   reason     String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime      @default(now())
 }
 
 model CommunityBlock {
@@ -462,4 +467,35 @@ model CommunityBlock {
   createdAt DateTime @default(now())
 
   @@unique([blockerId, blockedId])
+}
+
+// ─── 찜(스크랩) · 후기댓글 · 방문자 ─────────────────────────────────────────
+
+model JobScrap {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobPostId String
+  jobPost   JobPost  @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobPostId])
+  @@index([jobPostId])
+}
+
+model JobComment {
+  id        String   @id @default(uuid())
+  jobPostId String
+  jobPost   JobPost  @relation(fields: [jobPostId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([jobPostId, createdAt])
+}
+
+model DailyVisit {
+  date  String @id // YYYY-MM-DD (KST)
+  count Int    @default(0)
 }

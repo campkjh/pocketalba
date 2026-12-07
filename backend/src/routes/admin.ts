@@ -1,5 +1,6 @@
 import { Router, Response } from 'express';
 import prisma from '../lib/prisma';
+import { addCredits, adjustCredits, runTx } from '../lib/credits';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 import { createNotification } from '../lib/notifications';
 import { calculateLevel } from '../lib/levels';
@@ -75,7 +76,10 @@ router.get('/banners', async (_req, res) => {
 });
 
 router.patch('/banners/:id/approve', async (req, res) => {
-  const banner = await prisma.banner.update({ where: { id: req.params.id }, data: { status: 'APPROVED' } });
+  // 대기 중인 배너만 승인 (반려·환불된 배너를 다시 승인하면 공짜 게재가 됨)
+  const r = await prisma.banner.updateMany({ where: { id: req.params.id, status: 'PENDING' }, data: { status: 'APPROVED' } });
+  if (r.count === 0) { res.status(409).json({ error: '대기 중인 배너가 아니에요' }); return; }
+  const banner = await prisma.banner.findUniqueOrThrow({ where: { id: req.params.id } });
   await createNotification(banner.userId, 'BANNER_APPROVED', '배너 승인됨', '배너가 승인되어 게재 중입니다.');
   res.json(banner);
 });
@@ -85,14 +89,14 @@ router.patch('/banners/:id/reject', async (req: AuthRequest, res: Response) => {
   const banner = await prisma.banner.findUnique({ where: { id: req.params.id } });
   if (!banner) { res.status(404).json({ error: '배너 없음' }); return; }
 
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: banner.userId } });
-  const newBalance = (balance?.amount ?? 0) + banner.creditCost;
-
-  await prisma.$transaction([
-    prisma.banner.update({ where: { id: banner.id }, data: { status: 'REJECTED', rejectionReason: reason } }),
-    prisma.creditBalance.upsert({ where: { userId: banner.userId }, update: { amount: newBalance }, create: { userId: banner.userId, amount: newBalance } }),
-    prisma.creditLog.create({ data: { userId: banner.userId, type: 'REFUND', amount: banner.creditCost, balanceAfter: newBalance, bannerId: banner.id, note: '배너 반려 환불' } }),
-  ]);
+  // 대기 중일 때만 반려+환불 (두 번 눌러도 한 번만 환불)
+  const ok = await runTx(async tx => {
+    const r = await tx.banner.updateMany({ where: { id: banner.id, status: 'PENDING' }, data: { status: 'REJECTED', rejectionReason: reason } });
+    if (r.count === 0) return false;
+    await addCredits(tx, banner.userId, banner.creditCost, { type: 'REFUND', note: '배너 반려 환불', bannerId: banner.id });
+    return true;
+  });
+  if (!ok) { res.status(409).json({ error: '대기 중인 배너만 반려할 수 있어요' }); return; }
 
   await createNotification(banner.userId, 'BANNER_REJECTED', '배너 반려됨', `배너가 반려되었습니다. ${banner.creditCost} 크레딧이 환불되었습니다.`);
   res.json({ message: '반려 및 환불 완료' });
@@ -129,34 +133,32 @@ router.get('/recharge-requests', async (_req, res) => {
 
 router.patch('/recharge-requests/:id/approve', async (req: AuthRequest, res: Response) => {
   const request = await prisma.rechargeRequest.findUnique({ where: { id: req.params.id } });
-  if (!request || request.status !== 'PENDING') { res.status(404).json({ error: '요청 없음' }); return; }
+  if (!request) { res.status(404).json({ error: '요청 없음' }); return; }
 
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: request.userId } });
-  const newBalance = (balance?.amount ?? 0) + request.amount;
-
-  await prisma.$transaction([
-    prisma.rechargeRequest.update({ where: { id: request.id }, data: { status: 'APPROVED', adminNote: req.body.note } }),
-    prisma.creditBalance.upsert({ where: { userId: request.userId }, update: { amount: newBalance }, create: { userId: request.userId, amount: newBalance } }),
-    prisma.creditLog.create({ data: { userId: request.userId, type: 'RECHARGE', amount: request.amount, balanceAfter: newBalance, note: '충전 승인' } }),
-  ]);
-
-  // Update business profile level
-  const profile = await prisma.businessProfile.findUnique({ where: { userId: request.userId } });
-  if (profile) {
-    const totalCharged = profile.totalCharged + request.amount;
-    const level = calculateLevel(totalCharged);
-    await prisma.businessProfile.update({ where: { userId: request.userId }, data: { totalCharged, level } });
-  }
+  // PENDING → APPROVED 를 먼저 원자적으로 바꾼 쪽만 적립 (승인 두 번 눌러도 한 번만)
+  const newBalance = await runTx(async tx => {
+    const r = await tx.rechargeRequest.updateMany({ where: { id: request.id, status: 'PENDING' }, data: { status: 'APPROVED', adminNote: req.body.note } });
+    if (r.count === 0) return null;
+    const after = await addCredits(tx, request.userId, request.amount, { type: 'RECHARGE', note: '충전 승인' });
+    // 사업자 프로필이 없을 수도 있어서 updateMany (트랜잭션 안에서 에러 나면 전체가 깨짐)
+    await tx.businessProfile.updateMany({ where: { userId: request.userId }, data: { totalCharged: { increment: request.amount } } });
+    const profile = await tx.businessProfile.findUnique({ where: { userId: request.userId }, select: { totalCharged: true } });
+    if (profile) await tx.businessProfile.update({ where: { userId: request.userId }, data: { level: calculateLevel(profile.totalCharged) } });
+    return after;
+  });
+  if (newBalance === null) { res.status(409).json({ error: '이미 처리된 요청이에요' }); return; }
 
   await createNotification(request.userId, 'RECHARGE_APPROVED', '충전 완료', `${request.amount} 크레딧이 충전되었습니다.`);
   res.json({ message: '승인 완료', newBalance });
 });
 
 router.patch('/recharge-requests/:id/reject', async (req, res) => {
-  const request = await prisma.rechargeRequest.update({
-    where: { id: req.params.id },
+  const r = await prisma.rechargeRequest.updateMany({
+    where: { id: req.params.id, status: 'PENDING' },
     data: { status: 'REJECTED', adminNote: req.body.note },
   });
+  if (r.count === 0) { res.status(409).json({ error: '대기 중인 요청만 반려할 수 있어요' }); return; }
+  const request = await prisma.rechargeRequest.findUniqueOrThrow({ where: { id: req.params.id } });
   await createNotification(request.userId, 'RECHARGE_REJECTED', '충전 반려됨', '충전 요청이 반려되었습니다.');
   res.json(request);
 });
@@ -165,13 +167,9 @@ router.post('/credits/adjust', async (req: AuthRequest, res: Response) => {
   const { userId, amount, note } = req.body;
   if (!userId || amount === undefined) { res.status(400).json({ error: 'userId와 amount 필요' }); return; }
 
-  const balance = await prisma.creditBalance.findUnique({ where: { userId } });
-  const newBalance = Math.max(0, (balance?.amount ?? 0) + parseInt(amount));
-
-  await prisma.$transaction([
-    prisma.creditBalance.upsert({ where: { userId }, update: { amount: newBalance }, create: { userId, amount: newBalance } }),
-    prisma.creditLog.create({ data: { userId, type: 'ADMIN_ADJUST', amount: parseInt(amount), balanceAfter: newBalance, note: note || '관리자 조정' } }),
-  ]);
+  const delta = Number(amount);
+  if (!Number.isInteger(delta)) { res.status(400).json({ error: 'amount 는 정수여야 해요' }); return; }
+  const newBalance = await runTx(tx => adjustCredits(tx, userId, delta, note || '관리자 조정'));
 
   res.json({ newBalance });
 });

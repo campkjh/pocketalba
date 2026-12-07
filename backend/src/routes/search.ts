@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma';
 import { authenticate, AuthRequest } from '../middleware/auth';
+import { optionalUserId, pageParams } from '../lib/validate';
 
 const router = Router();
 const db = prisma as any;
@@ -29,16 +30,16 @@ router.get('/history', authenticate, async (req: AuthRequest, res) => {
 
 // GET /api/search?q=...&industry=...&city=...&salary=...&keyword=...&salaryMin=...&salaryMax=...&keywordId=...
 router.get('/', async (req, res) => {
-  const { q, industry, city, salary, keyword, keywordId, salaryMin, salaryMax, page = '1', limit = '20' } = req.query as Record<string, string>;
-  const skip = (parseInt(page) - 1) * parseInt(limit);
+  const { q, industry, city, salary, keyword, keywordId, salaryMin, salaryMax } = req.query as Record<string, string>;
+  const { page, limit, skip } = pageParams(req.query.page, req.query.limit);
 
   const where: any = { status: 'APPROVED' };
 
   if (industry) where.industry = industry;
   if (city) where.regionCity = { contains: city };
   if (salary) where.salaryType = salary;
-  if (salaryMin) where.salaryMin = { gte: parseInt(salaryMin) };
-  if (salaryMax) where.salaryMax = { lte: parseInt(salaryMax) };
+  if (salaryMin && Number.isFinite(parseInt(salaryMin))) where.salaryMin = { gte: parseInt(salaryMin) };
+  if (salaryMax && Number.isFinite(parseInt(salaryMax))) where.salaryMax = { lte: parseInt(salaryMax) };
   if (keywordId) where.keywords = { some: { keywordId } };
 
   const searchTerm = q || keyword;
@@ -52,7 +53,7 @@ router.get('/', async (req, res) => {
     ];
 
     // Log the search (fire and forget)
-    const userId = (req as any).user?.id ?? null;
+    const userId = optionalUserId(req);
     db.searchLog.create({ data: { userId, keyword: searchTerm } }).catch(() => {});
   }
 
@@ -67,12 +68,12 @@ router.get('/', async (req, res) => {
       },
       orderBy: [{ jumpedAt: 'desc' }, { createdAt: 'desc' }],
       skip,
-      take: parseInt(limit),
+      take: limit,
     }),
     prisma.jobPost.count({ where }),
   ]);
 
-  res.json({ jobs, total, page: parseInt(page), limit: parseInt(limit), query: searchTerm });
+  res.json({ jobs, total, page, limit, query: searchTerm });
 });
 
 export default router;
