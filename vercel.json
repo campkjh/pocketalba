@@ -1,23 +1,16 @@
 {
-  "experimentalServices": {
-    "frontend": {
-      "entrypoint": "frontend",
-      "routePrefix": "/",
-      "framework": "vite"
-    },
-    "backend": {
-      "entrypoint": "backend",
-      "routePrefix": "/_/backend"
+  "framework": null,
+  "installCommand": "npm install --prefix frontend && npm install --prefix backend",
+  "buildCommand": "npm run db:generate --prefix backend && npm run build --prefix frontend",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "backend/node_modules/.prisma/client/**"
     }
   },
   "rewrites": [
-    {
-      "source": "/api/:path*",
-      "destination": "/_/backend/api/:path*"
-    },
-    {
-      "source": "/uploads/:path*",
-      "destination": "/_/backend/uploads/:path*"
-    }
+    { "source": "/api/:path*", "destination": "/api" },
+    { "source": "/uploads/:path*", "destination": "/api" },
+    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ]
 }

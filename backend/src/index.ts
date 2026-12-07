@@ -43,7 +43,7 @@ app.use('/api/community', communityRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '2.0.0' }));
 
 // Serve frontend in production
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
   const frontendDist = path.join(__dirname, '../../frontend/dist');
   app.use(express.static(frontendDist));
   app.get('*', (_req, res) => {
