@@ -46,8 +46,9 @@ function pinHtml(p: MapPin, selected: boolean, single?: boolean) {
   const c = TH_COLOR[p.therapist ?? ''] ?? '#6B7280';
   const ch = TH_CH[p.therapist ?? ''] ?? '·';
   const price = p.price ? `${p.price.toLocaleString()}원` : '';
-  const av = p.img ? `<img class="pa-pin-av" src="${esc(p.img)}" alt="" />` : '';
-  return `<div class="pa-pin${selected ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}${av ? ' has-av' : ''}"><span class="pa-pin-dot" style="background:${c}">${ch}</span><span class="pa-pin-body">${av}<b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : ''}</span></div>`;
+  // 업장 사진이 있으면 앞 동그라미 안을 사진으로 채움
+  const dot = p.img ? `<span class="pa-pin-dot pa-pin-photo"><img src="${esc(p.img)}" alt="" /></span>` : `<span class="pa-pin-dot" style="background:${c}">${ch}</span>`;
+  return `<div class="pa-pin${selected ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}">${dot}<span class="pa-pin-body"><b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : ''}</span></div>`;
 }
 
 const ME_HTML = '<div class="pa-me"><span></span></div>';
