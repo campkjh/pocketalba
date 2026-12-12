@@ -114,6 +114,16 @@ export default function Partners() {
 
   const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen, sub: here.real ? fmtDist(s.distance) : null }));
   const selShop = list.find(s => s.id === sel);
+  // 지도 높이 = 지도 위쪽부터 아래 탭바 위까지(필터 줄 수가 바뀌어도 맞춤) — 넘치면 아래 카드가 탭바에 가림(261212)
+  const mapBox = useRef<HTMLDivElement>(null);
+  const [mapTop, setMapTop] = useState(240);
+  useEffect(() => {
+    if (view !== 'map') return;
+    const fit = () => { const el = mapBox.current; if (el) setMapTop(Math.round(el.getBoundingClientRect().top + window.scrollY)); };
+    const r = requestAnimationFrame(fit);
+    window.addEventListener('resize', fit);
+    return () => { cancelAnimationFrame(r); window.removeEventListener('resize', fit); };
+  }, [view, cat]);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
 
   return (
@@ -146,7 +156,7 @@ export default function Partners() {
 
       {view === 'map' ? (
         <div className="relative">
-          <div className="ol-map-dark h-[calc(100vh-60px-118px-74px)] min-h-[420px]">
+          <div ref={mapBox} className="ol-map-dark min-h-[360px]" style={{ height: `calc(100svh - ${mapTop}px - 74px - env(safe-area-inset-bottom))` }}>
             <ShopMap center={{ lat: here.lat, lng: here.lng }} zoom={13} pins={pins} selectedId={sel} me={here.real ? here : null} onSelect={setSel} recenterKey={rk} className="w-full h-full" />
           </div>
           <button onClick={findMe} className="absolute right-3 top-3 z-[500] h-[28px] px-2.5 bg-black/75 backdrop-blur border border-[var(--ol-line)] text-[11.5px] text-[var(--ol-gold)] flex items-center gap-1" aria-label="내 위치로 찾기">
@@ -154,7 +164,7 @@ export default function Partners() {
             {finding ? '찾는 중…' : '내 위치로 찾기'}
           </button>
           {selShop && (
-            <div className="absolute left-3 right-3 bottom-3 z-[500]">
+            <div className="fixed inset-x-0 mx-auto w-[calc(100%-24px)] max-w-[456px] bottom-[calc(132px+env(safe-area-inset-bottom))] z-[61] ol-fade-in">
               <Link to={`/partners/${selShop.id}`} className="ol-card-gold flex gap-3 p-3 bg-[#111114]">
                 <Img src={selShop.image} alt={selShop.name} className={`w-[86px] h-[86px] rounded-[4px] flex-shrink-0 ${selShop.isOpen ? '' : 'ol-lights-off'}`} />
                 <div className="min-w-0 flex-1 py-0.5">
