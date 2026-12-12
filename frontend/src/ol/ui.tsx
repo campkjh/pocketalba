@@ -81,7 +81,7 @@ function AdultScreen() {
       <img src={IMG('moon.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" onError={e => (e.currentTarget.style.display = 'none')} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-[#09090b]/70 to-[#09090b]" />
       <div className="relative px-6 pt-16 pb-10 ol-fade-in">
-        <div className="mx-auto w-[76px] h-[76px] rounded-full border border-[var(--ol-gold)] flex items-center justify-center ol-glow">
+        <div className="mx-auto w-[76px] h-[76px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center ol-glow">
           <span className="ol-serif text-[30px] font-semibold ol-gold-text">19+</span>
         </div>
         <h1 className="mt-6 text-center ol-serif-kr text-[22px] font-semibold">성인 인증이 필요해요</h1>
@@ -96,7 +96,7 @@ function AdultScreen() {
             <input className="ol-input text-center" inputMode="numeric" maxLength={2} placeholder="DD" value={d} onChange={e => setD(e.target.value.replace(/\D/g, ''))} aria-label="태어난 날" />
           </div>
           <button onClick={() => setAgree(a => !a)} className="mt-4 flex items-center gap-2.5 text-left">
-            <span className={`w-[22px] h-[22px] rounded-md border flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={16} strokeWidth={2.4} />}</span>
+            <span className={`w-[22px] h-[22px] rounded-[7px] border flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={16} strokeWidth={2.4} />}</span>
             <span className="text-[14px] text-[var(--ol-text)]">본인은 만 19세 이상입니다</span>
           </button>
           {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
@@ -156,7 +156,7 @@ function Tab({ to, label, icon, end }: { to: string; label: string; icon: (on: b
     <NavLink to={to} end={end} className="relative flex-1 flex flex-col items-center justify-center gap-1 pt-1">
       {({ isActive }) => (
         <>
-          <span className={isActive ? 'text-[var(--ol-gold)] drop-shadow-[0_0_8px_rgba(216,183,126,.6)]' : 'text-[#77726a]'}>{icon(isActive)}</span>
+          <span key={String(isActive)} className={isActive ? 'text-[var(--ol-gold)] drop-shadow-[0_0_8px_rgba(216,183,126,.6)] ol-nav-pop' : 'text-[#77726a]'}>{icon(isActive)}</span>
           <span className={`text-[11px] tracking-[-0.01em] ${isActive ? 'text-[var(--ol-gold)] font-semibold' : 'text-[#77726a]'}`}>{label}</span>
           {isActive && <span className="absolute bottom-[3px] w-[26px] h-[2px] rounded bg-[var(--ol-gold)] shadow-[0_0_10px_2px_rgba(216,183,126,.55)]" />}
         </>
@@ -260,7 +260,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 export function Chip({ on, children, onClick }: { on?: boolean; children: ReactNode; onClick?: () => void }) {
   return (
     <button onClick={onClick}
-      className={`flex-shrink-0 h-[36px] px-4 rounded-full text-[13.5px] font-medium border transition ${on ? 'border-[var(--ol-gold)] text-[#1a140a] bg-[var(--ol-gold)]' : 'border-[var(--ol-line2)] text-[var(--ol-sub)] bg-[#131316]'}`}>
+      aria-pressed={!!on} className="ol-chip flex-shrink-0 h-[40px] px-4 text-[14px]">
       {children}
     </button>
   );
@@ -269,7 +269,7 @@ export function Chip({ on, children, onClick }: { on?: boolean; children: ReactN
 export function Empty({ text, sub, action }: { text: string; sub?: string; action?: ReactNode }) {
   return (
     <div className="py-16 text-center">
-      <div className="mx-auto w-14 h-14 rounded-full border border-[var(--ol-line)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Moon size={26} /></div>
+      <div className="mx-auto w-14 h-14 ol-tile flex items-center justify-center text-[var(--ol-gold)]"><Ic.Moon size={26} /></div>
       <p className="mt-4 text-[15px] text-[var(--ol-text)]">{text}</p>
       {sub && <p className="mt-1 text-[13px] text-[var(--ol-sub)]">{sub}</p>}
       {action && <div className="mt-5">{action}</div>}
@@ -286,12 +286,13 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[95] flex items-end justify-center" onClick={onClose}>
-      <div className="absolute inset-0 bg-black/65" />
-      <div className="relative w-full max-w-[480px] max-h-[88vh] overflow-y-auto rounded-t-[22px] bg-[#111114] border-t border-[var(--ol-line)] px-5 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))] ol-sheet-in" onClick={e => e.stopPropagation()}>
-        <div className="mx-auto w-10 h-1 rounded-full bg-white/15" />
-        {title && <h3 className="mt-4 ol-serif-kr text-[18px] font-semibold">{title}</h3>}
-        <div className="mt-4">{children}</div>
+    <div className="fixed inset-0 z-[95] flex items-end justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))]" onClick={onClose}>
+      <div className="absolute inset-0 bg-black/55 ol-back-in" />
+      <div className="ol-pop relative w-full max-w-[464px] max-h-[86vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+        <div className="ol-pop-card px-5 pt-5 pb-5">
+          {title && <h3 className="ol-serif-kr text-[18px] font-semibold">{title}</h3>}
+          <div className={title ? 'mt-4' : ''}>{children}</div>
+        </div>
       </div>
     </div>
   );

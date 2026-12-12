@@ -25,7 +25,7 @@ export default function MyPage() {
   const isBiz = me?.role === 'BUSINESS' || me?.role === 'ADMIN';
   useEffect(() => { if (isBiz) api.get('/managers/me').then(r => setMgr(r.data)).catch(() => {}); }, [isBiz]);
 
-  if (loading) return <div><OlHeader /><div className="m-4 h-[200px] rounded-[18px] bg-[#141417] animate-pulse" /></div>;
+  if (loading) return <div><OlHeader /><div className="m-4 h-[200px] rounded-[26px] bg-[#141417] animate-pulse" /></div>;
   if (!me) return <div><OlHeader /><LoginNeeded text="로그인하고 멤버 혜택을 받아보세요" /></div>;
 
   const name = me.businessProfile?.managerName || me.nickname || loginId(me.email);
@@ -51,7 +51,7 @@ export default function MyPage() {
     <div>
       <OlHeader title="마이페이지" />
       <section className="px-4 pt-5">
-        <div className="relative overflow-hidden rounded-[20px] border border-[var(--ol-line)] bg-[radial-gradient(120%_120%_at_100%_0%,#2a2316_0%,#121114_55%,#0d0d10_100%)] p-5">
+        <div className="relative overflow-hidden rounded-[26px] border border-[var(--ol-line)] bg-[radial-gradient(120%_120%_at_100%_0%,#2a2316_0%,#121114_55%,#0d0d10_100%)] p-5">
           <div className="flex items-center gap-4">
             <div className="relative">
               <Img src={me.avatarUrl || mgr?.photoUrl || null} alt="" className="w-[64px] h-[64px] rounded-full border border-[var(--ol-line)]" />
@@ -78,7 +78,7 @@ export default function MyPage() {
           <div className="grid grid-cols-3 gap-2.5">
             {tiles.map(t => (
               <Link key={t.t} to={t.to} className="ol-card h-[104px] flex flex-col items-center justify-center gap-2 active:scale-[.98] transition">
-                <span className="w-[44px] h-[44px] rounded-full bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]"><t.icon size={22} /></span>
+                <span className="w-[44px] h-[44px] ol-tile-r bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]"><t.icon size={22} /></span>
                 <span className="text-[13.5px] font-semibold">{t.t}</span>
               </Link>
             ))}
@@ -171,7 +171,7 @@ export function MyPoints() {
         !isBiz ? <Empty text="포인트 충전은 사업자회원 전용이에요" sub="부장·업장 회원으로 가입하면 알을 구매할 수 있어요" action={<Link to="/join/business" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">사업자회원 가입</Link>} />
           : done ? (
             <div className="px-6 pt-12 pb-10 text-center ol-fade-in">
-              <div className="mx-auto w-[72px] h-[72px] rounded-full border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={34} /></div>
+              <div className="mx-auto w-[72px] h-[72px] ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={34} /></div>
               <p className="mt-5 ol-serif-kr text-[19px] font-semibold">충전 신청이 접수됐어요</p>
               <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">아래 계좌로 <b className="text-[var(--ol-gold)]">{pick?.krw.toLocaleString()}원</b>을 입금하시면<br />확인 후 포인트가 들어가요.</p>
               <BankBox />
@@ -182,7 +182,7 @@ export function MyPoints() {
               <p className="text-[13px] font-semibold text-[var(--ol-sub)]">충전 금액</p>
               <div className="mt-2.5 space-y-2">
                 {pkgs.map(p => (
-                  <button key={p.credits} onClick={() => setPick(p)} className={`w-full h-[60px] px-4 rounded-[14px] border flex items-center justify-between ${pick?.credits === p.credits ? 'border-[var(--ol-gold)] bg-[var(--ol-gold)]/8 ol-glow' : 'border-[var(--ol-line2)] bg-[#131316]'}`}>
+                  <button key={p.credits} onClick={() => setPick(p)} className={`w-full h-[60px] px-4 rounded-[20px] border flex items-center justify-between ${pick?.credits === p.credits ? 'border-[var(--ol-gold)] bg-[var(--ol-gold)]/8 ol-glow' : 'border-[var(--ol-line2)] bg-[#131316]'}`}>
                     <span className="flex items-center gap-2">
                       <span className={`w-[20px] h-[20px] rounded-full border flex items-center justify-center ${pick?.credits === p.credits ? 'border-[var(--ol-gold)]' : 'border-[var(--ol-mute)]'}`}>{pick?.credits === p.credits && <span className="w-[10px] h-[10px] rounded-full bg-[var(--ol-gold)]" />}</span>
                       <b className="text-[16px] font-semibold">{P(p.credits)}</b>
@@ -266,9 +266,9 @@ export function MyAds() {
           <div><p className="text-[11.5px] text-[var(--ol-sub)]">추천 부장</p><p className="mt-1 text-[13.5px] font-semibold">{until(mgr?.recommendUntil)}</p></div>
         </div>
         {mgr === null && (
-          <Link to="/my/manager" className="mt-3 px-4 py-3 rounded-[12px] border border-[#ff8a7a]/40 bg-[#ff8a7a]/5 text-[13.5px] text-[#ffb3a8] flex items-center gap-2"><Ic.Info size={18} />먼저 공고를 등록해야 알을 쓸 수 있어요<Ic.Next size={15} className="ml-auto" /></Link>
+          <Link to="/my/manager" className="mt-3 px-4 py-3 rounded-[14px] border border-[#ff8a7a]/40 bg-[#ff8a7a]/5 text-[13.5px] text-[#ffb3a8] flex items-center gap-2"><Ic.Info size={18} />먼저 공고를 등록해야 알을 쓸 수 있어요<Ic.Next size={15} className="ml-auto" /></Link>
         )}
-        {ok && <p className="mt-3 px-4 py-3 rounded-[12px] bg-[var(--ol-green)]/10 border border-[var(--ol-green)]/30 text-[13.5px] text-[var(--ol-green)]">{ok}</p>}
+        {ok && <p className="mt-3 px-4 py-3 rounded-[14px] bg-[var(--ol-green)]/10 border border-[var(--ol-green)]/30 text-[13.5px] text-[var(--ol-green)]">{ok}</p>}
       </div>
       <div className="px-4 pt-6 pb-10 space-y-3">
         {(['AD', 'REC'] as const).map(kind => (
@@ -277,7 +277,7 @@ export function MyAds() {
             <div className="space-y-2.5">
               {items.filter(i => i.kind === kind).map(i => (
                 <div key={i.key} className="ol-card px-4 py-4 flex items-center gap-3">
-                  <span className="w-[46px] h-[46px] rounded-full bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]">{kind === 'AD' ? <Ic.Egg size={22} /> : <Ic.Crown size={22} />}</span>
+                  <span className="w-[46px] h-[46px] ol-tile-r bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]">{kind === 'AD' ? <Ic.Egg size={22} /> : <Ic.Crown size={22} />}</span>
                   <div className="flex-1">
                     <p className="flex items-center gap-1.5 text-[15px] font-semibold">{i.label}{i.badge && <span className="h-[18px] px-1.5 rounded bg-[var(--ol-gold)] text-black text-[10.5px] font-bold flex items-center">{i.badge}</span>}</p>
                     <p className="text-[13px] text-[var(--ol-gold)] mt-0.5">{i.cost.toLocaleString()} P</p>
@@ -361,11 +361,11 @@ export function MyManagerForm() {
   return (
     <div>
       <OlHeader back title={exists ? '내 공고 수정' : '공고등록하기'} />
-      {!loaded ? <div className="m-5 h-[300px] rounded-[14px] bg-[#141417] animate-pulse" /> : (
+      {!loaded ? <div className="m-5 h-[300px] rounded-[20px] bg-[#141417] animate-pulse" /> : (
         <div className="px-5 pt-5 pb-12 space-y-5">
           <p className="text-[13px] leading-relaxed text-[var(--ol-sub)]">부장 리스트에 보일 내 광고 페이지예요. 등록 후 <b className="text-[var(--ol-gold)]">알</b>을 구매하면 노출이 시작돼요.</p>
           <div className="flex items-center gap-4">
-            <label className="relative w-[96px] h-[116px] rounded-[14px] overflow-hidden border border-dashed border-[var(--ol-line)] flex items-center justify-center cursor-pointer flex-shrink-0">
+            <label className="relative w-[96px] h-[116px] rounded-[20px] overflow-hidden border border-dashed border-[var(--ol-line)] flex items-center justify-center cursor-pointer flex-shrink-0">
               {f.photoUrl ? <img src={f.photoUrl} alt="" className="w-full h-full object-cover" /> : <span className="text-[12px] text-[var(--ol-gold)] flex flex-col items-center gap-1"><Ic.Plus size={22} />프로필 사진</span>}
               <input type="file" accept="image/*" className="hidden" onChange={e => { const x = e.target.files?.[0]; if (x) upload(x); e.target.value = ''; }} />
             </label>
@@ -373,7 +373,7 @@ export function MyManagerForm() {
               <input className="ol-input" value={f.name} onChange={set('name')} maxLength={12} placeholder="이름 (예: 김부장)" />
               <div className="grid grid-cols-3 gap-1.5">
                 {([['AVAILABLE', '상담 가능'], ['BUSY', '자리 확인중'], ['OFF', '상담 종료']] as const).map(([k, l]) => (
-                  <button key={k} onClick={() => setF(x => ({ ...x, status: k }))} className={`h-[38px] rounded-[10px] text-[12px] border ${f.status === k ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>{l}</button>
+                  <button key={k} onClick={() => setF(x => ({ ...x, status: k }))} className={`h-[38px] rounded-[12px] text-[12px] border ${f.status === k ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>{l}</button>
                 ))}
               </div>
             </div>
@@ -385,7 +385,7 @@ export function MyManagerForm() {
             <div className="flex flex-wrap gap-2 mb-2">
               {shopIds.map(id => {
                 const s = shops.find(x => x.id === id);
-                return <button key={id} onClick={() => setShopIds(a => a.filter(x => x !== id))} className="h-[34px] px-3 rounded-full border border-[var(--ol-gold)]/50 text-[13px] text-[var(--ol-gold)] flex items-center gap-1">{s?.name ?? '업장'}<Ic.Close size={13} /></button>;
+                return <button key={id} onClick={() => setShopIds(a => a.filter(x => x !== id))} className="h-[34px] px-3 rounded-[14px] border border-[var(--ol-gold)]/50 text-[13px] text-[var(--ol-gold)] flex items-center gap-1">{s?.name ?? '업장'}<Ic.Close size={13} /></button>;
               })}
             </div>
             <input className="ol-input" value={shopQ} onChange={e => setShopQ(e.target.value)} placeholder="업장 이름으로 찾기" />
@@ -414,7 +414,7 @@ export function MyPurchases() {
     <div>
       <OlHeader back title="구매 내역" />
       <div className="px-4 pt-2 pb-10">
-        {rows == null ? <div className="h-[200px] mt-3 rounded-[14px] bg-[#141417] animate-pulse" /> : rows.length === 0 ? <Empty text="구매 내역이 없어요" action={<Link to="/my/ads" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">알구매하기</Link>} /> : rows.map(r => (
+        {rows == null ? <div className="h-[200px] mt-3 rounded-[20px] bg-[#141417] animate-pulse" /> : rows.length === 0 ? <Empty text="구매 내역이 없어요" action={<Link to="/my/ads" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">알구매하기</Link>} /> : rows.map(r => (
           <div key={r.id} className="py-4 border-b border-[var(--ol-line2)] flex items-center justify-between">
             <div><p className="text-[15px]">{r.label}</p><p className="text-[12px] text-[var(--ol-mute)] mt-0.5">{d(r.startsAt)} ~ {d(r.endsAt)} · {ago(r.createdAt)} 구매</p></div>
             <b className="text-[15px]">-{r.cost.toLocaleString()} P</b>
@@ -492,7 +492,7 @@ export function MySettings() {
           <div className="flex gap-2"><input className="ol-input flex-1" value={nick} onChange={e => setNick(e.target.value)} maxLength={20} /><button onClick={saveNick} className="h-[52px] px-5 ol-btn-line text-[14px]">저장</button></div>
         </Field>
         {msg && <p className="text-[13px] text-[var(--ol-sub)]">{msg}</p>}
-        <button onClick={() => { logout(); nav('/'); }} className="w-full h-[52px] rounded-[12px] border border-[var(--ol-line2)] text-[15px] text-[var(--ol-sub)] flex items-center justify-center gap-2"><Ic.Logout size={18} />로그아웃</button>
+        <button onClick={() => { logout(); nav('/'); }} className="w-full h-[52px] rounded-[14px] border border-[var(--ol-line2)] text-[15px] text-[var(--ol-sub)] flex items-center justify-center gap-2"><Ic.Logout size={18} />로그아웃</button>
       </div>
     </div>
   );

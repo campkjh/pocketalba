@@ -53,10 +53,10 @@ export default function Community() {
         <h1 className="mt-1.5 ol-serif-kr text-[25px] font-semibold">커뮤니티</h1>
         <p className="mt-1 text-[13px] text-[var(--ol-sub)]">회원들만의 리얼한 정보와 소통 공간</p>
       </section>
-      <div className="mx-4 mt-5 p-1 rounded-[14px] bg-[#131316] border border-[var(--ol-line2)] grid grid-cols-2">
+      <div className="mx-4 mt-5 p-1 rounded-[20px] bg-[#131316] border border-[var(--ol-line2)] grid grid-cols-2">
         {([['VIP', 'ViP 커뮤니티', Ic.Crown], ['FREE', '자유 커뮤니티', Ic.ChatPlain]] as const).map(([k, l, Icon]) => (
           <button key={k} onClick={() => set('board', k)}
-            className={`h-[44px] rounded-[10px] text-[14px] font-semibold flex items-center justify-center gap-1.5 transition ${board === k ? 'bg-gradient-to-b from-[#2a2418] to-[#1a170f] text-[var(--ol-gold)] border border-[var(--ol-line)]' : 'text-[var(--ol-mute)]'}`}>
+            className={`h-[44px] rounded-[12px] text-[14px] font-semibold flex items-center justify-center gap-1.5 transition ${board === k ? 'bg-gradient-to-b from-[#2a2418] to-[#1a170f] text-[var(--ol-gold)] border border-[var(--ol-line)]' : 'text-[var(--ol-mute)]'}`}>
             <Icon size={17} />{l}
           </button>
         ))}
@@ -69,7 +69,7 @@ export default function Community() {
 
       {locked ? (
         <div className="px-6 py-14 text-center">
-          <div className="mx-auto w-16 h-16 rounded-full border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
+          <div className="mx-auto w-16 h-16 ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
           <p className="mt-5 ol-serif-kr text-[18px] font-semibold">ViP 회원 전용 공간입니다</p>
           <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">멤버십 회원과 제휴 부장님만<br />글을 보고 쓸 수 있어요.</p>
           <div className="mt-6 flex justify-center gap-2">
@@ -84,7 +84,7 @@ export default function Community() {
             <button onClick={() => setSort(s => (s === 'latest' ? 'popular' : 'latest'))} className="text-[13px] text-[var(--ol-sub)] flex items-center gap-0.5">{sort === 'latest' ? '최신순' : '인기순'}<Ic.Down size={15} /></button>
           </div>
           <ul className="px-4 pb-24">
-            {data == null ? [0, 1, 2, 3].map(i => <li key={i} className="h-[74px] my-2 rounded-[12px] bg-[#141417] animate-pulse" />)
+            {data == null ? [0, 1, 2, 3].map(i => <li key={i} className="h-[74px] my-2 rounded-[14px] bg-[#141417] animate-pulse" />)
               : data.posts.length === 0 ? <Empty text="아직 글이 없어요" sub="첫 글을 남겨 보세요" />
               : data.posts.map(p => (
                 <li key={p.id}>
@@ -155,7 +155,7 @@ export function CommunityPost() {
   }
 
   if (err && !p) return <div><OlHeader back title="커뮤니티" /><Empty text={err} action={<Link to="/community" className="h-[44px] px-6 ol-btn-line text-[14px] inline-flex items-center">목록으로</Link>} /></div>;
-  if (!p) return <div><OlHeader back title="" /><div className="m-5 h-[200px] rounded-[14px] bg-[#141417] animate-pulse" /></div>;
+  if (!p) return <div><OlHeader back title="" /><div className="m-5 h-[200px] rounded-[20px] bg-[#141417] animate-pulse" /></div>;
 
   return (
     <div className="pb-[calc(84px+env(safe-area-inset-bottom))]">
@@ -172,9 +172,9 @@ export function CommunityPost() {
           <span className="ml-auto flex items-center gap-1"><Ic.Eye size={14} />{p.view_count.toLocaleString()}</span>
         </div>
         <p className="mt-5 text-[15px] leading-[1.8] text-[#e3ddd2] whitespace-pre-line break-words">{p.content}</p>
-        {p.media_urls.map(u => <img key={u} src={u} alt="" className="mt-4 w-full rounded-[12px]" />)}
+        {p.media_urls.map(u => <img key={u} src={u} alt="" className="mt-4 w-full rounded-[14px]" />)}
         <div className="mt-8 flex justify-center">
-          <button onClick={like} className={`h-[42px] px-5 rounded-full border flex items-center gap-1.5 text-[14px] ${liked ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>
+          <button onClick={like} className={`h-[42px] px-5 rounded-[14px] border flex items-center gap-1.5 text-[14px] ${liked ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>
             <Ic.Heart size={18} />공감 {likes}
           </button>
         </div>
@@ -235,7 +235,7 @@ export function CommunityWrite() {
       <div className="px-5 pt-5 pb-10">
         <div className="flex gap-2 flex-wrap">
           {TAGS[board].map(t => (
-            <button key={t} onClick={() => setTag(t)} className={`h-[34px] px-3.5 rounded-full text-[13px] border ${tag === t ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>{t}</button>
+            <button key={t} onClick={() => setTag(t)} className={`h-[34px] px-3.5 rounded-[14px] text-[13px] border ${tag === t ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>{t}</button>
           ))}
         </div>
         <input value={title} onChange={e => setTitle(e.target.value)} maxLength={60} placeholder="제목" className="mt-5 w-full h-[54px] bg-transparent border-b border-[var(--ol-line2)] text-[18px] font-semibold outline-none placeholder:text-[#5d5952] focus:border-[var(--ol-gold)]" />
@@ -245,12 +245,12 @@ export function CommunityWrite() {
         <div className="mt-2 flex gap-2">
           {imgs.map(u => (
             <div key={u} className="relative w-[72px] h-[72px]">
-              <img src={u} alt="" className="w-full h-full rounded-[10px] object-cover" />
+              <img src={u} alt="" className="w-full h-full rounded-[12px] object-cover" />
               <button onClick={() => setImgs(a => a.filter(x => x !== u))} className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-black border border-[var(--ol-line)] flex items-center justify-center" aria-label="사진 빼기"><Ic.Close size={12} /></button>
             </div>
           ))}
           {imgs.length < 4 && (
-            <label className="w-[72px] h-[72px] rounded-[10px] border border-dashed border-[var(--ol-line)] text-[var(--ol-gold)] flex flex-col items-center justify-center text-[11px] gap-0.5 cursor-pointer">
+            <label className="w-[72px] h-[72px] rounded-[12px] border border-dashed border-[var(--ol-line)] text-[var(--ol-gold)] flex flex-col items-center justify-center text-[11px] gap-0.5 cursor-pointer">
               <Ic.Plus size={20} />사진 {imgs.length}/4
               <input type="file" accept="image/*" className="hidden" onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ''; }} />
             </label>

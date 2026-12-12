@@ -72,7 +72,7 @@ export function JoinChoice() {
               ['/join/business', Ic.Building, '사업자회원', '업장 등록 및 제휴 · 부장 공고'],
             ] as const).map(([to, Icon, t, d]) => (
               <Link key={to} to={to} className="ol-card-gold px-5 py-5 flex items-center gap-4 active:scale-[.99] transition">
-                <span className="w-[54px] h-[54px] rounded-full border border-[var(--ol-gold)]/50 flex items-center justify-center text-[var(--ol-gold)]"><Icon size={26} /></span>
+                <span className="w-[54px] h-[54px] ol-tile-r border border-[var(--ol-gold)]/50 flex items-center justify-center text-[var(--ol-gold)]"><Icon size={26} /></span>
                 <div className="flex-1"><p className="ol-serif-kr text-[18px] font-semibold">{t}</p><p className="mt-0.5 text-[13px] text-[var(--ol-sub)]">{d}</p></div>
                 <Ic.Next size={20} className="text-[var(--ol-gold)]" />
               </Link>
@@ -130,7 +130,7 @@ export function JoinUser() {
         {step === 0 && (
           <div className="mt-8 ol-fade-in">
             <div className="ol-card-gold p-5 flex items-center gap-4">
-              <span className="w-[56px] h-[56px] rounded-full border border-[var(--ol-gold)] flex items-center justify-center ol-serif text-[19px] font-bold text-[var(--ol-gold)] flex-shrink-0">19+</span>
+              <span className="w-[56px] h-[56px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center ol-serif text-[19px] font-bold text-[var(--ol-gold)] flex-shrink-0">19+</span>
               <p className="text-[14px] leading-relaxed text-[var(--ol-sub)]"><b className="text-[var(--ol-text)]">만 19세 이상</b>만 이용하실 수 있습니다.<br />생년월일로 나이를 확인해요.</p>
             </div>
             <p className="mt-7 text-[13px] font-semibold text-[var(--ol-sub)]">생년월일</p>
@@ -140,7 +140,7 @@ export function JoinUser() {
               <input className="ol-input text-center" inputMode="numeric" maxLength={2} placeholder="DD" value={d} onChange={e => setD(e.target.value.replace(/\D/g, ''))} />
             </div>
             <button onClick={() => setAgree(a => !a)} className="mt-5 flex items-start gap-2.5 text-left">
-              <span className={`mt-0.5 w-[22px] h-[22px] rounded-md border flex-shrink-0 flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={15} strokeWidth={2.6} />}</span>
+              <span className={`mt-0.5 w-[22px] h-[22px] rounded-[7px] border flex-shrink-0 flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={15} strokeWidth={2.6} />}</span>
               <span className="text-[13.5px] leading-relaxed text-[var(--ol-sub)]">본인은 만 19세 이상이며, 이용약관 및 개인정보 처리방침에 동의합니다.</span>
             </button>
             {err && <p className="mt-4 text-[13px] text-[#ff8a7a]">{err}</p>}
@@ -149,7 +149,7 @@ export function JoinUser() {
         )}
         {step === 1 && (
           <div className="mt-8 ol-fade-in">
-            <button onClick={() => toast.info('카카오 간편가입은 연결 준비 중이에요. 아이디로 가입해 주세요')} className="w-full h-[54px] rounded-[12px] bg-[#FEE500] text-[#191600] font-bold text-[15.5px] flex items-center justify-center gap-2"><Ic.Kakao size={20} />카카오로 간편가입</button>
+            <button onClick={() => toast.info('카카오 간편가입은 연결 준비 중이에요. 아이디로 가입해 주세요')} className="w-full h-[54px] rounded-[14px] bg-[#FEE500] text-[#191600] font-bold text-[15.5px] flex items-center justify-center gap-2"><Ic.Kakao size={20} />카카오로 간편가입</button>
             <div className="my-6 flex items-center gap-3 text-[12px] text-[var(--ol-mute)]"><span className="flex-1 h-px bg-[var(--ol-line2)]" />또는 아이디로 가입<span className="flex-1 h-px bg-[var(--ol-line2)]" /></div>
             <div className="space-y-4">
               <Field label="아이디" hint={idState === 'ok' ? '쓸 수 있는 아이디예요' : idState === 'bad' ? '영문 소문자·숫자·_ 4~20자, 다른 사람이 쓰지 않는 아이디' : '영문 소문자·숫자·_ 4~20자'}>
@@ -173,7 +173,7 @@ export function JoinUser() {
 function JoinDone({ onGo, text, sub }: { onGo: () => void; text: string; sub?: string }) {
   return (
     <div className="mt-14 text-center ol-fade-in">
-      <div className="mx-auto w-[88px] h-[88px] rounded-full border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={42} strokeWidth={1.5} /></div>
+      <div className="mx-auto w-[88px] h-[88px] ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={42} strokeWidth={1.5} /></div>
       <h2 className="mt-7 ol-serif-kr text-[21px] font-semibold">가입이 완료되었습니다</h2>
       <p className="mt-2 text-[14px] text-[var(--ol-sub)]">{text}</p>
       {sub && <p className="mt-1 text-[13px] text-[var(--ol-mute)]">{sub}</p>}
@@ -242,7 +242,7 @@ export function JoinBusiness() {
             <Field label="연락처"><input className="ol-input" inputMode="tel" value={f.phone} onChange={set('phone')} maxLength={13} placeholder="010-0000-0000" /></Field>
             <Field label="업장명 (선택)"><input className="ol-input" value={f.businessName} onChange={set('businessName')} maxLength={40} placeholder="업장 또는 상호" /></Field>
             <button onClick={() => setAdult(a => !a)} className="flex items-start gap-2.5 text-left">
-              <span className={`mt-0.5 w-[22px] h-[22px] rounded-md border flex-shrink-0 flex items-center justify-center ${adult ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{adult && <Ic.Check size={15} strokeWidth={2.6} />}</span>
+              <span className={`mt-0.5 w-[22px] h-[22px] rounded-[7px] border flex-shrink-0 flex items-center justify-center ${adult ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{adult && <Ic.Check size={15} strokeWidth={2.6} />}</span>
               <span className="text-[13.5px] leading-relaxed text-[var(--ol-sub)]">만 19세 이상이며, 이용약관·개인정보 처리방침·광고 운영 정책에 동의합니다.</span>
             </button>
             {err && <p className="text-[13px] text-[#ff8a7a]">{err}</p>}
@@ -253,12 +253,12 @@ export function JoinBusiness() {
           <div className="mt-8 ol-fade-in">
             <p className="text-[14px] font-semibold">사업자등록증 이미지 첨부</p>
             <p className="mt-1 text-[12.5px] text-[var(--ol-mute)]">JPG, PNG · 최대 10MB · 확인 후 제휴 업장으로 승인돼요</p>
-            <label className="mt-4 h-[190px] rounded-[16px] border border-dashed border-[var(--ol-line)] bg-[#111114] flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
+            <label className="mt-4 h-[190px] rounded-[22px] border border-dashed border-[var(--ol-line)] bg-[#111114] flex flex-col items-center justify-center gap-2 cursor-pointer overflow-hidden">
               {file ? (
                 file.type.startsWith('image/') ? <img src={URL.createObjectURL(file)} alt="사업자등록증 미리보기" className="h-full w-full object-contain" /> : <span className="text-[14px]">{file.name}</span>
               ) : (
                 <>
-                  <span className="w-[52px] h-[52px] rounded-full border border-[var(--ol-gold)]/50 flex items-center justify-center text-[var(--ol-gold)]"><Ic.Upload size={24} /></span>
+                  <span className="w-[52px] h-[52px] ol-tile-r border border-[var(--ol-gold)]/50 flex items-center justify-center text-[var(--ol-gold)]"><Ic.Upload size={24} /></span>
                   <span className="text-[14px] text-[var(--ol-gold)] font-semibold">파일 선택</span>
                 </>
               )}
