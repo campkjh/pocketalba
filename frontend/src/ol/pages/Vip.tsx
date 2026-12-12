@@ -135,7 +135,7 @@ export default function VipHome() {
         <div className="mt-5 grid grid-cols-4 gap-2">
           {BENEFITS.map(b => (
             <div key={b.t} className="flex flex-col items-center text-center">
-              <span className="w-[58px] h-[58px] ol-tile-r border border-[var(--ol-line)] bg-[#121215] flex items-center justify-center text-[var(--ol-gold)]"><b.icon size={26} /></span>
+              <span className="w-[58px] h-[58px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><b.icon size={26} /></span>
               <p className="mt-2 text-[13px] font-semibold">{b.t}</p>
               <p className="mt-0.5 text-[11px] text-[var(--ol-mute)] leading-tight">{b.d}</p>
             </div>
@@ -150,7 +150,7 @@ export default function VipHome() {
           {FLOW.map((f, i) => (
             <div key={f.t} className="flex items-start">
               <div className="w-[64px] flex flex-col items-center text-center">
-                <span className="w-[46px] h-[46px] ol-tile-r bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/40 flex items-center justify-center text-[var(--ol-gold)]"><f.icon size={22} /></span>
+                <span className="w-[46px] h-[46px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><f.icon size={22} /></span>
                 <p className="mt-2 text-[12.5px] font-semibold">{f.t}</p>
                 <p className="text-[11px] text-[var(--ol-mute)]">{f.d}</p>
               </div>

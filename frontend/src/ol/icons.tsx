@@ -27,8 +27,12 @@ export const ChatPlain = T('ChatPlain');
 export const Person = T('Person');
 export const Menu = T('Menu');
 export const Back = T('Back');
-export const Next = T('Next');
-export const Down = T('Down');
+// 가는 꺾쇠(아만 결) — 꽉 찬 삼각 화살표 대신
+const Chev = (d: string) => ({ size = 24, className, strokeWidth = 1.5, ...rest }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="square" className={className} aria-hidden="true" {...rest}><path d={d} /></svg>
+);
+export const Next = Chev('M9 5.5 15.5 12 9 18.5');
+export const Down = Chev('M5.5 9 12 15.5 18.5 9');
 export const Close = T('Close');
 export const Check = T('Check');
 export const CheckCircle = T('CheckCircle');

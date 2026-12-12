@@ -78,7 +78,7 @@ export default function MyPage() {
           <div className="grid grid-cols-3 gap-2.5">
             {tiles.map(t => (
               <Link key={t.t} to={t.to} className="ol-card h-[104px] flex flex-col items-center justify-center gap-2 active:scale-[.98] transition">
-                <span className="w-[44px] h-[44px] ol-tile-r bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]"><t.icon size={22} /></span>
+                <span className="w-[44px] h-[44px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><t.icon size={22} /></span>
                 <span className="text-[13.5px] font-semibold">{t.t}</span>
               </Link>
             ))}
@@ -277,7 +277,7 @@ export function MyAds() {
             <div className="ol-list">
               {items.filter(i => i.kind === kind).map(i => (
                 <div key={i.key} className="py-4 flex items-center gap-3">
-                  <span className="w-[46px] h-[46px] ol-tile-r bg-[var(--ol-gold)]/10 border border-[var(--ol-gold)]/35 flex items-center justify-center text-[var(--ol-gold)]">{kind === 'AD' ? <Ic.Egg size={22} /> : <Ic.Crown size={22} />}</span>
+                  <span className="w-[46px] h-[46px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]">{kind === 'AD' ? <Ic.Egg size={22} /> : <Ic.Crown size={22} />}</span>
                   <div className="flex-1">
                     <p className="flex items-center gap-1.5 text-[15px] font-semibold">{i.label}{i.badge && <span className="h-[18px] px-1.5 rounded bg-[var(--ol-gold)] text-black text-[10.5px] font-bold flex items-center">{i.badge}</span>}</p>
                     <p className="text-[13px] text-[var(--ol-gold)] mt-0.5">{i.cost.toLocaleString()} P</p>

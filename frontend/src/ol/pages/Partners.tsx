@@ -242,7 +242,7 @@ export function PartnerDetail() {
               const Icon = FEATURE_ICON[f] ?? Ic.Spark;
               return (
                 <div key={f} className="flex flex-col items-center text-center">
-                  <span className="w-[54px] h-[54px] ol-tile-r border border-[var(--ol-line)] bg-[#121215] flex items-center justify-center text-[var(--ol-gold)]"><Icon size={24} /></span>
+                  <span className="w-[54px] h-[54px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><Icon size={24} /></span>
                   <span className="mt-1.5 text-[12px] text-[var(--ol-sub)]">{f}</span>
                 </div>
               );

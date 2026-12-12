@@ -53,7 +53,7 @@ export default function Community() {
         <h1 className="mt-1.5 ol-serif-kr text-[25px] font-semibold">커뮤니티</h1>
         <p className="mt-1 text-[13px] text-[var(--ol-sub)]">회원들만의 리얼한 정보와 소통 공간</p>
       </section>
-      <div className="mx-4 mt-5 p-1 rounded-[4px] bg-[#131316] border border-[var(--ol-line2)] grid grid-cols-2">
+      <div className="mx-4 mt-5 grid grid-cols-2 gap-2">
         {([['VIP', 'ViP 커뮤니티', Ic.Crown], ['FREE', '자유 커뮤니티', Ic.ChatPlain]] as const).map(([k, l, Icon]) => (
           <button key={k} onClick={() => set('board', k)}
             className={`h-[44px] rounded-[4px] text-[14px] font-semibold flex items-center justify-center gap-1.5 transition ${board === k ? 'bg-[rgba(216,183,126,.08)] text-[var(--ol-gold)] border border-[rgba(216,183,126,.6)]' : 'text-[var(--ol-mute)]'}`}>
