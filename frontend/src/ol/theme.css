@@ -24,43 +24,68 @@
   background: linear-gradient(180deg, #efdcb4 0%, #d3b37c 60%, #c1a06a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* ── 단추 = 모서리 없음 · 살짝 비치는 판 · 보석 컷 면(천천히 도는 별 모양 면) + 프리즘 빛 띠가 지나감 ── */
+/* ── 단추 = 모서리 없음 · 살짝 비치는 판 · 보석 컷 면 조각마다 따로 은은하게 프리즘이 켜졌다 꺼짐
+ *    프리즘은 왼쪽이 가장 강하고 오른쪽으로 사선 따라 사라짐 · 테두리는 위·왼쪽 밝게, 아래·오른쪽 약하게 ── */
+@property --p1 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p2 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p3 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p4 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p5 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p6 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p7 { syntax: '<number>'; inherits: false; initial-value: .1; }
+@property --p8 { syntax: '<number>'; inherits: false; initial-value: .1; }
 :where(.ol-btn-gold, .ol-btn-line, .ol-btn-silver) { position: relative; }
 .ol-btn-gold, .ol-btn-line, .ol-btn-silver {
   overflow: hidden; isolation: isolate; border-radius: 0 !important; letter-spacing: .02em;
   -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
   transition: background-color .25s ease, color .25s ease;
 }
-.ol-btn-gold { background: rgba(212,180,122,.78); color: #15110a; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,238,205,.5); }
+.ol-btn-gold { background: rgba(212,180,122,.78); color: #15110a; font-weight: 600;
+  box-shadow: inset 1px 1px 0 rgba(255,242,215,.95), inset -1px -1px 0 rgba(255,242,215,.16); }
 .ol-btn-gold:active { background: rgba(212,180,122,.9); }
 .ol-btn-gold:disabled { filter: grayscale(.6) brightness(.6); }
-.ol-btn-silver { background: rgba(226,228,233,.8); color: #111; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
-.ol-btn-line { background: rgba(216,183,126,.05); color: var(--ol-gold); font-weight: 500; box-shadow: inset 0 0 0 1px rgba(216,183,126,.5); }
+.ol-btn-silver { background: rgba(226,228,233,.8); color: #111; font-weight: 600;
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,1), inset -1px -1px 0 rgba(255,255,255,.2); }
+.ol-btn-line { background: rgba(216,183,126,.05); color: var(--ol-gold); font-weight: 500;
+  box-shadow: inset 1px 1px 0 rgba(226,196,140,.85), inset -1px -1px 0 rgba(216,183,126,.16); }
 .ol-btn-line:active { background: rgba(216,183,126,.12); }
-/* 면: 서로 다른 각도의 날카로운 띠가 겹쳐 삼각·마름모 조각(보석 컷 면)을 만들고, 보석을 기울이듯 천천히 흔들린다 */
-.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before {
-  content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -60% -12%;
-  background:
-    linear-gradient(117deg, rgba(255,255,255,.2) 0 21%, transparent 21%),
-    linear-gradient(63deg, transparent 0 47%, rgba(255,255,255,.13) 47% 61%, transparent 61%),
-    linear-gradient(151deg, transparent 0 57%, rgba(0,0,0,.08) 57% 75%, transparent 75%),
-    linear-gradient(29deg, transparent 0 17%, rgba(0,0,0,.07) 17% 33%, transparent 33%),
-    linear-gradient(97deg, transparent 0 69%, rgba(255,255,255,.12) 69% 80%, transparent 80%),
-    linear-gradient(-36deg, transparent 0 40%, rgba(255,255,255,.07) 40% 47%, transparent 47%);
-  animation: olFacet 9s ease-in-out infinite alternate;
-}
-.ol-btn-line::before { opacity: .4; }
-@keyframes olFacet { from { transform: translateX(-7%) rotate(-3deg); } to { transform: translateX(7%) rotate(3deg); } }
-/* 프리즘: 파랑→흰→금→분홍 무지개 띠가 비스듬히 스쳐 지나감 */
+/* 면 조각: 각도가 다른 날카로운 띠가 겹쳐 삼각·마름모 조각이 되고, 조각마다 색(파랑·흰·분홍·금·보라·청록)이 따로 숨 쉬듯 켜진다 */
+.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before,
 .ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(112deg, transparent 0 40%, rgba(110,185,255,.3) 43.5%, rgba(255,255,255,.55) 46%,
-    rgba(255,214,130,.4) 48.5%, rgba(255,130,190,.26) 51%, rgba(160,130,255,.14) 53%, transparent 56% 100%);
-  background-size: 320% 100%; background-position: 130% 0;
-  animation: olPrism 6s cubic-bezier(.45,0,.2,1) infinite;
+  -webkit-mask-image: linear-gradient(112deg, #000 0%, rgba(0,0,0,.8) 22%, rgba(0,0,0,.3) 50%, transparent 74%);
+          mask-image: linear-gradient(112deg, #000 0%, rgba(0,0,0,.8) 22%, rgba(0,0,0,.3) 50%, transparent 74%);
 }
-.ol-btn-line::after { opacity: .5; }
-@keyframes olPrism { 0% { background-position: 130% 0; } 42%, 100% { background-position: -30% 0; } }
+.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before {
+  background:
+    linear-gradient(118deg, rgba(120,190,255,calc(var(--p1) * .4)) 0 17%, transparent 17%),
+    linear-gradient(64deg, transparent 0 29%, rgba(255,255,255,calc(var(--p2) * .5)) 29% 39%, transparent 39%),
+    linear-gradient(152deg, transparent 0 21%, rgba(255,140,200,calc(var(--p3) * .34)) 21% 32%, transparent 32%),
+    linear-gradient(28deg, transparent 0 44%, rgba(255,215,130,calc(var(--p4) * .4)) 44% 55%, transparent 55%),
+    linear-gradient(118deg, rgba(255,255,255,.1) 0 17%, transparent 17%),
+    linear-gradient(28deg, rgba(0,0,0,.06) 0 22%, transparent 22%);
+  animation: olTw1 3.4s ease-in-out -1.2s infinite, olTw2 4.6s ease-in-out -.4s infinite,
+             olTw3 3.9s ease-in-out -2.6s infinite, olTw4 5.2s ease-in-out -3.1s infinite;
+}
+.ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after {
+  background:
+    linear-gradient(100deg, transparent 0 11%, rgba(160,135,255,calc(var(--p5) * .3)) 11% 21%, transparent 21%),
+    linear-gradient(-38deg, transparent 0 54%, rgba(120,225,215,calc(var(--p6) * .3)) 54% 62%, transparent 62%),
+    linear-gradient(135deg, transparent 0 39%, rgba(255,255,255,calc(var(--p7) * .45)) 39% 45%, transparent 45%),
+    linear-gradient(80deg, rgba(0,0,0,calc(var(--p8) * .12)) 0 25%, transparent 25%),
+    linear-gradient(-38deg, transparent 0 54%, rgba(255,255,255,.07) 54% 62%, transparent 62%);
+  animation: olTw5 4.2s ease-in-out -.9s infinite, olTw6 3.1s ease-in-out -2s infinite,
+             olTw7 5.6s ease-in-out -4.2s infinite, olTw8 4.8s ease-in-out -1.7s infinite;
+}
+.ol-btn-line::before, .ol-btn-line::after { opacity: .55; }
+@keyframes olTw1 { 0%, 100% { --p1: .06; } 50% { --p1: 1; } }
+@keyframes olTw2 { 0%, 100% { --p2: .06; } 50% { --p2: 1; } }
+@keyframes olTw3 { 0%, 100% { --p3: .06; } 50% { --p3: 1; } }
+@keyframes olTw4 { 0%, 100% { --p4: .06; } 50% { --p4: 1; } }
+@keyframes olTw5 { 0%, 100% { --p5: .06; } 50% { --p5: 1; } }
+@keyframes olTw6 { 0%, 100% { --p6: .06; } 50% { --p6: 1; } }
+@keyframes olTw7 { 0%, 100% { --p7: .06; } 50% { --p7: 1; } }
+@keyframes olTw8 { 0%, 100% { --p8: .06; } 50% { --p8: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before, .ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after { animation: none; }
 }
