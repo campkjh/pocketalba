@@ -1,5 +1,6 @@
 // 만월연회(MANWOL) 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
 import { createContext, useContext, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../lib/api';
@@ -309,6 +310,11 @@ export function Empty({ text, sub, action }: { text: string; sub?: string; actio
   );
 }
 
+// fixed 창은 앱 뿌리(.ol-app)로 옮겨 그림 — 흐림(backdrop-filter)·transform 걸린 조상 안에 있으면 그 칸에 갇힘(261212 검색 필터 사고)
+export function toAppRoot(node: ReactNode) {
+  return createPortal(node, document.querySelector('.ol-app') ?? document.body);
+}
+
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: string; children: ReactNode }) {
   useEffect(() => {
     if (!open) return;
@@ -317,7 +323,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     return () => { document.body.style.overflow = prev; };
   }, [open]);
   if (!open) return null;
-  return (
+  return toAppRoot(
     <div className="fixed inset-0 z-[95] flex items-end justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))]" onClick={onClose}>
       <div className="absolute inset-0 bg-black/55 ol-back-in" />
       <div className="ol-pop relative w-full max-w-[464px] max-h-[86vh] overflow-y-auto" onClick={e => e.stopPropagation()}>

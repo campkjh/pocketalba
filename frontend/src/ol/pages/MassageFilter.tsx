@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ShopCardData } from '../../shop/lib';
 import * as Ic from '../icons';
-import { Sheet } from '../ui';
+import { Sheet, toAppRoot } from '../ui';
 
 export interface MF { th: string[]; kinds: string[]; fac: string[]; open: boolean; vip: boolean; coupon: boolean; max: number | null }
 export const MF0: MF = { th: [], kinds: [], fac: [], open: false, vip: false, coupon: false, max: null };
@@ -78,7 +78,7 @@ export function MassageBar({ f, setF, sort, setSort, all }: { f: MF; setF: (f: M
         </ul>
       </Sheet>
       <CourseSheet open={course} value={f.kinds} onClose={() => setCourse(false)} onApply={kinds => { setF({ ...f, kinds }); setCourse(false); }} />
-      {full && <FilterScreen init={f} all={all} onClose={() => setFull(false)} onApply={v => { setF(v); setFull(false); }} />}
+      {full && toAppRoot(<FilterScreen init={f} all={all} onClose={() => setFull(false)} onApply={v => { setF(v); setFull(false); }} />)}
     </div>
   );
 }
