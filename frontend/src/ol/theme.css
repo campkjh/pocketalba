@@ -24,7 +24,7 @@
   background: linear-gradient(180deg, #efdcb4 0%, #d3b37c 60%, #c1a06a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-/* ── 단추 = 모서리 없음 · 살짝 비치는 판 · 보석 컷 면 조각마다 따로 은은하게 프리즘이 켜졌다 꺼짐
+/* ── 단추 = 모서리 없음 · 살짝 비치는 판 · (투명 단추만) 보석 컷 면 조각마다 따로 은은하게 프리즘이 켜졌다 꺼짐
  *    프리즘은 왼쪽이 가장 강하고 오른쪽으로 사선 따라 사라짐 · 테두리는 위·왼쪽 밝게, 아래·오른쪽 약하게 ── */
 @property --p1 { syntax: '<number>'; inherits: false; initial-value: .1; }
 @property --p2 { syntax: '<number>'; inherits: false; initial-value: .1; }
@@ -50,13 +50,12 @@
   box-shadow: inset 1px 1px 0 rgba(226,196,140,.85), inset -1px -1px 0 rgba(216,183,126,.16); }
 .ol-btn-line:active { background: rgba(216,183,126,.12); }
 /* 면 조각: 각도가 다른 날카로운 띠가 겹쳐 삼각·마름모 조각이 되고, 조각마다 색(파랑·흰·분홍·금·보라·청록)이 따로 숨 쉬듯 켜진다 */
-.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before,
-.ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after {
+.ol-btn-line::before, .ol-btn-line::after {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   -webkit-mask-image: linear-gradient(112deg, #000 0%, rgba(0,0,0,.8) 22%, rgba(0,0,0,.3) 50%, transparent 74%);
           mask-image: linear-gradient(112deg, #000 0%, rgba(0,0,0,.8) 22%, rgba(0,0,0,.3) 50%, transparent 74%);
 }
-.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before {
+.ol-btn-line::before {
   background:
     linear-gradient(118deg, rgba(120,190,255,calc(var(--p1) * .4)) 0 17%, transparent 17%),
     linear-gradient(64deg, transparent 0 29%, rgba(255,255,255,calc(var(--p2) * .5)) 29% 39%, transparent 39%),
@@ -67,7 +66,7 @@
   animation: olTw1 3.4s ease-in-out -1.2s infinite, olTw2 4.6s ease-in-out -.4s infinite,
              olTw3 3.9s ease-in-out -2.6s infinite, olTw4 5.2s ease-in-out -3.1s infinite;
 }
-.ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after {
+.ol-btn-line::after {
   background:
     linear-gradient(100deg, transparent 0 11%, rgba(160,135,255,calc(var(--p5) * .3)) 11% 21%, transparent 21%),
     linear-gradient(-38deg, transparent 0 54%, rgba(120,225,215,calc(var(--p6) * .3)) 54% 62%, transparent 62%),
@@ -77,7 +76,7 @@
   animation: olTw5 4.2s ease-in-out -.9s infinite, olTw6 3.1s ease-in-out -2s infinite,
              olTw7 5.6s ease-in-out -4.2s infinite, olTw8 4.8s ease-in-out -1.7s infinite;
 }
-.ol-btn-line::before, .ol-btn-line::after { opacity: .55; }
+.ol-btn-line::before, .ol-btn-line::after { opacity: .85; }
 @keyframes olTw1 { 0%, 100% { --p1: .06; } 50% { --p1: 1; } }
 @keyframes olTw2 { 0%, 100% { --p2: .06; } 50% { --p2: 1; } }
 @keyframes olTw3 { 0%, 100% { --p3: .06; } 50% { --p3: 1; } }
@@ -87,7 +86,7 @@
 @keyframes olTw7 { 0%, 100% { --p7: .06; } 50% { --p7: 1; } }
 @keyframes olTw8 { 0%, 100% { --p8: .06; } 50% { --p8: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before, .ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after { animation: none; }
+  .ol-btn-line::before, .ol-btn-line::after { animation: none; }
 }
 /* 나머지 단추(칩·탭·선택 단추)도 모서리 없음 */
 .ol-app button[class*="rounded-[4px]"], .ol-app .ol-chip { border-radius: 0 !important; }
