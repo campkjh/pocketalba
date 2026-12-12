@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../lib/api';
 import ShopMap, { MapPin } from '../../shop/ShopMap';
-import { hereQuery, useHere, type ShopCardData } from '../../shop/lib';
+import { fmtDist, hereQuery, useHere, type ShopCardData } from '../../shop/lib';
 import { naverMapLink } from '../../shop/ShopMap';
 import * as Ic from '../icons';
 import { ago, BgVideo, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sheet, Stars, VipBadge } from '../ui';
@@ -43,7 +43,7 @@ function useFav() {
   return { favs, toggle };
 }
 
-export function PartnerCard({ s, fav, onFav }: { s: ShopCardData; fav: boolean; onFav: () => void }) {
+export function PartnerCard({ s, fav, onFav, dist }: { s: ShopCardData; fav: boolean; onFav: () => void; dist?: boolean }) {
   return (
     <article className="ol-press-card ol-fade-in py-6">
       <Link to={`/partners/${s.id}`} className="block relative aspect-[16/9] rounded-[4px] overflow-hidden">
@@ -63,6 +63,7 @@ export function PartnerCard({ s, fav, onFav }: { s: ShopCardData; fav: boolean; 
         <p className="mt-2 flex items-center gap-3 text-[13px] text-[var(--ol-sub)]">
           <span className="flex items-center gap-1"><Ic.Star size={13} className="text-[var(--ol-gold)]" /><b className="text-[var(--ol-text)] font-semibold">{s.rating ? five(s.rating).toFixed(1) : '신규'}</b>{s.reviewCount > 0 && <span>({s.reviewCount})</span>}</span>
           <span className="flex items-center gap-1 min-w-0"><Ic.Pin size={14} className="text-[var(--ol-gold)]" /><span className="truncate">{s.district} {s.area}</span></span>
+          {dist && s.distance != null && <span className="text-[var(--ol-gold)] flex-shrink-0">내 위치에서 {fmtDist(s.distance)}</span>}
         </p>
         {shopTags(s).length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">{shopTags(s).map(t => <span key={t} className={`ol-tag ${t === '24시간' ? 'ol-tag-gold' : ''}`}>{t}</span>)}</div>
@@ -107,7 +108,7 @@ export default function Partners() {
     return l;
   }, [all, cat, q, sort]);
 
-  const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen }));
+  const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen, sub: here.real ? fmtDist(s.distance) : null }));
   const selShop = list.find(s => s.id === sel);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
 
@@ -153,7 +154,7 @@ export default function Partners() {
                 <Img src={selShop.image} alt={selShop.name} className={`w-[86px] h-[86px] rounded-[4px] flex-shrink-0 ${selShop.isOpen ? '' : 'ol-lights-off'}`} />
                 <div className="min-w-0 flex-1 py-0.5">
                   <p className="flex items-center gap-1.5"><b className="text-[16px] font-semibold truncate">{selShop.name}</b>{selShop.isPremium && <VipBadge />}</p>
-                  <p className="mt-1 text-[12.5px] text-[var(--ol-sub)]">{selShop.mainType} · {selShop.district} {selShop.area}</p>
+                  <p className="mt-1 text-[12.5px] text-[var(--ol-sub)]">{selShop.mainType} · {selShop.district} {selShop.area}{here.real && selShop.distance != null && <b className="ml-1.5 font-semibold text-[var(--ol-gold)]">· {fmtDist(selShop.distance)}</b>}</p>
                   <p className="mt-1.5 flex items-center gap-1 text-[12.5px]"><Ic.Star size={12} className="text-[var(--ol-gold)]" />{selShop.rating ? five(selShop.rating).toFixed(1) : '신규'}{!selShop.isOpen && <span className="ml-2 text-white/45">{openLabel(selShop)}</span>}</p>
                 </div>
                 <Ic.Next size={18} className="self-center text-[var(--ol-gold)]" />
@@ -178,7 +179,7 @@ export default function Partners() {
             <Empty text="조건에 맞는 업장이 없어요" sub="다른 종류나 검색어로 찾아보세요" />
           ) : (
             <div className="mt-3 ol-list">
-              {list.map(s => <PartnerCard key={s.id} s={s} fav={favs.has(s.id)} onFav={() => toggle(s.id)} />)}
+              {list.map(s => <PartnerCard key={s.id} s={s} fav={favs.has(s.id)} onFav={() => toggle(s.id)} dist={here.real} />)}
             </div>
           )}
         </div>

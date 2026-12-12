@@ -120,6 +120,9 @@ export function hoursLabel(s: { is24h: boolean; openTime: string; closeTime: str
   return s.is24h ? '24시' : `${s.openTime}~${s.closeTime}`;
 }
 
+// 거리 글: 950m · 1.2km · 12km
+export const fmtDist = (m: number | null | undefined) => (m == null ? '' : m < 1000 ? `${Math.max(10, Math.round(m / 10) * 10)}m` : m < 10000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m / 1000)}km`);
+
 export function hereQuery(here: Here, gender?: Gender) {
   const p = new URLSearchParams({ lat: String(here.lat), lng: String(here.lng) });
   if (gender) p.set('gender', gender);

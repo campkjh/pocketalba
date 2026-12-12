@@ -12,6 +12,7 @@ export interface MapPin {
   therapist?: string;
   img?: string | null; // 업장 프로필 사진(있으면 이름 옆)
   closed?: boolean; // 지금 영업 전·끝 → 불 꺼진 듯 흐리게
+  sub?: string | null; // 이름 아래 작은 글(예: 내 위치에서 거리)
 }
 
 interface Props {
@@ -48,10 +49,10 @@ function pinHtml(p: MapPin, selected: boolean, single?: boolean) {
   const price = p.price ? `${p.price.toLocaleString()}원` : '';
   // 업장 사진이 있으면 앞 동그라미 안을 사진으로 채움
   const dot = p.img ? `<span class="pa-pin-dot pa-pin-photo"><img src="${esc(p.img)}" alt="" /></span>` : `<span class="pa-pin-dot" style="background:${c}">${ch}</span>`;
-  return `<div class="pa-pin${selected ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}">${dot}<span class="pa-pin-body"><b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : ''}</span></div>`;
+  return `<div class="pa-pin${selected ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}">${dot}<span class="pa-pin-body"><b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : p.sub ? `<em>${esc(p.sub)}</em>` : ''}</span></div>`;
 }
 
-const ME_HTML = '<div class="pa-me"><span></span></div>';
+const ME_HTML = '<div class="pa-me"><span></span><i class="pa-me-label">내 위치</i></div>';
 
 let naverLoading: Promise<boolean> | null = null;
 function loadNaver(): Promise<boolean> {

@@ -116,7 +116,7 @@ export default function VipHome() {
             </article>
           ))}
           {/* 최상위 */}
-          <article className="relative overflow-hidden rounded-[4px] aspect-[16/10] border border-[var(--ol-gold)]/40 bg-black">
+          <article className="relative overflow-hidden rounded-[4px] aspect-[16/10] border border-white/[.07] bg-black">
             <BgVideo src="video/signature.mp4" poster="card-gold.jpg" className="absolute inset-0 w-full h-full" />
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
             <div className="relative h-full flex flex-col justify-end p-5">

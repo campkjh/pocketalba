@@ -214,16 +214,47 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+// 스크롤 등장(261212 '고급스러운 인터렉션'): 화면에 들어오는 섹션·목록 줄·사진 묶음이 천천히 떠오르고 사진은 살짝 당겨졌다 자리 잡음.
+// 새로 그려지는 요소도 MutationObserver 로 잡음. 이미 등장 중인 조상이 있으면 중복 안 함. 움직임 줄이기 설정이면 끔.
+const RV_SEL = '.ol-col section, .ol-col .ol-list > *, .ol-col figure, .ol-col blockquote, .ol-col [data-rv]';
+function useReveal() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) { (e.target as HTMLElement).classList.add('ol-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    const scan = () => {
+      document.querySelectorAll<HTMLElement>(RV_SEL).forEach(el => {
+        if (el.dataset.rvDone) return;
+        el.dataset.rvDone = '1';
+        if (el.parentElement?.closest('.ol-rv') || el.closest('.ol-cascade, [data-no-rv]') || getComputedStyle(el).position === 'fixed') return;
+        // 목록 줄은 형제 순서대로 조금씩 늦게
+        const sib = el.parentElement?.classList.contains('ol-list') ? Array.prototype.indexOf.call(el.parentElement.children, el) % 6 : 0;
+        el.style.setProperty('--rv-d', `${sib * 70}ms`);
+        el.classList.add('ol-rv');
+        io.observe(el);
+      });
+    };
+    scan();
+    let t = 0;
+    const mo = new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(scan); });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); cancelAnimationFrame(t); };
+  }, [pathname]);
+}
+
 export function OlShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [menu, setMenu] = useState(false);
   const showTabs = !NO_TABS.some(r => r.test(pathname));
   useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
+  useReveal();
   return (
     <DrawerCtx.Provider value={() => setMenu(true)}>
       <div className="ol-app min-h-screen">
         <div className={`ol-col relative mx-auto w-full max-w-[480px] min-h-screen ${showTabs ? 'pb-[calc(74px+env(safe-area-inset-bottom))]' : ''}`}>
-          {children}
+          <div key={pathname} className="ol-page-in">{children}</div>
         </div>
         {showTabs && <OlTabBar />}
         <Drawer open={menu} onClose={() => setMenu(false)} />
@@ -239,6 +270,7 @@ export function SectionTitle({ en, ko, right }: { en?: string; ko: string; right
       <div>
         {en && <p className="ol-serif text-[12px] tracking-[.28em] text-[var(--ol-gold)]">{en}</p>}
         <h2 className="mt-1 ol-serif-kr text-[19px] font-semibold text-[var(--ol-text)]">{ko}</h2>
+        <span className="ol-rule" aria-hidden="true" />
       </div>
       {right}
     </div>
