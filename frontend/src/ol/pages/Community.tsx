@@ -72,9 +72,9 @@ export default function Community() {
           <div className="mx-auto w-16 h-16 ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
           <p className="mt-5 ol-serif-kr text-[18px] font-semibold">ViP 회원 전용 공간입니다</p>
           <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">멤버십 회원과 제휴 부장님만<br />글을 보고 쓸 수 있어요.</p>
-          <div className="mt-6 flex justify-center gap-2">
-            <Link to="/vip/apply/GOLD" className="h-[46px] px-6 ol-btn-gold text-[14px] flex items-center">멤버십 신청</Link>
-            <button onClick={() => set('board', 'FREE')} className="h-[46px] px-6 ol-btn-line text-[14px]">자유 커뮤니티</button>
+          <div className="mt-6 mx-auto grid grid-cols-2 gap-2 max-w-[320px]">
+            <Link to="/vip/apply/GOLD" className="h-[46px] ol-btn-gold text-[14px] flex items-center justify-center">멤버십 신청</Link>
+            <button onClick={() => set('board', 'FREE')} className="h-[46px] ol-btn-line text-[14px]">자유 커뮤니티</button>
           </div>
         </div>
       ) : (

@@ -18,23 +18,23 @@ const TIERS = [
 ];
 
 const BENEFITS = [
-  { icon: Ic.Calendar, t: '업장 예약', d: '제휴업장 예약 대행' },
-  { icon: Ic.Tuxedo, t: 'VIP 의전', d: '도착부터 귀가까지' },
-  { icon: Ic.Headset, t: '전담 컨시어지', d: '1:1 전담 매니저' },
-  { icon: Ic.DocCheck, t: '법인 증빙 지원', d: '이용내역 정리' },
+  { img: 'bn-reserve.jpg', t: '업장 예약', d: '제휴업장 예약 대행' },
+  { img: 'bn-escort.jpg', t: 'VIP 의전', d: '도착부터 귀가까지' },
+  { img: 'bn-concierge.jpg', t: '전담 컨시어지', d: '1:1 전담 매니저' },
+  { img: 'bn-receipt.jpg', t: '법인 증빙 지원', d: '이용내역 정리' },
 ];
 
 const FLOW = [
-  { icon: Ic.Tap, t: '체험하기', d: '클릭' },
-  { icon: Ic.Store, t: '업장 선택', d: '제휴업체' },
-  { icon: Ic.Calendar, t: '예약 요청', d: '부장 연결' },
-  { icon: Ic.Handshake, t: '업장 이용', d: '의전 · 이용' },
+  { img: 'fl-tap.jpg', t: '체험하기', d: '클릭' },
+  { img: 'fl-venue.jpg', t: '업장 선택', d: '제휴업체' },
+  { img: 'fl-request.jpg', t: '예약 요청', d: '부장 연결' },
+  { img: 'fl-enjoy.jpg', t: '업장 이용', d: '의전 · 이용' },
 ];
 
 const LIFESTYLE = [
-  { img: 'golf.jpg', en: 'GOLF & RESORT', name: 'PACIFIC LINKS', d: '회원제 골프장 · 리조트 예약 대행' },
-  { img: 'yacht.jpg', en: 'YACHT & PARTY', name: 'THE YACHT', d: '한강 프라이빗 요트 · 기업 행사' },
-  { img: 'villa.jpg', en: 'PRIVATE VILLA', name: 'MOZAIQ', d: '회원제 별장 연 30박 · 컨시어지' },
+  { key: 'golf', img: 'golf.jpg', en: 'GOLF & RESORT', name: 'PACIFIC LINKS', d: '회원제 골프장 · 리조트 예약 대행' },
+  { key: 'yacht', img: 'yacht.jpg', en: 'YACHT & PARTY', name: 'THE YACHT', d: '한강 프라이빗 요트 · 기업 행사' },
+  { key: 'villa', img: 'villa.jpg', en: 'PRIVATE VILLA', name: 'MOZAIQ', d: '회원제 별장 연 30박 · 컨시어지' },
 ];
 
 const COMPARE: [string, string, string, string][] = [
@@ -66,9 +66,9 @@ export default function VipHome() {
           <p className="mt-4 text-[14px] leading-relaxed text-[var(--ol-sub)]">
             법인 대표 · 임원 · VIP 고객을 위한<br />예약 · 의전 · 접대 통합 컨시어지
           </p>
-          <div className="mt-7 flex gap-2.5">
-            <Link to="/vip/apply/TRIAL" className="h-[48px] px-6 ol-btn-gold text-[15px] flex items-center">체험하기</Link>
-            <a href="#tiers" className="h-[48px] px-5 ol-btn-line text-[15px] flex items-center gap-1">멤버십 안내 <Ic.Next size={16} /></a>
+          <div className="mt-7 grid grid-cols-2 gap-2.5 max-w-[330px]">
+            <Link to="/vip/apply/TRIAL" className="h-[48px] ol-btn-gold text-[15px] flex items-center justify-center">체험하기</Link>
+            <a href="#tiers" className="h-[48px] ol-btn-line text-[15px] flex items-center justify-center gap-1">멤버십 안내 <Ic.Next size={16} /></a>
           </div>
         </div>
       </section>
@@ -135,8 +135,8 @@ export default function VipHome() {
         <div className="mt-5 grid grid-cols-4 gap-2">
           {BENEFITS.map(b => (
             <div key={b.t} className="flex flex-col items-center text-center">
-              <span className="w-[58px] h-[58px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><b.icon size={26} /></span>
-              <p className="mt-2 text-[13px] font-semibold">{b.t}</p>
+              <img src={IMG(b.img)} alt="" loading="lazy" className="w-full aspect-square object-cover rounded-[4px] border border-[var(--ol-line2)]" />
+              <p className="mt-2.5 text-[13px] font-semibold">{b.t}</p>
               <p className="mt-0.5 text-[11px] text-[var(--ol-mute)] leading-tight">{b.d}</p>
             </div>
           ))}
@@ -146,18 +146,18 @@ export default function VipHome() {
       {/* 체험 흐름 */}
       <section className="px-4 pt-12">
         <SectionTitle en="HOW IT WORKS" ko="체험하기 이용 방법" />
-        <div className="mt-5 ol-card-gold px-3 py-5 flex items-start justify-between">
+        <ol className="mt-5 grid grid-cols-4 gap-2">
           {FLOW.map((f, i) => (
-            <div key={f.t} className="flex items-start">
-              <div className="w-[64px] flex flex-col items-center text-center">
-                <span className="w-[46px] h-[46px] ol-tile-r border border-[var(--ol-gold)]/25 flex items-center justify-center text-[var(--ol-gold)]"><f.icon size={22} /></span>
-                <p className="mt-2 text-[12.5px] font-semibold">{f.t}</p>
-                <p className="text-[11px] text-[var(--ol-mute)]">{f.d}</p>
-              </div>
-              {i < FLOW.length - 1 && <Ic.Next size={14} className="mt-4 text-[var(--ol-gold)]/60" />}
-            </div>
+            <li key={f.t} className="flex flex-col items-center text-center">
+              <span className="relative w-full">
+                <img src={IMG(f.img)} alt="" loading="lazy" className="w-full aspect-[3/4] object-cover rounded-[4px] border border-[var(--ol-line2)]" />
+                <span className="absolute left-1.5 top-1 ol-serif text-[15px] text-[var(--ol-gold)] drop-shadow-[0_1px_2px_rgba(0,0,0,.8)]">{String(i + 1).padStart(2, '0')}</span>
+              </span>
+              <p className="mt-2.5 text-[12.5px] font-semibold">{f.t}</p>
+              <p className="text-[11px] text-[var(--ol-mute)]">{f.d}</p>
+            </li>
           ))}
-        </div>
+        </ol>
         <Link to="/partners" className="mt-3 h-[50px] w-full ol-btn-line text-[15px] flex items-center justify-center gap-1">제휴업체 둘러보기 <Ic.Next size={16} /></Link>
       </section>
 
@@ -172,9 +172,9 @@ export default function VipHome() {
             <p className="mt-1 ol-serif-kr text-[18px] font-semibold">요트 · 골프 · 별장, 멤버의 시간</p>
           </div>
         </div>
-        <div className="mt-3 px-4 flex gap-3 ol-scroll-x snap-x">
+        <div className="mt-3 px-4 scroll-px-4 flex gap-3 ol-scroll-x snap-x after:content-[''] after:w-px after:flex-shrink-0">
           {LIFESTYLE.map(l => (
-            <article key={l.name} className="snap-start relative w-[220px] h-[270px] flex-shrink-0 rounded-[4px] overflow-hidden border border-[var(--ol-line2)]">
+            <Link to={`/vip/life/${l.key}`} key={l.name} className="snap-start relative w-[220px] h-[270px] flex-shrink-0 rounded-[4px] overflow-hidden border border-[var(--ol-line2)] ol-press-card">
               <img src={IMG(l.img)} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">
@@ -182,7 +182,7 @@ export default function VipHome() {
                 <p className="mt-1 ol-serif text-[21px] font-semibold tracking-[.06em]">{l.name}</p>
                 <p className="mt-1 text-[12.5px] text-white/70">{l.d}</p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </section>
@@ -306,6 +306,119 @@ export function VipApply() {
         {err && <p className="mt-4 text-[13px] text-[#ff8a7a]">{err}</p>}
         <button disabled={busy} onClick={submit} className="mt-7 w-full h-[56px] ol-btn-gold text-[16px]">{busy ? '보내는 중…' : '신청하기'}</button>
       </div>
+    </div>
+  );
+}
+
+// ── 라이프스타일 매거진 상세(/vip/life/:key) — 아만 매거진 결: 큰 사진·얇은 세리프·드롭캡·인용·번호 목록 ──
+const MAGAZINE: Record<string, {
+  en: string; name: string; ko: string; issue: string; img: string; imgs: [string, string];
+  lead: string; quote: string; body: string; items: [string, string][]; info: [string, string][];
+}> = {
+  golf: {
+    en: 'GOLF & RESORT', name: 'PACIFIC LINKS', ko: '바다를 건너는 첫 번째 티샷', issue: 'ISSUE 01 · LIFESTYLE', img: 'golf.jpg', imgs: ['mag-golf-1.jpg', 'mag-golf-2.jpg'],
+    lead: '해가 산 능선을 넘어오기 전, 이슬이 채 마르지 않은 페어웨이 위에 첫 번째 공을 올려 둡니다. 예약 대기도, 동반자 조율도 필요 없습니다. 만월연회 컨시어지가 원하시는 날짜와 티타임을 먼저 비워 둡니다.',
+    quote: '“라운드는 18홀에서 끝나지만, 하루는 그보다 길게 이어집니다.”',
+    body: '라운드가 끝나면 클럽하우스의 프라이빗 다이닝과 리조트 스위트가 기다립니다. 법인 고객을 위한 단체 라운드, 캐디·카트·의전 차량까지 한 번에 묶어 안내합니다.',
+    items: [['회원제 티타임', '주말 오전 우선 배정'], ['동반 라운드', '거래처 접대 4인·8인 구성'], ['리조트 스테이', '라운드 다음 날까지 스위트 예약'], ['의전 차량', '서울 출발부터 귀가까지']],
+    info: [['이용 등급', 'BLACK · SIGNATURE'], ['예약', '희망일 7일 전까지'], ['지역', '제주 · 남해 · 경기 동부']],
+  },
+  yacht: {
+    en: 'YACHT & PARTY', name: 'THE YACHT', ko: '한강 위, 해 질 녘의 파티', issue: 'ISSUE 02 · LIFESTYLE', img: 'yacht.jpg', imgs: ['mag-yacht-1.jpg', 'mag-yacht-2.jpg'],
+    lead: '노을이 강물 위로 번지는 시간, 선착장에서 기다리던 요트가 천천히 물살을 가릅니다. 셰프의 코스와 샴페인, 음악까지 오늘 저녁을 위한 모든 준비가 끝나 있습니다.',
+    quote: '“도시의 불빛을 가장 멀리서, 가장 가까이 보는 방법.”',
+    body: '소규모 프라이빗 디너부터 30인 규모의 기업 행사까지, 인원과 목적에 맞는 요트와 케이터링을 골라 드립니다. 승선부터 하선까지 전담 호스트가 함께합니다.',
+    items: [['선셋 크루즈', '90분 · 최대 12인'], ['기업 행사', '30인 · 케이터링·음향 포함'], ['프러포즈', '플라워·연주 연출'], ['애프터 파티', '하선 후 제휴 라운지 연결']],
+    info: [['이용 등급', 'GOLD 이상'], ['예약', '희망일 3일 전까지'], ['선착장', '반포 · 여의도 · 잠실']],
+  },
+  villa: {
+    en: 'PRIVATE VILLA', name: 'MOZAIQ', ko: '일 년에 서른 밤, 나만의 집', issue: 'ISSUE 03 · LIFESTYLE', img: 'villa.jpg', imgs: ['mag-villa-1.jpg', 'mag-villa-2.jpg'],
+    lead: '숲으로 열린 통창과 조용히 데워진 수영장, 문을 열면 바로 쉴 수 있게 준비된 방. 회원제 별장 MOZAIQ는 연 30박을 원하실 때 나누어 머무를 수 있습니다.',
+    quote: '“호텔이 아닌, 돌아올 수 있는 집.”',
+    body: '머무시는 동안 전담 컨시어지가 장보기, 셰프 출장, 주변 골프·요트 일정까지 이어서 챙깁니다. 가족 휴가와 임원 워크숍 모두 가능합니다.',
+    items: [['연 30박', '날짜를 나누어 이용'], ['프라이빗 셰프', '저녁 코스 출장'], ['웰니스', '스파·요가 세션 예약'], ['워크숍', '임원 10인 회의실 구성']],
+    info: [['이용 등급', 'SIGNATURE'], ['예약', '희망일 14일 전까지'], ['위치', '가평 · 양평 · 제주']],
+  },
+};
+
+export function VipLife() {
+  const { key = 'golf' } = useParams();
+  const m = MAGAZINE[key] ?? MAGAZINE.golf;
+  const others = LIFESTYLE.filter(l => l.key !== key);
+  return (
+    <div className="pb-10">
+      <OlHeader back title={m.name} />
+      {/* 표지 */}
+      <section className="relative h-[78vh] min-h-[520px] max-h-[720px] overflow-hidden">
+        <img src={IMG(m.img)} alt="" className="absolute inset-0 w-full h-full object-cover ol-mag-zoom" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-black/25 to-black/30" />
+        <div className="absolute inset-x-0 bottom-0 px-6 pb-9">
+          <p className="ol-eyebrow !text-[10.5px]">{m.issue}</p>
+          <h1 className="mt-4 ol-serif text-[40px] leading-[1.05] tracking-[.08em]">{m.name}</h1>
+          <p className="mt-3 ol-serif-kr text-[17px] text-white/85">{m.ko}</p>
+          <p className="mt-5 text-[10.5px] tracking-[.3em] text-white/50">{m.en}</p>
+        </div>
+      </section>
+
+      {/* 본문 */}
+      <article className="px-6">
+        <p className="pt-10 text-[15.5px] leading-[1.95] text-white/85 ol-dropcap">{m.lead}</p>
+        <figure className="mt-10 -mx-6">
+          <img src={IMG(m.imgs[0])} alt="" className="w-full aspect-[4/5] object-cover" loading="lazy" />
+        </figure>
+        <blockquote className="my-12 text-center">
+          <span className="block mx-auto w-8 h-px bg-[var(--ol-gold)]/60" />
+          <p className="mt-6 ol-serif-kr text-[21px] leading-[1.6] text-[var(--ol-gold)]">{m.quote}</p>
+          <span className="mt-6 block mx-auto w-8 h-px bg-[var(--ol-gold)]/60" />
+        </blockquote>
+        <p className="text-[15px] leading-[1.95] text-white/75">{m.body}</p>
+        <figure className="mt-10 grid grid-cols-[1fr_1.2fr] gap-3 items-end">
+          <figcaption className="pb-1 text-[11px] leading-relaxed tracking-[.08em] text-[var(--ol-mute)]">
+            <span className="ol-eyebrow !text-[10px] block mb-2">PHOTOGRAPH</span>MANWOL<br />{m.en}
+          </figcaption>
+          <img src={IMG(m.imgs[1])} alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
+        </figure>
+
+        <section className="mt-14">
+          <p className="ol-eyebrow">THE EXPERIENCE</p>
+          <ol className="mt-5 ol-list">
+            {m.items.map(([t, d], i) => (
+              <li key={t} className="py-4 flex items-baseline gap-5">
+                <span className="ol-serif text-[22px] text-[var(--ol-gold)] w-7">{String(i + 1).padStart(2, '0')}</span>
+                <span className="flex-1"><span className="block ol-serif-kr text-[16px]">{t}</span><span className="block mt-0.5 text-[12.5px] text-[var(--ol-mute)]">{d}</span></span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mt-12">
+          <p className="ol-eyebrow">INFORMATION</p>
+          <dl className="mt-4 ol-list text-[14px]">
+            {m.info.map(([k, v]) => (
+              <div key={k} className="py-3.5 flex justify-between gap-4"><dt className="text-[var(--ol-mute)]">{k}</dt><dd className="text-right">{v}</dd></div>
+            ))}
+          </dl>
+        </section>
+
+        <div className="mt-10 grid grid-cols-2 gap-2.5">
+          <Link to="/" className="h-[52px] ol-btn-line text-[15px] flex items-center justify-center">멤버십 보기</Link>
+          <Link to="/vip/apply/GOLD" className="h-[52px] ol-btn-gold text-[15px] flex items-center justify-center">상담 신청</Link>
+        </div>
+      </article>
+
+      {/* 다음 이야기 */}
+      <section className="mt-16 px-6">
+        <p className="ol-eyebrow">MORE STORIES</p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          {others.map(o => (
+            <Link key={o.key} to={`/vip/life/${o.key}`} className="block ol-press-card">
+              <img src={IMG(o.img)} alt="" className="w-full aspect-[4/5] object-cover rounded-[4px]" loading="lazy" />
+              <p className="mt-3 text-[10px] tracking-[.25em] text-[var(--ol-gold)]">{o.en}</p>
+              <p className="mt-1 ol-serif text-[17px] tracking-[.06em]">{o.name}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

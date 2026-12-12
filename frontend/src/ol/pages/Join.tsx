@@ -1,87 +1,133 @@
 // 로그인 · 회원가입(개인: 성인인증 › 간편가입 › 완료 / 사업자: 계정생성 › 사업자등록증 › 완료)
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../lib/api';
 import { toast } from '../../lib/toast';
 import * as Ic from '../icons';
-import { ageOf, errMsg, Field, IMG, OlHeader, Steps } from '../ui';
+import { ageOf, BgVideo, errMsg, Field, IMG, OlHeader, PwInput, Steps } from '../ui';
 
-function Moon({ children }: { children: ReactNode }) {
+const idOk = (v: string) => /^[a-z0-9_]{4,20}$/.test(v);
+
+// 로그인 = 만월 표지(세로 영상 전면) + 아래 밑줄 입력칸 · 금 단추 · 카카오
+function FullScreen({ children }: { children: ReactNode }) {
+  return <div className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[60] bg-[#050506] overflow-y-auto overscroll-contain">{children}</div>;
+}
+
+function TopBar() {
+  const nav = useNavigate();
   return (
-    <div className="relative min-h-[calc(100vh-60px)] overflow-hidden">
-      <img src={IMG('moon.jpg')} alt="" className="absolute inset-x-0 top-0 w-full h-[360px] object-cover opacity-55" onError={e => (e.currentTarget.style.display = 'none')} />
-      <div className="absolute inset-x-0 top-0 h-[360px] bg-gradient-to-b from-transparent via-[#09090b]/60 to-[#09090b]" />
-      <div className="relative">{children}</div>
+    <div className="absolute inset-x-0 top-0 z-10 h-[60px] px-5 pt-[env(safe-area-inset-top)] flex items-center justify-between">
+      <Link to="/" className="ol-serif text-[17px] tracking-[.36em] text-white/90">MANWOL</Link>
+      <button onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))} aria-label="닫기" className="-mr-2 w-10 h-10 flex items-center justify-center text-white/85">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+      </button>
     </div>
   );
 }
 
-const idOk = (v: string) => /^[a-z0-9_]{4,20}$/.test(v);
-
 export function Login() {
-  const { login } = useAuth();
+  const { login, refresh } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
   const [id, setId] = useState('');
   const [pw, setPw] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [kakaoOn, setKakaoOn] = useState<boolean | null>(null);
+  const next = (loc.state as { from?: string } | null)?.from || '/my';
+
+  // 카카오에서 돌아옴: ?token= 저장 후 주소에서 바로 지움 · ?kakao=fail 안내
+  useEffect(() => {
+    const q = new URLSearchParams(loc.search);
+    const t = q.get('token');
+    if (t) {
+      localStorage.setItem('token', t);
+      window.history.replaceState(null, '', '/login');
+      refresh().then(() => nav('/my', { replace: true }));
+      return;
+    }
+    const k = q.get('kakao');
+    if (k) { setErr(k === 'blocked' ? '이용이 정지된 계정이에요' : k === 'off' ? '카카오 로그인은 연결 준비 중이에요' : '카카오 로그인에 실패했어요. 다시 시도해 주세요'); window.history.replaceState(null, '', '/login'); }
+    api.get('/auth/kakao/config').then(r => setKakaoOn(!!r.data?.enabled)).catch(() => setKakaoOn(false));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function go() {
     setErr('');
     if (!id.trim() || !pw) { setErr('아이디와 비밀번호를 적어 주세요'); return; }
     setBusy(true);
-    try { await login(id.trim(), pw); nav((loc.state as { from?: string } | null)?.from || '/my', { replace: true }); }
+    try { await login(id.trim(), pw); nav(next, { replace: true }); }
     catch (e) { setErr(errMsg(e, '아이디 또는 비밀번호를 확인해 주세요')); }
     finally { setBusy(false); }
   }
+  function kakao() {
+    if (kakaoOn === false) { toast.info('카카오 로그인은 연결 준비 중이에요. 아이디로 로그인해 주세요'); return; }
+    window.location.href = '/api/auth/kakao/start';
+  }
   return (
-    <div>
-      <OlHeader back title="로그인" />
-      <Moon>
-        <div className="px-6 pt-20 pb-10">
-          <p className="text-center ol-serif text-[30px] font-semibold tracking-[.3em] ol-gold-text">ONE LINE</p>
-          <p className="text-center text-[11px] tracking-[.4em] text-[var(--ol-gold)]/80 mt-1">PRIVATE MEMBERSHIP</p>
-          <div className="mt-12 space-y-3">
-            <input className="ol-input" value={id} onChange={e => setId(e.target.value)} placeholder="아이디" autoCapitalize="none" autoComplete="username" />
-            <input className="ol-input" type="password" value={pw} onChange={e => setPw(e.target.value)} onKeyDown={e => e.key === 'Enter' && go()} placeholder="비밀번호" autoComplete="current-password" />
+    <FullScreen>
+      <TopBar />
+      {/* 표지 */}
+      <section className="relative h-[68svh] min-h-[460px] overflow-hidden">
+        <BgVideo src="video/login.mp4" poster="login-moon.jpg" className="absolute inset-0 w-full h-full object-[60%_20%]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-[#050506]" />
+        <div className="absolute inset-x-0 bottom-0 pb-4 text-center ol-fade-in">
+          <h1 className="ol-serif-kr text-[44px] leading-none tracking-[.22em] pl-[.22em] ol-gold-text">滿月宴會</h1>
+          <div className="mt-4 flex items-center justify-center gap-4">
+            <span className="w-12 h-px bg-white/45" />
+            <span className="ol-serif-kr text-[16px] tracking-[.4em] pl-[.4em] text-[var(--ol-gold)]">만월연회</span>
+            <span className="w-12 h-px bg-white/45" />
           </div>
-          {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
-          <button disabled={busy} onClick={go} className="mt-6 w-full h-[56px] ol-btn-gold text-[16px]">{busy ? '로그인 중…' : '로그인'}</button>
-          <div className="mt-6 flex items-center justify-center gap-3 text-[13.5px] text-[var(--ol-sub)]">
-            <span>아직 회원이 아니신가요?</span><Link to="/join" className="text-[var(--ol-gold)] font-semibold">회원가입</Link>
-          </div>
+          <p className="mt-5 ol-serif-kr text-[17px] tracking-[.08em] text-white/85">당신의 특별한 하루를.</p>
         </div>
-      </Moon>
-    </div>
+      </section>
+
+      {/* 입력 */}
+      <section className="px-7 pt-6 pb-[calc(28px+env(safe-area-inset-bottom))]">
+        <div className="space-y-2">
+          <input className="ol-input" value={id} onChange={e => setId(e.target.value)} placeholder="아이디" autoCapitalize="none" autoComplete="username" />
+          <PwInput value={pw} onChange={e => setPw(e.target.value)} onEnter={go} placeholder="비밀번호" autoComplete="current-password" />
+        </div>
+        {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
+        <button disabled={busy} onClick={go} className="mt-7 w-full h-[54px] ol-btn-gold text-[16px]">{busy ? '로그인 중…' : '로그인'}</button>
+        <button onClick={kakao} className="mt-2.5 w-full h-[54px] bg-[#FEE500] text-[rgba(0,0,0,.85)] text-[15.5px] font-semibold flex items-center justify-center gap-2 active:brightness-95">
+          <Ic.Kakao size={20} className="text-black" />카카오로 시작하기
+        </button>
+        <div className="mt-7 flex items-center justify-center gap-5 text-[13px] text-[var(--ol-sub)]">
+          <span>아직 회원이 아니신가요?</span><Link to="/join" className="ol-link">회원가입</Link>
+        </div>
+      </section>
+    </FullScreen>
   );
 }
 
+// 회원가입 고르기 = 위아래 반씩(개인 / 사업자) 영상 단추
 export function JoinChoice() {
+  const half = [
+    { to: '/join/user', video: 'video/join-user.mp4', poster: 'join-user.jpg', en: 'PERSONAL MEMBER', ko: '개인회원', d: '멤버십 · 업장 예약 · 커뮤니티' },
+    { to: '/join/business', video: 'video/join-biz.mp4', poster: 'join-biz.jpg', en: 'BUSINESS PARTNER', ko: '사업자회원', d: '업장 등록 · 제휴 · 부장 공고' },
+  ];
   return (
-    <div>
-      <OlHeader back title="회원가입" />
-      <Moon>
-        <div className="px-6 pt-16 pb-10">
-          <p className="text-center ol-serif text-[13px] tracking-[.34em] text-[var(--ol-gold)]">JOIN THE MEMBERSHIP</p>
-          <h1 className="mt-3 text-center ol-serif-kr text-[24px] font-semibold">회원가입</h1>
-          <p className="mt-2 text-center text-[13.5px] text-[var(--ol-sub)]">가입 유형을 선택해 주세요</p>
-          <div className="mt-10 space-y-3">
-            {([
-              ['/join/user', Ic.User2, '개인회원', '고객 서비스 이용 · 멤버십 · 커뮤니티'],
-              ['/join/business', Ic.Building, '사업자회원', '업장 등록 및 제휴 · 부장 공고'],
-            ] as const).map(([to, Icon, t, d]) => (
-              <Link key={to} to={to} className="ol-card-gold px-5 py-5 flex items-center gap-4 active:scale-[.99] transition">
-                <span className="w-[54px] h-[54px] ol-tile-r border border-[var(--ol-gold)]/50 flex items-center justify-center text-[var(--ol-gold)]"><Icon size={26} /></span>
-                <div className="flex-1"><p className="ol-serif-kr text-[18px] font-semibold">{t}</p><p className="mt-0.5 text-[13px] text-[var(--ol-sub)]">{d}</p></div>
-                <Ic.Next size={20} className="text-[var(--ol-gold)]" />
-              </Link>
-            ))}
-          </div>
-          <p className="mt-8 text-center text-[13.5px] text-[var(--ol-sub)]">이미 회원이신가요? <Link to="/login" className="text-[var(--ol-gold)] font-semibold">로그인</Link></p>
-        </div>
-      </Moon>
-    </div>
+    <FullScreen>
+      <TopBar />
+      <div className="h-[100svh] min-h-[560px] flex flex-col">
+        {half.map((h, i) => (
+          <Link key={h.to} to={h.to} className={`group relative flex-1 overflow-hidden ${i === 0 ? 'border-b border-[var(--ol-gold)]/35' : ''}`}>
+            <BgVideo src={h.video} poster={h.poster} className="absolute inset-0 w-full h-full transition-transform duration-[1.2s] group-active:scale-[1.03]" />
+            <div className={`absolute inset-0 ${i === 0 ? 'bg-gradient-to-b from-black/55 via-black/25 to-black/70' : 'bg-gradient-to-b from-black/60 via-black/25 to-black/75'}`} />
+            <div className={`relative h-full flex flex-col items-center justify-center text-center px-6 ${i === 0 ? 'pt-10' : 'pb-10'}`}>
+              <p className="ol-eyebrow !text-[10.5px]">{h.en}</p>
+              <p className="mt-3 ol-serif-kr text-[34px] tracking-[.12em] pl-[.12em]">{h.ko}</p>
+              <p className="mt-2 text-[13px] text-white/70">{h.d}</p>
+              <span className="mt-6 ol-link text-[14px]">가입하기 <Ic.Next size={14} /></span>
+            </div>
+          </Link>
+        ))}
+      </div>
+      <p className="absolute inset-x-0 bottom-[calc(18px+env(safe-area-inset-bottom))] text-center text-[13px] text-white/70">
+        이미 회원이신가요? <Link to="/login" className="ol-link">로그인</Link>
+      </p>
+    </FullScreen>
   );
 }
 
@@ -155,8 +201,8 @@ export function JoinUser() {
               <Field label="아이디" hint={idState === 'ok' ? '쓸 수 있는 아이디예요' : idState === 'bad' ? '영문 소문자·숫자·_ 4~20자, 다른 사람이 쓰지 않는 아이디' : '영문 소문자·숫자·_ 4~20자'}>
                 <input className="ol-input" value={f.loginId} onChange={e => { set('loginId')(e); setIdState(''); }} onBlur={checkId} autoCapitalize="none" placeholder="아이디" />
               </Field>
-              <Field label="비밀번호"><input className="ol-input" type="password" value={f.password} onChange={set('password')} placeholder="6자 이상" autoComplete="new-password" /></Field>
-              <Field label="비밀번호 확인"><input className="ol-input" type="password" value={f.confirmPassword} onChange={set('confirmPassword')} placeholder="한 번 더" autoComplete="new-password" /></Field>
+              <Field label="비밀번호"><PwInput value={f.password} onChange={set('password')} placeholder="6자 이상" autoComplete="new-password" /></Field>
+              <Field label="비밀번호 확인"><PwInput value={f.confirmPassword} onChange={set('confirmPassword')} placeholder="한 번 더" autoComplete="new-password" /></Field>
               <Field label="닉네임 (선택)"><input className="ol-input" value={f.nickname} onChange={set('nickname')} maxLength={20} placeholder="커뮤니티에 보이는 이름" /></Field>
               <Field label="휴대폰 번호 (선택)" hint="멤버십 상담 연락에 써요"><input className="ol-input" inputMode="tel" value={f.phone} onChange={set('phone')} maxLength={13} placeholder="010-0000-0000" /></Field>
             </div>
@@ -236,8 +282,8 @@ export function JoinBusiness() {
         {step === 0 && (
           <div className="mt-8 space-y-4 ol-fade-in">
             <Field label="아이디"><input className="ol-input" value={f.loginId} onChange={set('loginId')} autoCapitalize="none" placeholder="영문 소문자·숫자 4~20자" /></Field>
-            <Field label="비밀번호"><input className="ol-input" type="password" value={f.password} onChange={set('password')} placeholder="6자 이상" autoComplete="new-password" /></Field>
-            <Field label="비밀번호 확인"><input className="ol-input" type="password" value={f.confirmPassword} onChange={set('confirmPassword')} placeholder="한 번 더" autoComplete="new-password" /></Field>
+            <Field label="비밀번호"><PwInput value={f.password} onChange={set('password')} placeholder="6자 이상" autoComplete="new-password" /></Field>
+            <Field label="비밀번호 확인"><PwInput value={f.confirmPassword} onChange={set('confirmPassword')} placeholder="한 번 더" autoComplete="new-password" /></Field>
             <Field label="담당자명"><input className="ol-input" value={f.managerName} onChange={set('managerName')} maxLength={20} placeholder="홍길동" /></Field>
             <Field label="연락처"><input className="ol-input" inputMode="tel" value={f.phone} onChange={set('phone')} maxLength={13} placeholder="010-0000-0000" /></Field>
             <Field label="업장명 (선택)"><input className="ol-input" value={f.businessName} onChange={set('businessName')} maxLength={40} placeholder="업장 또는 상호" /></Field>
@@ -266,7 +312,7 @@ export function JoinBusiness() {
             </label>
             <p className="mt-3 text-[12.5px] text-[var(--ol-mute)]">부장 개인으로 활동하시면 건너뛰어도 돼요. 업장 등록 때 다시 받아요.</p>
             {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
-            <div className="mt-7 grid grid-cols-[1fr_2fr] gap-2">
+            <div className="mt-7 grid grid-cols-2 gap-2">
               <button onClick={() => setStep(0)} className="h-[56px] ol-btn-line text-[15px]">이전</button>
               <button disabled={busy} onClick={submit} className="h-[56px] ol-btn-gold text-[16px]">{busy ? '신청 중…' : '가입 신청'}</button>
             </div>

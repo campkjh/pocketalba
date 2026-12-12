@@ -1,5 +1,5 @@
 // 만월연회(MANWOL) 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../lib/api';
@@ -349,5 +349,25 @@ export function BgVideo({ src, poster, className = '' }: { src: string; poster: 
       ref={el => { if (el) { el.muted = true; el.play?.().catch(() => {}); } }}>
       <source src={IMG(src)} type="video/mp4" />
     </video>
+  );
+}
+
+// 비밀번호 칸 + 눈(보기/숨기기) — 밑줄 입력칸 오른쪽 끝에 얇은 눈 아이콘
+export function PwInput({ value, onChange, placeholder, autoComplete, onEnter }: {
+  value: string; onChange: (e: ChangeEvent<HTMLInputElement>) => void; placeholder?: string; autoComplete?: string; onEnter?: () => void;
+}) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input className="ol-input !pr-11" type={show ? 'text' : 'password'} value={value} onChange={onChange} placeholder={placeholder} autoComplete={autoComplete}
+        autoCapitalize="none" spellCheck={false} onKeyDown={e => e.key === 'Enter' && onEnter?.()} />
+      <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? '비밀번호 숨기기' : '비밀번호 보기'}
+        className="absolute right-0 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center text-white/45 active:text-[var(--ol-gold)]">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="3" />
+          {!show && <path d="M4 20 20 4" />}
+        </svg>
+      </button>
+    </div>
   );
 }

@@ -121,6 +121,42 @@ router.post('/login', async (req: Request, res: Response) => {
   res.json({ token, user: { id: user.id, role: user.role, email: user.email } });
 });
 
+// ─── 카카오 로그인(261212) ─────────────────────────────────────────────────────
+// 환경변수 KAKAO_REST_KEY(카카오 디벨로퍼스 REST API 키)가 있어야 켜짐. 없으면 /kakao/config 가 enabled:false → 화면은 '준비 중' 안내.
+// 흐름: /kakao/start → 카카오 동의 → /kakao/callback(code) → 토큰 교환·내 정보 → 계정 찾기/만들기 → /login?token= 로 돌려보냄.
+// 카카오 계정은 email = kakao_<카카오 회원번호>@kakao.manwol (아이디 로그인 주소와 안 겹침), 비밀번호는 무작위(아이디 로그인 불가).
+const kakaoRedirect = (req: Request) => `${req.protocol === 'http' && !/localhost|127\.0\.0\.1/.test(req.get('host') || '') ? 'https' : req.protocol}://${req.get('host')}/api/auth/kakao/callback`;
+router.get('/kakao/config', (_req, res) => { res.json({ enabled: !!process.env.KAKAO_REST_KEY }); });
+router.get('/kakao/start', (req, res) => {
+  const key = process.env.KAKAO_REST_KEY;
+  if (!key) { res.redirect('/login?kakao=off'); return; }
+  const u = new URL('https://kauth.kakao.com/oauth/authorize');
+  u.searchParams.set('client_id', key); u.searchParams.set('redirect_uri', kakaoRedirect(req)); u.searchParams.set('response_type', 'code');
+  res.redirect(u.toString());
+});
+router.get('/kakao/callback', async (req, res) => {
+  const key = process.env.KAKAO_REST_KEY; const code = String(req.query.code || '');
+  if (!key || !code) { res.redirect('/login?kakao=fail'); return; }
+  try {
+    const body = new URLSearchParams({ grant_type: 'authorization_code', client_id: key, redirect_uri: kakaoRedirect(req), code });
+    if (process.env.KAKAO_CLIENT_SECRET) body.set('client_secret', process.env.KAKAO_CLIENT_SECRET);
+    const tk = await fetch('https://kauth.kakao.com/oauth/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' }, body }).then(r => r.json()) as { access_token?: string };
+    if (!tk.access_token) throw new Error('no token');
+    const me = await fetch('https://kapi.kakao.com/v2/user/me', { headers: { Authorization: `Bearer ${tk.access_token}` } }).then(r => r.json()) as { id?: number; properties?: { nickname?: string; profile_image?: string } };
+    if (!me.id) throw new Error('no id');
+    const email = `kakao_${me.id}@kakao.manwol`;
+    let user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      const passwordHash = await bcrypt.hash(require('crypto').randomBytes(24).toString('hex'), 10);
+      user = await prisma.user.create({ data: { email, passwordHash, role: 'USER', nickname: me.properties?.nickname?.slice(0, 20) || '카카오 회원', avatarUrl: me.properties?.profile_image || null } });
+    }
+    if (!user.isActive) { res.redirect('/login?kakao=blocked'); return; }
+    res.redirect(`/login?token=${encodeURIComponent(sign(user))}`);
+  } catch {
+    res.redirect('/login?kakao=fail');
+  }
+});
+
 // ─── Me ──────────────────────────────────────────────────────────────────────
 
 router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {

@@ -7,7 +7,7 @@ import { PageHeader } from './shop/ui';
 import Reserve from './shop/pages/Reserve';
 import { MyReservations, ReservationLookup, MyReviews, MyCoupons, ShopReviews } from './shop/pages/My';
 import { AdultGate, OlShell } from './ol/ui';
-import VipHome, { VipApply } from './ol/pages/Vip';
+import VipHome, { VipApply, VipLife } from './ol/pages/Vip';
 import Partners, { PartnerDetail } from './ol/pages/Partners';
 import Managers, { ManagerDetail } from './ol/pages/Managers';
 import Community, { CommunityPost, CommunityWrite } from './ol/pages/Community';
@@ -75,6 +75,7 @@ export default function App() {
             {/* ViP 탭 (성인 인증 전에도 보임) */}
             <Route path="/" element={<VipHome />} />
             <Route path="/vip/apply/:tier" element={<VipApply />} />
+            <Route path="/vip/life/:key" element={<VipLife />} />
             <Route path="/login" element={<OlLogin />} />
             <Route path="/join" element={<JoinChoice />} />
             <Route path="/join/user" element={<JoinUser />} />
