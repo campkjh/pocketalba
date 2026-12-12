@@ -61,6 +61,8 @@ async function loadCards(q: Record<string, unknown>) {
   let cards = shops.map(s => shopCard(s, here));
   const cat = typeof q.category === 'string' ? q.category : '';
   if (cat) cards = cards.filter(c => c.categories.includes(cat) || c.mainType === cat);
+  const types = typeof q.types === 'string' && q.types ? q.types.split(',').slice(0, 10) : [];
+  if (types.length) cards = cards.filter(c => types.includes(c.mainType));
   const th = typeof q.therapist === 'string' ? q.therapist : '';
   if (th) cards = cards.filter(c => c.therapist === th);
   const ev = typeof q.event === 'string' ? q.event : '';
@@ -151,9 +153,9 @@ router.get('/:id', async (req, res) => {
       where: { shopId: shop.id, isHidden: false },
       orderBy: { createdAt: 'desc' },
       take: 5,
-      include: { user: { select: { nickname: true, email: true } } },
+      include: { user: { select: { nickname: true, email: true, membershipTier: true } } },
     }),
-    prisma.shopReview.findMany({ where: { shopId: shop.id, isHidden: false }, select: { keywords: true } }),
+    prisma.shopReview.findMany({ where: { shopId: shop.id, isHidden: false }, select: { keywords: true, scoreService: true, scoreCondition: true, scoreSatisfy: true } }),
     userId ? prisma.shopFavorite.findUnique({ where: { userId_shopId: { userId, shopId: shop.id } } }) : null,
     userId ? prisma.shopCoupon.findUnique({ where: { userId_shopId: { userId, shopId: shop.id } } }) : null,
     prisma.shop.findMany({
@@ -166,6 +168,12 @@ router.get('/:id', async (req, res) => {
   const kwCount: Record<string, number> = {};
   for (const r of allKw) for (const k of parseList(r.keywords)) kwCount[k] = (kwCount[k] ?? 0) + 1;
 
+  const avg = (k: 'scoreService' | 'scoreCondition' | 'scoreSatisfy') => {
+    const v = allKw.map(r => r[k]).filter((x): x is number => typeof x === 'number');
+    return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null;
+  };
+  const subScores = { service: avg('scoreService'), condition: avg('scoreCondition'), satisfy: avg('scoreSatisfy') };
+  const managerCount = await prisma.managerProfile.count({ where: { isActive: true, adUntil: { gt: new Date() }, shopIds: { contains: shop.id } } });
   const ref = here ?? { lat: shop.lat, lng: shop.lng };
   const nearby = nearbyRaw.map(s => shopCard(s, ref)).sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0)).slice(0, 6);
 
@@ -186,6 +194,8 @@ router.get('/:id', async (req, res) => {
     reviews: reviews.map(r => reviewOut(r)),
     keywordStats: Object.entries(kwCount).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({ keyword: k, count: n })),
     reviewersCount: allKw.length,
+    subScores,
+    managerCount,
     nearby,
     isFavorite: !!fav,
     coupon: coupon ? { pct: coupon.pct, used: !!coupon.usedAt } : null,
@@ -193,11 +203,19 @@ router.get('/:id', async (req, res) => {
   });
 });
 
-type ReviewRow = { id: string; rating: number; content: string; keywords: string; createdAt: Date; userId: string; user?: { nickname: string | null; email: string } | null };
+type ReviewRow = {
+  id: string; rating: number; content: string; keywords: string; createdAt: Date; userId: string;
+  scoreService?: number | null; scoreCondition?: number | null; scoreSatisfy?: number | null;
+  user?: { nickname: string | null; email: string; membershipTier?: string | null } | null;
+};
 export function reviewOut(r: ReviewRow) {
   // 이메일은 절대 안 보냄. 닉네임 없으면 가린 이름
   const name = r.user?.nickname || `회원${r.userId.replace(/-/g, '').slice(0, 4)}`;
-  return { id: r.id, rating: r.rating, content: r.content, keywords: parseList(r.keywords), createdAt: r.createdAt, userId: r.userId, name };
+  return {
+    id: r.id, rating: r.rating, content: r.content, keywords: parseList(r.keywords), createdAt: r.createdAt, userId: r.userId, name,
+    scores: { service: r.scoreService ?? null, condition: r.scoreCondition ?? null, satisfy: r.scoreSatisfy ?? null },
+    tier: r.user?.membershipTier ?? null,
+  };
 }
 
 // GET /api/shops/:id/reviews?page
@@ -206,9 +224,35 @@ router.get('/:id/reviews', async (req, res) => {
   const where = { shopId: req.params.id, isHidden: false };
   const [total, rows] = await Promise.all([
     prisma.shopReview.count({ where }),
-    prisma.shopReview.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: limit, include: { user: { select: { nickname: true, email: true } } } }),
+    prisma.shopReview.findMany({ where, orderBy: { createdAt: 'desc' }, skip, take: limit, include: { user: { select: { nickname: true, email: true, membershipTier: true } } } }),
   ]);
   res.json({ total, page, limit, reviews: rows.map(reviewOut) });
+});
+
+// POST /api/shops/:id/vip-review — 부장 통해 방문한 회원 후기(성인 확인 회원, 같은 업장 30일에 1번)
+router.post('/:id/vip-review', authenticate, async (req: AuthRequest, res: Response) => {
+  const me = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { adultVerifiedAt: true, role: true } });
+  if (!me?.adultVerifiedAt && me?.role !== 'ADMIN') { res.status(403).json({ error: '성인 인증 후 쓸 수 있어요' }); return; }
+  const shop = await prisma.shop.findUnique({ where: { id: req.params.id }, select: { id: true, status: true, ownerId: true } });
+  if (!shop || shop.status !== 'APPROVED') { res.status(404).json({ error: '업장을 찾을 수 없어요' }); return; }
+  if (shop.ownerId === req.user!.id) { res.status(400).json({ error: '내 업장에는 후기를 쓸 수 없어요' }); return; }
+  const recent = await prisma.shopReview.findFirst({ where: { shopId: shop.id, userId: req.user!.id, createdAt: { gte: new Date(Date.now() - 30 * 864e5) } } });
+  if (recent) { res.status(409).json({ error: '이 업장 후기는 30일에 한 번 쓸 수 있어요' }); return; }
+  const sub = (v: unknown) => { const n = parseInt(String(v), 10); return n >= 1 && n <= 5 ? n : null; };
+  const sv = sub(req.body?.scoreService), cd = sub(req.body?.scoreCondition), st = sub(req.body?.scoreSatisfy);
+  if (!sv || !cd || !st) { res.status(400).json({ error: '세 항목 별점을 모두 골라 주세요' }); return; }
+  const content = String(req.body?.content ?? '').trim();
+  if (content.length < 10 || content.length > 1000) { res.status(400).json({ error: '후기는 10자 이상 1000자 이하로 써 주세요' }); return; }
+  const stars = Math.round((sv + cd + st) / 3);
+  const rv = await prisma.$transaction(async tx => {
+    const r = await tx.shopReview.create({
+      data: { shopId: shop.id, userId: req.user!.id, rating: stars * 2, content, scoreService: sv, scoreCondition: cd, scoreSatisfy: st },
+      include: { user: { select: { nickname: true, email: true, membershipTier: true } } },
+    });
+    await tx.shop.update({ where: { id: shop.id }, data: { ratingSum: { increment: stars * 2 }, reviewCount: { increment: 1 } } });
+    return r;
+  });
+  res.status(201).json(reviewOut(rv));
 });
 
 // GET /api/shops/:id/slots — 오늘·내일 예약 가능 시각

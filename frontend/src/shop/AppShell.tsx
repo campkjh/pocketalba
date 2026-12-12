@@ -77,7 +77,8 @@ export function TabBar() {
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const showTabs = !NO_TABBAR.some(r => r.test(pathname));
+  // 아래 탭은 ONE LINE 틀(OlShell)로 옮김 → 여기선 안 보임
+  const showTabs = false && !NO_TABBAR.some(r => r.test(pathname));
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <div className="pa-app min-h-screen bg-[#E9EBEF]">

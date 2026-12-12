@@ -10,15 +10,20 @@ datasource db {
 // ─── Users ───────────────────────────────────────────────────────────────────
 
 model User {
-  id           String   @id @default(uuid())
-  role         String   @default("USER") // USER | BUSINESS | ADMIN
-  email        String   @unique
-  passwordHash String
-  nickname     String?
-  avatarUrl    String?
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id              String    @id @default(uuid())
+  role            String    @default("USER") // USER | BUSINESS | ADMIN
+  email           String    @unique
+  passwordHash    String
+  nickname        String?
+  avatarUrl       String?
+  phone           String?
+  birthDate       String? // YYYY-MM-DD (성인 확인용)
+  adultVerifiedAt DateTime?
+  membershipTier  String? // GOLD | BLACK | SIGNATURE
+  membershipUntil DateTime?
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   businessProfile  BusinessProfile?
   creditBalance    CreditBalance?
@@ -32,11 +37,14 @@ model User {
   shorts           Short[]
   shortLikes       ShortLike[]
 
+  membershipApps    MembershipApplication[]
+  managerProfile    ManagerProfile?
+  adPurchases       AdPurchase[]
   communityPosts    CommunityPost[]
   communityComments CommunityComment[]
   communityLikes    CommunityLike[]
-  blockedBy         CommunityBlock[]   @relation("BlockedUser")
-  blocking          CommunityBlock[]   @relation("BlockerUser")
+  blockedBy         CommunityBlock[]        @relation("BlockedUser")
+  blocking          CommunityBlock[]        @relation("BlockerUser")
   communityReports  CommunityReport[]
 
   jobScraps   JobScrap[]
@@ -64,6 +72,8 @@ model BusinessProfile {
   businessAddress       String?
   businessAddressDetail String?
   contactNumber         String?
+  licenseUrl            String? // 사업자등록증 사진
+  managerName           String? // 담당자명
   kakaoId               String
   lineId                String
   wechatId              String
@@ -406,6 +416,10 @@ model CommunityPost {
   category     CommunityCategory? @relation(fields: [categoryId], references: [id])
   postType     String             @default("text") // text | image
   shopId       String? // 톡 방문후기에 붙인 샵
+  board        String             @default("FREE") // VIP | FREE
+  tag          String? // 업장후기·의전예약·멤버십·제휴소식·자유
+  title        String             @default("")
+  isNotice     Boolean            @default(false)
   content      String             @default("")
   mediaUrls    String             @default("[]") // JSON array of urls
   likeCount    Int                @default(0)
@@ -606,18 +620,21 @@ model Reservation {
 }
 
 model ShopReview {
-  id            String       @id @default(uuid())
-  shopId        String
-  shop          Shop         @relation(fields: [shopId], references: [id])
-  userId        String
-  user          User         @relation(fields: [userId], references: [id])
-  reservationId String?      @unique
-  reservation   Reservation? @relation(fields: [reservationId], references: [id])
-  rating        Int // 2~10 (별 1~5개 × 2)
-  content       String
-  keywords      String       @default("[]") // JSON ["친절해요"]
-  isHidden      Boolean      @default(false)
-  createdAt     DateTime     @default(now())
+  id             String       @id @default(uuid())
+  shopId         String
+  shop           Shop         @relation(fields: [shopId], references: [id])
+  userId         String
+  user           User         @relation(fields: [userId], references: [id])
+  reservationId  String?      @unique
+  reservation    Reservation? @relation(fields: [reservationId], references: [id])
+  rating         Int // 2~10 (별 1~5개 × 2)
+  scoreService   Int? // 1~5
+  scoreCondition Int?
+  scoreSatisfy   Int?
+  content        String
+  keywords       String       @default("[]") // JSON ["친절해요"]
+  isHidden       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
 
   @@index([shopId, createdAt])
 }
@@ -645,4 +662,65 @@ model ShopCoupon {
   createdAt     DateTime  @default(now())
 
   @@unique([userId, shopId])
+}
+
+// ─── 프라이빗 멤버십 ───────────────────────────────────────────────────────────
+
+model MembershipApplication {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  tier      String // GOLD | BLACK | SIGNATURE | TRIAL
+  name      String
+  phone     String
+  company   String?
+  memo      String?
+  status    String   @default("PENDING") // PENDING | CONTACTED | APPROVED | REJECTED
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// 부장(매니저) 광고 페이지
+model ManagerProfile {
+  id             String    @id @default(uuid())
+  userId         String    @unique
+  user           User      @relation(fields: [userId], references: [id])
+  name           String // 김부장
+  photoUrl       String?
+  phone          String
+  kakaoId        String?
+  areas          String    @default("[]") // JSON ["강남","역삼"]
+  shopIds        String    @default("[]") // JSON 담당 업장 id
+  headline       String    @default("") // 한 줄 소개
+  intro          String    @default("")
+  status         String    @default("AVAILABLE") // AVAILABLE | BUSY | OFF
+  adUntil        DateTime? // 이때까지 목록에 보임
+  recommendUntil DateTime? // 이때까지 '추천 부장'
+  isActive       Boolean   @default(true)
+  viewCount      Int       @default(0)
+  inquiryCount   Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  purchases AdPurchase[]
+}
+
+// 알(광고 상품) 구매 기록
+model AdPurchase {
+  id        String          @id @default(uuid())
+  userId    String
+  user      User            @relation(fields: [userId], references: [id])
+  managerId String?
+  manager   ManagerProfile? @relation(fields: [managerId], references: [id])
+  item      String // AD_7 | AD_30 | REC_7
+  label     String
+  cost      Int
+  startsAt  DateTime
+  endsAt    DateTime
+  createdAt DateTime        @default(now())
+
+  @@index([userId, createdAt])
 }

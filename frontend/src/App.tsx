@@ -1,25 +1,24 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import AppShell from './shop/AppShell';
 import { PageHeader } from './shop/ui';
-import Home from './shop/pages/Home';
-import Nearby from './shop/pages/Nearby';
-import SearchPage from './shop/pages/SearchPage';
-import ShopDetail from './shop/pages/ShopDetail';
 import Reserve from './shop/pages/Reserve';
-import Talk, { TalkWrite } from './shop/pages/Talk';
-import { MyHome, MyReservations, ReservationLookup, MyFavorites, MyRecent, MyReviews, MyCoupons, ShopReviews } from './shop/pages/My';
+import { MyReservations, ReservationLookup, MyReviews, MyCoupons, ShopReviews } from './shop/pages/My';
+import { AdultGate, OlShell } from './ol/ui';
+import VipHome, { VipApply } from './ol/pages/Vip';
+import Partners, { PartnerDetail } from './ol/pages/Partners';
+import Managers, { ManagerDetail } from './ol/pages/Managers';
+import Community, { CommunityPost, CommunityWrite } from './ol/pages/Community';
+import MyPage, { MyAds, MyFavs, MyManagerForm, MyMembership, MyPoints, MyPurchases, MySettings } from './ol/pages/MyPage';
+import { JoinBusiness, JoinChoice, JoinUser, Login as OlLogin } from './ol/pages/Join';
 import OwnerShops from './shop/pages/owner/OwnerShops';
 import OwnerShopForm from './shop/pages/owner/OwnerShopForm';
 import OwnerReservations from './shop/pages/owner/OwnerReservations';
 import AdminShops from './pages/admin/AdminShops';
+import AdminMembership from './pages/admin/AdminMembership';
 
-import Login from './pages/Login';
-import RegisterChoice from './pages/RegisterChoice';
-import RegisterUser from './pages/RegisterUser';
-import RegisterBusiness from './pages/RegisterBusiness';
 import Notifications from './pages/Notifications';
 
 
@@ -46,11 +45,17 @@ function RequireRole({ role, children }: { role: string | string[]; children: im
   return <>{children}</>;
 }
 
+// 예전 밝은 화면(예약·사장님·공지) 은 그대로, 나머지는 ONE LINE 검정·금 틀
+const LIGHT = [/^\/reserve\//, /^\/my\/(reservations|reviews|coupons)/, /^\/reservations\//, /^\/business/, /^\/notifications/, /^\/notices/, /^\/shops\/[^/]+\/reviews/];
 function Frame({ children }: { children: import('react').ReactNode }) {
   const { pathname } = useLocation();
   if (pathname.startsWith('/admin')) return <Layout>{children}</Layout>;
-  return <AppShell>{children}</AppShell>;
+  if (LIGHT.some(r => r.test(pathname))) return <AppShell>{children}</AppShell>;
+  return <OlShell>{children}</OlShell>;
 }
+
+const adult = (el: JSX.Element) => <AdultGate>{el}</AdultGate>;
+function ToPartner() { const { id } = useParams(); return <Navigate to={`/partners/${id}`} replace />; }
 
 // 예전 화면(공지·알림·로그인·가입)을 앱 칸 안에 머리줄과 함께
 function Plain({ title, children }: { title: string; children: import('react').ReactNode }) {
@@ -67,27 +72,39 @@ export default function App() {
         <ToastProvider>
         <Frame>
           <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/nearby" element={<Nearby />} />
-            <Route path="/search" element={<SearchPage />} />
-            <Route path="/shops/:id" element={<ShopDetail />} />
-            <Route path="/shops/:id/reviews" element={<ShopReviews />} />
-            <Route path="/reserve/:shopId" element={<Reserve />} />
-            <Route path="/reservations/lookup" element={<ReservationLookup />} />
-            <Route path="/talk" element={<Talk />} />
-            <Route path="/talk/write" element={<TalkWrite />} />
+            {/* ViP 탭 (성인 인증 전에도 보임) */}
+            <Route path="/" element={<VipHome />} />
+            <Route path="/vip/apply/:tier" element={<VipApply />} />
+            <Route path="/login" element={<OlLogin />} />
+            <Route path="/join" element={<JoinChoice />} />
+            <Route path="/join/user" element={<JoinUser />} />
+            <Route path="/join/business" element={<JoinBusiness />} />
 
-            <Route path="/my" element={<MyHome />} />
+            {/* 이후부터 19세 인증 */}
+            <Route path="/partners" element={adult(<Partners />)} />
+            <Route path="/partners/:id" element={adult(<PartnerDetail />)} />
+            <Route path="/managers" element={adult(<Managers />)} />
+            <Route path="/managers/:id" element={adult(<ManagerDetail />)} />
+            <Route path="/community" element={adult(<Community />)} />
+            <Route path="/community/write" element={adult(<CommunityWrite />)} />
+            <Route path="/community/:id" element={adult(<CommunityPost />)} />
+            <Route path="/my" element={adult(<MyPage />)} />
+            <Route path="/my/points" element={adult(<MyPoints />)} />
+            <Route path="/my/ads" element={adult(<MyAds />)} />
+            <Route path="/my/manager" element={adult(<MyManagerForm />)} />
+            <Route path="/my/purchases" element={adult(<MyPurchases />)} />
+            <Route path="/my/favorites" element={adult(<MyFavs />)} />
+            <Route path="/my/membership" element={adult(<MyMembership />)} />
+            <Route path="/my/settings" element={adult(<MySettings />)} />
+
+            {/* 예약(밝은 화면 유지) */}
+            <Route path="/shops/:id/reviews" element={<ShopReviews />} />
+            <Route path="/reserve/:shopId" element={adult(<Reserve />)} />
+            <Route path="/reservations/lookup" element={<ReservationLookup />} />
             <Route path="/my/reservations" element={<MyReservations />} />
-            <Route path="/my/favorites" element={<MyFavorites />} />
-            <Route path="/my/recent" element={<MyRecent />} />
             <Route path="/my/reviews" element={<MyReviews />} />
             <Route path="/my/coupons" element={<MyCoupons />} />
 
-            <Route path="/login" element={<Plain title="로그인"><Login /></Plain>} />
-            <Route path="/register" element={<Plain title="회원가입"><RegisterChoice /></Plain>} />
-            <Route path="/register/user" element={<Plain title="일반 회원가입"><RegisterUser /></Plain>} />
-            <Route path="/register/business" element={<Plain title="사장님 회원가입"><RegisterBusiness /></Plain>} />
             <Route path="/notifications" element={<Plain title="알림"><Notifications /></Plain>} />
             <Route path="/notices" element={<Plain title="공지사항"><NoticeList /></Plain>} />
             <Route path="/notices/:id" element={<Plain title="공지사항"><NoticeDetail /></Plain>} />
@@ -100,6 +117,7 @@ export default function App() {
 
             <Route path="/admin" element={admin(<AdminDashboard />)} />
             <Route path="/admin/shops" element={admin(<AdminShops />)} />
+            <Route path="/admin/membership" element={admin(<AdminMembership />)} />
             <Route path="/admin/jobs" element={admin(<AdminJobs />)} />
             <Route path="/admin/banners" element={admin(<AdminBanners />)} />
             <Route path="/admin/users" element={admin(<AdminUsers />)} />
@@ -110,9 +128,17 @@ export default function App() {
             <Route path="/admin/shorts" element={admin(<AdminShorts />)} />
             <Route path="/admin/notices" element={admin(<AdminNotices />)} />
 
-            {/* 예전 구인 주소 */}
-            <Route path="/community" element={<Navigate to="/talk" replace />} />
-            <Route path="/map" element={<Navigate to="/nearby" replace />} />
+            {/* 예전 주소 */}
+            <Route path="/shops/:id" element={<ToPartner />} />
+            <Route path="/nearby" element={<Navigate to="/partners?view=map" replace />} />
+            <Route path="/search" element={<Navigate to="/partners" replace />} />
+            <Route path="/talk" element={<Navigate to="/community?board=FREE" replace />} />
+            <Route path="/talk/write" element={<Navigate to="/community/write?board=FREE" replace />} />
+            <Route path="/my/recent" element={<Navigate to="/my/favorites" replace />} />
+            <Route path="/register" element={<Navigate to="/join" replace />} />
+            <Route path="/register/user" element={<Navigate to="/join/user" replace />} />
+            <Route path="/register/business" element={<Navigate to="/join/business" replace />} />
+            <Route path="/map" element={<Navigate to="/partners?view=map" replace />} />
             <Route path="/my/scraps" element={<Navigate to="/my/favorites" replace />} />
             <Route path="/my/applications" element={<Navigate to="/my/reservations" replace />} />
             <Route path="*" element={<Navigate to="/" replace />} />

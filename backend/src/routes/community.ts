@@ -7,6 +7,17 @@ import { uploadedUrl } from '../lib/storage';
 
 const router = Router();
 
+export const POST_TAGS = ['업장후기', '의전·예약', '멤버십', '제휴소식', '자유', '질문', '정보'];
+
+/** VIP 게시판: 멤버십 회원·부장(사업자)·관리자만 */
+async function canSeeVip(uid: string | null | undefined) {
+  if (!uid) return false;
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { role: true, membershipTier: true, membershipUntil: true } });
+  if (!u) return false;
+  if (u.role === 'ADMIN' || u.role === 'BUSINESS') return true;
+  return !!u.membershipTier && (!u.membershipUntil || u.membershipUntil > new Date());
+}
+
 function getUserId(req: AuthRequest): string | null {
   const header = req.headers.authorization;
   if (!header?.startsWith('Bearer ')) return null;
@@ -81,6 +92,11 @@ router.delete('/categories/:id', authenticate, async (req: AuthRequest, res: Res
 router.get('/posts', async (req: AuthRequest, res: Response) => {
   const uid = getUserId(req);
   const categoryId = (req.query.categoryId as string | undefined) || undefined;
+  const board = req.query.board === 'VIP' || req.query.board === 'FREE' ? (req.query.board as string) : undefined;
+  const tag = typeof req.query.tag === 'string' && req.query.tag ? req.query.tag.slice(0, 20) : undefined;
+  const sort = req.query.sort === 'popular' ? 'popular' : 'latest';
+  const page = Math.max(1, parseInt(String(req.query.page ?? '1'), 10) || 1);
+  if (board === 'VIP' && !(await canSeeVip(uid))) { res.status(403).json({ error: 'VIP 회원만 볼 수 있어요', code: 'VIP_ONLY' }); return; }
 
   // Blocked user list
   let blockedIds: string[] = [];
@@ -93,10 +109,12 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
     where: {
       isActive: true,
       ...(categoryId ? { categoryId } : {}),
+      ...(board ? { board } : {}),
+      ...(tag ? { tag } : {}),
       ...(blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : {}),
     },
     include: {
-      author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } },
+      author: { select: { id: true, nickname: true, avatarUrl: true, email: true, membershipTier: true, businessProfile: { select: { businessName: true } } } },
       repostOf: {
         include: {
           author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } },
@@ -104,9 +122,15 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
       },
       ...(uid ? { likes: { where: { userId: uid }, select: { id: true } } } : {}),
     },
-    orderBy: { createdAt: 'desc' },
-    take: 50,
+    orderBy: board
+      ? (sort === 'popular' ? [{ isNotice: 'desc' }, { viewCount: 'desc' }] : [{ isNotice: 'desc' }, { createdAt: 'desc' }])
+      : { createdAt: 'desc' },
+    skip: board ? (page - 1) * 30 : 0,
+    take: board ? 30 : 50,
   });
+  const total = board
+    ? await prisma.communityPost.count({ where: { isActive: true, board, ...(tag ? { tag } : {}) } })
+    : undefined;
 
   // My reposts
   let myRepostedIds = new Set<string>();
@@ -119,8 +143,14 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
   }
 
   res.json({
+    total,
     posts: posts.map((p: any) => ({
       id: p.id,
+      board: p.board,
+      tag: p.tag,
+      title: p.title,
+      is_notice: p.isNotice,
+      author_tier: p.author.membershipTier ?? null,
       author_profile_id: p.authorId,
       author_name: displayName(p.author),
       author_avatar: p.author.avatarUrl,
@@ -149,9 +179,17 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
 // POST /api/community/posts — auth
 router.post('/posts', authenticate, async (req: AuthRequest, res: Response) => {
   const { content, media_urls, is_blurred, category_id } = req.body;
+  const board = req.body.board === 'VIP' ? 'VIP' : 'FREE';
+  const title = typeof req.body.title === 'string' ? req.body.title.trim().slice(0, 60) : '';
+  const tag = typeof req.body.tag === 'string' && POST_TAGS.includes(req.body.tag) ? req.body.tag : null;
+  if (board === 'VIP' && !(await canSeeVip(req.user!.id))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
+  if (req.body.board && !title) { res.status(400).json({ error: '제목을 적어 주세요' }); return; }
+  if (String(content ?? '').length > 5000) { res.status(400).json({ error: '글이 너무 길어요' }); return; }
   const mediaArr: string[] = Array.isArray(media_urls) ? media_urls : [];
   const post = await prisma.communityPost.create({
     data: {
+      board, title, tag,
+      isNotice: req.user!.role === 'ADMIN' && req.body.is_notice === true,
       authorId: req.user!.id,
       content: content || '',
       mediaUrls: JSON.stringify(mediaArr),
@@ -231,8 +269,32 @@ router.post('/posts/:id/report', authenticate, async (req: AuthRequest, res: Res
   res.json({ ok: true });
 });
 
+// GET /api/community/posts/:id — 글 하나 (게시판 상세)
+router.get('/posts/:id', async (req: AuthRequest, res: Response) => {
+  const uid = getUserId(req);
+  const p = await prisma.communityPost.findUnique({
+    where: { id: req.params.id },
+    include: {
+      author: { select: { id: true, nickname: true, avatarUrl: true, email: true, membershipTier: true, businessProfile: { select: { businessName: true } } } },
+      ...(uid ? { likes: { where: { userId: uid }, select: { id: true } } } : {}),
+    },
+  });
+  if (!p || !p.isActive) { res.status(404).json({ error: '글을 찾을 수 없어요' }); return; }
+  if (p.board === 'VIP' && !(await canSeeVip(uid))) { res.status(403).json({ error: 'VIP 회원만 볼 수 있어요', code: 'VIP_ONLY' }); return; }
+  prisma.communityPost.update({ where: { id: p.id }, data: { viewCount: { increment: 1 } } }).catch(() => {});
+  const a: any = p;
+  res.json({
+    id: p.id, board: p.board, tag: p.tag, title: p.title, is_notice: p.isNotice, content: p.content,
+    media_urls: serializeMediaUrls(p.mediaUrls), like_count: p.likeCount, comment_count: p.commentCount, view_count: p.viewCount + 1,
+    author_profile_id: p.authorId, author_name: displayName(a.author), author_avatar: a.author.avatarUrl, author_tier: a.author.membershipTier ?? null,
+    created_at: p.createdAt.toISOString(), liked_by_me: uid ? (a.likes?.length ?? 0) > 0 : false, is_mine: uid === p.authorId,
+  });
+});
+
 // GET /api/community/posts/:id/comments
 router.get('/posts/:id/comments', async (req: AuthRequest, res: Response) => {
+  const post = await prisma.communityPost.findUnique({ where: { id: req.params.id }, select: { board: true } });
+  if (post?.board === 'VIP' && !(await canSeeVip(getUserId(req)))) { res.status(403).json({ error: 'VIP 회원만 볼 수 있어요' }); return; }
   const comments = await prisma.communityComment.findMany({
     where: { postId: req.params.id, deletedAt: null },
     include: { author: { select: { id: true, nickname: true, avatarUrl: true, email: true, businessProfile: { select: { businessName: true } } } } },
@@ -256,6 +318,10 @@ router.get('/posts/:id/comments', async (req: AuthRequest, res: Response) => {
 // POST /api/community/posts/:id/comments
 router.post('/posts/:id/comments', authenticate, async (req: AuthRequest, res: Response) => {
   const { content, parent_comment_id, image_url } = req.body;
+  const post = await prisma.communityPost.findUnique({ where: { id: req.params.id }, select: { board: true, isActive: true } });
+  if (!post || !post.isActive) { res.status(404).json({ error: '글을 찾을 수 없어요' }); return; }
+  if (post.board === 'VIP' && !(await canSeeVip(req.user!.id))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
+  if (!String(content ?? '').trim() || String(content).length > 1000) { res.status(400).json({ error: '댓글을 1~1000자로 적어 주세요' }); return; }
   const comment = await prisma.communityComment.create({
     data: {
       postId: req.params.id,
@@ -323,7 +389,11 @@ router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
 router.patch('/me', authenticate, async (req: AuthRequest, res: Response) => {
   const { nickname, avatar_url } = req.body;
   const data: any = {};
-  if (nickname !== undefined) data.nickname = nickname;
+  if (nickname !== undefined) {
+    const n = typeof nickname === 'string' ? nickname.trim().slice(0, 20) : '';
+    if (!n) { res.status(400).json({ error: '닉네임을 적어 주세요' }); return; }
+    data.nickname = n;
+  }
   if (avatar_url !== undefined) data.avatarUrl = avatar_url;
   await prisma.user.update({ where: { id: req.user!.id }, data });
   res.json({ ok: true });

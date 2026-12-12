@@ -208,11 +208,13 @@ router.post('/:id/review', authenticate, async (req: AuthRequest, res: Response)
   if (!(stars >= 1 && stars <= 5)) { res.status(400).json({ error: '별점을 골라 주세요' }); return; }
   if (content.length < 10 || content.length > 1000) { res.status(400).json({ error: '후기는 10자 이상 1000자 이하로 써 주세요' }); return; }
   const keywords = cleanList(req.body?.keywords, REVIEW_KEYWORDS, 8);
+  const sub = (v: unknown) => { const n = parseInt(String(v), 10); return n >= 1 && n <= 5 ? n : null; };
 
   const review = await runTx(async tx => {
     const rv = await tx.shopReview.create({
-      data: { shopId: r.shopId, userId: r.userId!, reservationId: r.id, rating: stars * 2, content, keywords: JSON.stringify(keywords) },
-      include: { user: { select: { nickname: true, email: true } } },
+      data: { shopId: r.shopId, userId: r.userId!, reservationId: r.id, rating: stars * 2, content, keywords: JSON.stringify(keywords),
+        scoreService: sub(req.body?.scoreService), scoreCondition: sub(req.body?.scoreCondition), scoreSatisfy: sub(req.body?.scoreSatisfy) },
+      include: { user: { select: { nickname: true, email: true, membershipTier: true } } },
     });
     await tx.shop.update({ where: { id: r.shopId }, data: { ratingSum: { increment: stars * 2 }, reviewCount: { increment: 1 } } });
     return rv;
@@ -228,7 +230,7 @@ export const reviewRouter = Router();
 reviewRouter.get('/my', authenticate, async (req: AuthRequest, res: Response) => {
   const rows = await prisma.shopReview.findMany({
     where: { userId: req.user!.id },
-    include: { shop: { select: { id: true, name: true, area: true } }, user: { select: { nickname: true, email: true } } },
+    include: { shop: { select: { id: true, name: true, area: true } }, user: { select: { nickname: true, email: true, membershipTier: true } } },
     orderBy: { createdAt: 'desc' },
   });
   res.json(rows.map(r => ({ ...reviewOut(r), shop: r.shop })));

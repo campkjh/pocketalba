@@ -4,12 +4,13 @@ import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+// 포인트(P): 1P = 1원, 큰 금액은 보너스
 const PACKAGES = [
-  { credits: 100,  krw: 100000 },
-  { credits: 200,  krw: 200000 },
-  { credits: 300,  krw: 280000 },
-  { credits: 500,  krw: 450000 },
-  { credits: 1000, krw: 850000 },
+  { credits: 100000, krw: 100000 },
+  { credits: 300000, krw: 300000 },
+  { credits: 520000, krw: 500000, bonus: 20000 },
+  { credits: 1070000, krw: 1000000, bonus: 70000 },
+  { credits: 3300000, krw: 3000000, bonus: 300000 },
 ];
 
 // GET /api/credits/balance
@@ -34,7 +35,7 @@ router.get('/packages', (_req, res) => res.json(PACKAGES));
 // POST /api/credits/recharge
 router.post('/recharge', authenticate, requireRole('BUSINESS'), async (req: AuthRequest, res: Response) => {
   const { amount, note, bankName, bankAccount, depositorName } = req.body;
-  if (!amount || parseInt(amount) < 1) { res.status(400).json({ error: '유효한 금액을 입력하세요' }); return; }
+  if (!PACKAGES.some(p => p.credits === parseInt(amount))) { res.status(400).json({ error: '충전 상품을 골라 주세요' }); return; }
 
   const request = await prisma.rechargeRequest.create({
     data: { userId: req.user!.id, amount: parseInt(amount), note, bankName, bankAccount, depositorName } as any,

@@ -1,0 +1,62 @@
+/* ONE LINE PRIVATE MEMBERSHIP — 검정·샴페인 금 테마 */
+:root {
+  --ol-bg: #09090b;
+  --ol-bg2: #0f0f12;
+  --ol-card: #141417;
+  --ol-card2: #1a1a1e;
+  --ol-line: rgba(214, 183, 128, 0.22);
+  --ol-line2: rgba(255, 255, 255, 0.08);
+  --ol-gold: #d8b77e;
+  --ol-gold2: #b8925a;
+  --ol-gold3: #f1dcb0;
+  --ol-text: #f3eee5;
+  --ol-sub: #a39d93;
+  --ol-mute: #6f6a63;
+  --ol-green: #4fd18b;
+  --ol-serif: 'Cormorant Garamond', 'Noto Serif KR', serif;
+  --ol-serif-kr: 'Noto Serif KR', 'Cormorant Garamond', serif;
+}
+.ol-app { background: #050506; color: var(--ol-text); font-family: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif; }
+.ol-col { background: var(--ol-bg); }
+.ol-serif { font-family: var(--ol-serif); }
+.ol-serif-kr { font-family: var(--ol-serif-kr); }
+.ol-gold-text {
+  background: linear-gradient(180deg, #f6e4bd 0%, #d8b77e 45%, #a98149 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.ol-btn-gold {
+  background: linear-gradient(180deg, #e9cf9c 0%, #d2ad6f 55%, #b48a4f 100%);
+  color: #1a140a; font-weight: 700; border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px rgba(184,146,90,.18);
+  transition: transform .12s, filter .12s;
+}
+.ol-btn-gold:active { transform: scale(.98); filter: brightness(.95); }
+.ol-btn-gold:disabled { filter: grayscale(.6) brightness(.6); }
+.ol-btn-line {
+  border: 1px solid var(--ol-line); color: var(--ol-gold); border-radius: 12px; font-weight: 600;
+  background: rgba(216,183,126,.04); transition: transform .12s, background .12s;
+}
+.ol-btn-line:active { transform: scale(.98); background: rgba(216,183,126,.1); }
+.ol-card { background: linear-gradient(180deg, #17171b 0%, #111114 100%); border: 1px solid var(--ol-line2); border-radius: 16px; }
+.ol-card-gold { background: linear-gradient(180deg, #17161a 0%, #100f12 100%); border: 1px solid var(--ol-line); border-radius: 16px; }
+.ol-input {
+  width: 100%; height: 52px; padding: 0 16px; border-radius: 12px; background: #121215; border: 1px solid var(--ol-line2);
+  color: var(--ol-text); font-size: 16px; outline: none; transition: border-color .15s;
+}
+.ol-input::placeholder { color: #5d5952; }
+.ol-input:focus { border-color: var(--ol-gold); }
+textarea.ol-input { height: auto; padding: 14px 16px; line-height: 1.6; }
+.ol-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--ol-line), transparent); }
+.ol-scroll-x { overflow-x: auto; scrollbar-width: none; }
+.ol-scroll-x::-webkit-scrollbar { display: none; }
+.ol-fade-in { animation: olFade .45s ease both; }
+@keyframes olFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ol-sheet-in { animation: olSheet .28s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes olSheet { from { transform: translateY(100%); } to { transform: none; } }
+.ol-glow { box-shadow: 0 0 0 1px rgba(216,183,126,.35), 0 0 24px rgba(216,183,126,.12); }
+.ol-tab-on::after {
+  content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 2px; transform: translateX(-50%);
+  background: var(--ol-gold); box-shadow: 0 0 12px 2px rgba(216,183,126,.55); border-radius: 2px;
+}
+/* 지도 칸: 어두운 테마 안 */
+.ol-map-dark .leaflet-tile-pane { filter: brightness(.72) contrast(1.08) saturate(.6) hue-rotate(-8deg); }
