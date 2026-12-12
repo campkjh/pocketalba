@@ -116,11 +116,15 @@ export default function VipHome() {
             </article>
           ))}
           {/* 최상위 */}
-          <article className="relative overflow-hidden rounded-[4px] border border-[var(--ol-gold)]/40 bg-[radial-gradient(120%_90%_at_100%_0%,#2a2215_0%,#0c0b0d_60%)] p-5">
-            <p className="text-[11px] tracking-[.3em] text-[var(--ol-gold)]">EXCLUSIVE · INVITATION ONLY</p>
-            <p className="mt-2 ol-serif text-[26px] font-semibold tracking-[.12em] ol-gold-text">BLACK SIGNATURE</p>
-            <p className="text-[13px] text-[var(--ol-sub)]">골프 · 요트 · 별장까지 하나로 · 연 4억 2,000만 원</p>
-            <Link to="/vip/apply/SIGNATURE" className="mt-4 inline-flex items-center gap-1 text-[14px] font-semibold text-[var(--ol-gold)]">초청 상담 신청 <Ic.Next size={16} /></Link>
+          <article className="relative overflow-hidden rounded-[4px] aspect-[16/10] border border-[var(--ol-gold)]/40 bg-black">
+            <BgVideo src="video/signature.mp4" poster="card-gold.jpg" className="absolute inset-0 w-full h-full" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
+            <div className="relative h-full flex flex-col justify-end p-5">
+              <p className="ol-eyebrow !text-[10.5px]">EXCLUSIVE · INVITATION ONLY</p>
+              <p className="mt-2 ol-serif text-[27px] tracking-[.12em] ol-gold-text">BLACK SIGNATURE</p>
+              <p className="text-[13px] text-white/70">골프 · 요트 · 별장까지 하나로 · 연 4억 2,000만 원</p>
+              <Link to="/vip/apply/SIGNATURE" className="mt-4 self-start ol-link">초청 상담 신청 <Ic.Next size={14} /></Link>
+            </div>
           </article>
         </div>
       </section>
