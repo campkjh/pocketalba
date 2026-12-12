@@ -339,3 +339,15 @@ export function LoginNeeded({ text = '로그인이 필요해요' }: { text?: str
       action={<div className="flex justify-center gap-2"><Link to="/login" className="h-[44px] px-6 ol-btn-line text-[14px] flex items-center">로그인</Link><Link to="/join" className="h-[44px] px-6 ol-btn-gold text-[14px] flex items-center">회원가입</Link></div>} />
   );
 }
+
+// 배경 영상(Seedance 2.0 · 10초 루프) — 소리 없음·자동 재생·인라인. 영상 못 받으면 포스터 그림 그대로
+export function BgVideo({ src, poster, className = '' }: { src: string; poster: string; className?: string }) {
+  const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return <img src={IMG(poster)} alt="" className={`object-cover ${className}`} />;
+  return (
+    <video className={`object-cover ${className}`} poster={IMG(poster)} autoPlay muted loop playsInline preload="metadata" aria-hidden="true"
+      ref={el => { if (el) { el.muted = true; el.play?.().catch(() => {}); } }}>
+      <source src={IMG(src)} type="video/mp4" />
+    </video>
+  );
+}

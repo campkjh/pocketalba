@@ -7,7 +7,7 @@ import ShopMap, { MapPin } from '../../shop/ShopMap';
 import { hereQuery, useHere, type ShopCardData } from '../../shop/lib';
 import { naverMapLink } from '../../shop/ShopMap';
 import * as Ic from '../icons';
-import { ago, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sheet, Stars, VipBadge } from '../ui';
+import { ago, BgVideo, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sheet, Stars, VipBadge } from '../ui';
 
 const NIGHT = ['룸', '텐카페', '하이퍼', '노래방', '바', '라운지'];
 const CATS: { key: string; label: string; match: (t: string) => boolean }[] = [
@@ -103,7 +103,7 @@ export default function Partners() {
       <OlHeader />
       {view === 'list' && (
         <section className="relative h-[170px] overflow-hidden">
-          <img src={IMG('partners-hero.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <BgVideo src="video/partners.mp4" poster="partners-hero.jpg" className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/75 to-[#09090b]/10" />
           <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#09090b] to-transparent" />
           <div className="relative px-5 pt-8">

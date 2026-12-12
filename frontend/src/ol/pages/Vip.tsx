@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../lib/api';
 import * as Ic from '../icons';
-import { errMsg, Field, IMG, OlHeader, SectionTitle, useAdult } from '../ui';
+import { BgVideo, errMsg, Field, IMG, OlHeader, SectionTitle, useAdult } from '../ui';
 
 const TIERS = [
   {
@@ -55,7 +55,7 @@ export default function VipHome() {
       <OlHeader />
       {/* 첫 화면 */}
       <section className="relative h-[440px] overflow-hidden">
-        <img src={IMG('hero-city.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover scale-105 animate-[olZoom_18s_ease-in-out_infinite_alternate]" />
+        <BgVideo src="video/intro.mp4" poster="hero-city.jpg" className="absolute inset-0 w-full h-full" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090b] via-[#09090b]/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#09090b] to-transparent" />
         <div className="relative px-6 pt-14 ol-fade-in">
@@ -160,7 +160,15 @@ export default function VipHome() {
       {/* 라이프스타일 */}
       <section className="pt-12">
         <div className="px-4"><SectionTitle en="LIFESTYLE COLLECTION" ko="프리미엄 제휴 혜택" /></div>
-        <div className="mt-5 px-4 flex gap-3 ol-scroll-x snap-x">
+        <div className="mx-4 mt-5 relative aspect-[16/9] rounded-[26px] overflow-hidden shadow-[inset_0_0_0_1px_rgba(216,183,126,.22)]">
+          <BgVideo src="video/experience.mp4" poster="yacht.jpg" className="absolute inset-0 w-full h-full" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">ONE LINE LIFESTYLE</p>
+            <p className="mt-1 ol-serif-kr text-[18px] font-semibold">요트 · 골프 · 별장, 멤버의 시간</p>
+          </div>
+        </div>
+        <div className="mt-3 px-4 flex gap-3 ol-scroll-x snap-x">
           {LIFESTYLE.map(l => (
             <article key={l.name} className="snap-start relative w-[220px] h-[270px] flex-shrink-0 rounded-[26px] overflow-hidden border border-[var(--ol-line2)]">
               <img src={IMG(l.img)} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />

@@ -8,7 +8,6 @@ const prisma = new PrismaClient();
 let seed = 20261212;
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const pick = <T,>(a: T[]) => a[Math.floor(rnd() * a.length)];
-const img = (n: number) => `/ol/venue-${((n - 1) % 8) + 1}.jpg`;
 const daysAgo = (d: number, h = 0) => new Date(Date.now() - d * 864e5 - h * 3600e3);
 
 const VENUES = [
@@ -114,7 +113,7 @@ async function main() {
         notice: '부장 예약 후 방문 · 드레스코드 비즈니스 캐주얼 이상 · 만 19세 이상',
         facilities: JSON.stringify(FAC[i % FAC.length]),
         benefits: JSON.stringify([BENEFIT[i % BENEFIT.length]]),
-        images: JSON.stringify(v.imgs.map(img)),
+        images: JSON.stringify([1, 2, 3].map(k => `/ol/venue-${i * 3 + k}.jpg`)), // 업장마다 다른 사진 3장
         status: 'APPROVED', isPremium: i < 8, viewCount: 300 + Math.floor(rnd() * 1500),
       },
     });
@@ -144,7 +143,7 @@ async function main() {
     const u = await mkUser(`ol-manager${i + 1}@seed.oneline`, { role: 'BUSINESS', nickname: m.name });
     await prisma.managerProfile.create({
       data: {
-        userId: u.id, name: m.name, photoUrl: `/ol/manager-${m.photo}.jpg`, phone: `0100000${String(1000 + i).padStart(4, '0')}`,
+        userId: u.id, name: m.name, photoUrl: `/ol/manager-${i + 1}.jpg`, phone: `0100000${String(1000 + i).padStart(4, '0')}`,
         kakaoId: null, areas: JSON.stringify(m.areas), shopIds: JSON.stringify(m.shops.map(x => shopByName.get(x)).filter(Boolean)),
         headline: m.head,
         intro: `${m.areas.join('·')} 일대 제휴업장을 담당하고 있습니다.\n인원·시간·예산만 말씀해 주시면 가장 맞는 룸으로 바로 잡아드립니다.\n원라인 멤버는 웰컴 서비스와 VIP룸 우선 배정이 적용됩니다.`,
