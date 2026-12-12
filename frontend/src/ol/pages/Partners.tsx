@@ -9,6 +9,7 @@ import { naverMapLink } from '../../shop/ShopMap';
 import * as Ic from '../icons';
 import { ago, BgVideo, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sheet, Stars, VipBadge } from '../ui';
 import { callManager, StatusDot, type Manager } from './Managers';
+import { applyMF, MassageBar, MF0, type MF } from './MassageFilter';
 
 const NIGHT = ['룸', '텐카페', '하이퍼', '노래방', '바', '라운지', '마사지'];
 const CATS: { key: string; label: string; match: (t: string) => boolean }[] = [
@@ -91,6 +92,8 @@ export default function Partners() {
   const [sort, setSort] = useState<'recommend' | 'rating' | 'distance'>('recommend');
   const [sel, setSel] = useState<string | null>(null);
   const { favs, toggle } = useFav();
+  const [mf, setMf] = useState<MF>(MF0);
+  useEffect(() => { if (cat !== 'massage') setMf(MF0); }, [cat]);
 
   useEffect(() => {
     const p = new URLSearchParams(hereQuery(here, 'MALE'));
@@ -103,10 +106,11 @@ export default function Partners() {
     const k = q.trim();
     let l = (all ?? []).filter(s => c.match(s.mainType));
     if (k) l = l.filter(s => `${s.name} ${s.area} ${s.district} ${s.mainType}`.includes(k));
+    if (cat === 'massage') l = applyMF(l, mf);
     // 전체: 유흥 제휴업장 먼저
     if (!cat && sort === 'recommend') l = [...l].sort((a, b) => Number(NIGHT.includes(b.mainType)) - Number(NIGHT.includes(a.mainType)));
     return l;
-  }, [all, cat, q, sort]);
+  }, [all, cat, q, sort, mf]);
 
   const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen, sub: here.real ? fmtDist(s.distance) : null }));
   const selShop = list.find(s => s.id === sel);
@@ -137,6 +141,7 @@ export default function Partners() {
         <div className="mt-3 px-4 flex gap-2 ol-scroll-x">
           {CATS.map(c => <Chip key={c.key} on={cat === c.key} onClick={() => set('cat', c.key)}>{c.label}</Chip>)}
         </div>
+        {cat === 'massage' && <MassageBar f={mf} setF={setMf} sort={sort} setSort={setSort} all={(all ?? []).filter(s => s.mainType === '마사지' || s.mainType === '스파')} />}
       </div>
 
       {view === 'map' ? (
@@ -144,8 +149,8 @@ export default function Partners() {
           <div className="ol-map-dark h-[calc(100vh-60px-118px-74px)] min-h-[420px]">
             <ShopMap center={{ lat: here.lat, lng: here.lng }} zoom={13} pins={pins} selectedId={sel} me={here.real ? here : null} onSelect={setSel} recenterKey={rk} className="w-full h-full" />
           </div>
-          <button onClick={findMe} className="absolute right-3 top-3 z-[500] h-[34px] px-3 bg-black/75 backdrop-blur border border-[var(--ol-line)] text-[12.5px] text-[var(--ol-gold)] flex items-center gap-1.5" aria-label="내 위치로 찾기">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+          <button onClick={findMe} className="absolute right-3 top-3 z-[500] h-[28px] px-2.5 bg-black/75 backdrop-blur border border-[var(--ol-line)] text-[11.5px] text-[var(--ol-gold)] flex items-center gap-1" aria-label="내 위치로 찾기">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
             {finding ? '찾는 중…' : '내 위치로 찾기'}
           </button>
           {selShop && (
@@ -161,7 +166,7 @@ export default function Partners() {
               </Link>
             </div>
           )}
-          <p className="absolute left-3 top-3 z-[500] h-[30px] px-3 rounded-[4px] bg-black/70 text-[12.5px] text-[var(--ol-gold)] flex items-center border border-[var(--ol-line)]">업장 {list.length}곳</p>
+          <p className="absolute left-3 top-3 z-[500] h-[28px] px-2.5 rounded-[4px] bg-black/70 text-[11.5px] text-[var(--ol-gold)] flex items-center border border-[var(--ol-line)]">업장 {list.length}곳</p>
         </div>
       ) : (
         <div className="px-4 pb-24">

@@ -229,3 +229,16 @@ textarea.ol-input:focus { border-color: var(--ol-gold); }
   font: 600 11px/1 'Pretendard Variable', sans-serif; color: #15110a; background: #d8b77e; padding: 4px 7px; border-radius: 2px; }
 .ol-map-dark .pa-me-label::after { content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); border: 4px solid transparent; border-bottom: 0; border-top-color: #d8b77e; }
 .ol-map-dark .pa-pin-body em { font-style: normal; font-size: 11px; margin-left: 2px; }
+
+/* 지도 핀·단추 작게(261212 '맵 칩과 버튼 크기 좀 줄여줘') */
+.ol-map-dark .pa-pin-dot { width: 20px; height: 20px; }
+.ol-map-dark .pa-pin-dot.pa-pin-photo { width: 28px; height: 28px; border-width: 1.5px; }
+.ol-map-dark .pa-pin-body { padding: 3px 8px 3px 11px; margin-left: -7px; }
+.ol-map-dark .pa-pin-body b { font-size: 11px; }
+.ol-map-dark .pa-pin-body em { font-size: 10px; }
+.ol-float-btn { height: 38px; padding: 0 16px; font-size: 13px; gap: 6px; }
+.ol-map-dark .pa-me-label { font-size: 10px; padding: 3px 6px; top: -23px; }
+/* 가격 막대(금 채움) */
+.ol-range { -webkit-appearance: none; appearance: none; height: 2px; background: linear-gradient(90deg, var(--ol-gold) var(--p, 100%), rgba(255,255,255,.15) var(--p, 100%)); outline: none; }
+.ol-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 999px; background: #0b0b0d; border: 2px solid var(--ol-gold); box-shadow: 0 0 0 4px rgba(216,183,126,.15); cursor: pointer; }
+.ol-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: #0b0b0d; border: 2px solid var(--ol-gold); }

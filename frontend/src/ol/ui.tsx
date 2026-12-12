@@ -292,7 +292,7 @@ export function Stars({ value, size = 13 }: { value: number; size?: number }) {
 export function Chip({ on, children, onClick }: { on?: boolean; children: ReactNode; onClick?: () => void }) {
   return (
     <button onClick={onClick}
-      aria-pressed={!!on} className="ol-chip flex-shrink-0 h-[40px] px-4 text-[14px]">
+      aria-pressed={!!on} className="ol-chip flex-shrink-0 h-[34px] px-3.5 text-[13px]">
       {children}
     </button>
   );
