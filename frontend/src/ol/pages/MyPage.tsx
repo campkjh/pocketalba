@@ -171,7 +171,7 @@ export function MyPoints() {
         !isBiz ? <Empty text="포인트 충전은 사업자회원 전용이에요" sub="부장·업장 회원으로 가입하면 알을 구매할 수 있어요" action={<Link to="/join/business" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">사업자회원 가입</Link>} />
           : done ? (
             <div className="px-6 pt-12 pb-10 text-center ol-fade-in">
-              <div className="mx-auto w-[72px] h-[72px] ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={34} /></div>
+              <div className="mx-auto w-[72px] h-[72px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={34} /></div>
               <p className="mt-5 ol-serif-kr text-[19px] font-semibold">충전 신청이 접수됐어요</p>
               <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">아래 계좌로 <b className="text-[var(--ol-gold)]">{pick?.krw.toLocaleString()}원</b>을 입금하시면<br />확인 후 포인트가 들어가요.</p>
               <BankBox />
@@ -182,7 +182,7 @@ export function MyPoints() {
               <p className="text-[13px] font-semibold text-[var(--ol-sub)]">충전 금액</p>
               <div className="mt-2.5 space-y-2">
                 {pkgs.map(p => (
-                  <button key={p.credits} onClick={() => setPick(p)} className={`w-full h-[60px] px-4 rounded-[4px] border flex items-center justify-between ${pick?.credits === p.credits ? 'border-[var(--ol-gold)] bg-[var(--ol-gold)]/8 ol-glow' : 'border-[var(--ol-line2)] bg-[#131316]'}`}>
+                  <button key={p.credits} onClick={() => setPick(p)} className={`w-full h-[60px] px-4 rounded-[4px] border flex items-center justify-between ${pick?.credits === p.credits ? 'border-[var(--ol-gold)] bg-[var(--ol-gold)]/8' : 'border-[var(--ol-line2)] bg-[#131316]'}`}>
                     <span className="flex items-center gap-2">
                       <span className={`w-[20px] h-[20px] rounded-full border flex items-center justify-center ${pick?.credits === p.credits ? 'border-[var(--ol-gold)]' : 'border-[var(--ol-mute)]'}`}>{pick?.credits === p.credits && <span className="w-[10px] h-[10px] rounded-full bg-[var(--ol-gold)]" />}</span>
                       <b className="text-[16px] font-semibold">{P(p.credits)}</b>

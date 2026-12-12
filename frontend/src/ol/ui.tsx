@@ -81,7 +81,7 @@ function AdultScreen() {
       <img src={IMG('moon.jpg')} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" onError={e => (e.currentTarget.style.display = 'none')} />
       <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-[#09090b]/70 to-[#09090b]" />
       <div className="relative px-6 pt-16 pb-10 ol-fade-in">
-        <div className="mx-auto w-[76px] h-[76px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center ol-glow">
+        <div className="mx-auto w-[76px] h-[76px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center">
           <span className="ol-serif text-[30px] font-semibold ol-gold-text">19+</span>
         </div>
         <h1 className="mt-6 text-center ol-serif-kr text-[22px] font-semibold">성인 인증이 필요해요</h1>
@@ -156,9 +156,9 @@ function Tab({ to, label, icon, end }: { to: string; label: string; icon: (on: b
     <NavLink to={to} end={end} className="relative flex-1 flex flex-col items-center justify-center gap-1 pt-1">
       {({ isActive }) => (
         <>
-          <span key={String(isActive)} className={isActive ? 'text-[var(--ol-gold)] drop-shadow-[0_0_8px_rgba(216,183,126,.6)] ol-nav-pop' : 'text-[#77726a]'}>{icon(isActive)}</span>
+          <span key={String(isActive)} className={isActive ? 'text-[var(--ol-gold)] ol-nav-pop' : 'text-[#77726a]'}>{icon(isActive)}</span>
           <span className={`text-[11px] tracking-[-0.01em] ${isActive ? 'text-[var(--ol-gold)] font-semibold' : 'text-[#77726a]'}`}>{label}</span>
-          {isActive && <span className="absolute bottom-[3px] w-[26px] h-[2px] rounded bg-[var(--ol-gold)] shadow-[0_0_10px_2px_rgba(216,183,126,.55)]" />}
+          {isActive && <span className="absolute bottom-[3px] w-[26px] h-[2px] rounded bg-[var(--ol-gold)]" />}
         </>
       )}
     </NavLink>
@@ -321,7 +321,7 @@ export function Steps({ steps, at }: { steps: string[]; at: number }) {
       {steps.map((s, i) => (
         <div key={s} className="flex items-center">
           <div className="flex flex-col items-center w-[74px]">
-            <span className={`w-[30px] h-[30px] rounded-full flex items-center justify-center text-[13px] font-bold border ${i < at ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : i === at ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] ol-glow' : 'border-[var(--ol-line2)] text-[var(--ol-mute)]'}`}>
+            <span className={`w-[30px] h-[30px] rounded-full flex items-center justify-center text-[13px] font-bold border ${i < at ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : i === at ? 'border-[var(--ol-gold)] text-[var(--ol-gold)]' : 'border-[var(--ol-line2)] text-[var(--ol-mute)]'}`}>
               {i < at ? <Ic.Check size={15} strokeWidth={2.4} /> : i + 1}
             </span>
             <span className={`mt-1.5 text-[12px] ${i <= at ? 'text-[var(--ol-gold)]' : 'text-[var(--ol-mute)]'}`}>{s}</span>

@@ -24,20 +24,48 @@
   background: linear-gradient(180deg, #efdcb4 0%, #d3b37c 60%, #c1a06a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.ol-btn-gold {
-  /* 단색 금(아만 톤) — 그라데이션·광택 없음, 아주 옅은 윗선만 */
-  background: #d2b27a; color: #15110a; font-weight: 600; letter-spacing: .02em; border-radius: 4px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
-  transition: background-color .2s ease, filter .2s ease;
+/* ── 단추 = 모서리 없음 · 살짝 비치는 판 · 보석 컷 면(천천히 도는 별 모양 면) + 프리즘 빛 띠가 지나감 ── */
+:where(.ol-btn-gold, .ol-btn-line, .ol-btn-silver) { position: relative; }
+.ol-btn-gold, .ol-btn-line, .ol-btn-silver {
+  overflow: hidden; isolation: isolate; border-radius: 0 !important; letter-spacing: .02em;
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  transition: background-color .25s ease, color .25s ease;
 }
-.ol-btn-gold:hover { background: #dcbd87; }
-.ol-btn-gold:active { background: #c4a46d; }
+.ol-btn-gold { background: rgba(212,180,122,.78); color: #15110a; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,238,205,.5); }
+.ol-btn-gold:active { background: rgba(212,180,122,.9); }
 .ol-btn-gold:disabled { filter: grayscale(.6) brightness(.6); }
-.ol-btn-line {
-  border: 0; box-shadow: inset 0 0 0 1px rgba(216,183,126,.45); color: var(--ol-gold); border-radius: 4px; font-weight: 500; letter-spacing: .02em;
-  background: transparent; transition: background-color .2s ease;
+.ol-btn-silver { background: rgba(226,228,233,.8); color: #111; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+.ol-btn-line { background: rgba(216,183,126,.05); color: var(--ol-gold); font-weight: 500; box-shadow: inset 0 0 0 1px rgba(216,183,126,.5); }
+.ol-btn-line:active { background: rgba(216,183,126,.12); }
+/* 면: 서로 다른 각도의 날카로운 띠가 겹쳐 삼각·마름모 조각(보석 컷 면)을 만들고, 보석을 기울이듯 천천히 흔들린다 */
+.ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -60% -12%;
+  background:
+    linear-gradient(117deg, rgba(255,255,255,.2) 0 21%, transparent 21%),
+    linear-gradient(63deg, transparent 0 47%, rgba(255,255,255,.13) 47% 61%, transparent 61%),
+    linear-gradient(151deg, transparent 0 57%, rgba(0,0,0,.08) 57% 75%, transparent 75%),
+    linear-gradient(29deg, transparent 0 17%, rgba(0,0,0,.07) 17% 33%, transparent 33%),
+    linear-gradient(97deg, transparent 0 69%, rgba(255,255,255,.12) 69% 80%, transparent 80%),
+    linear-gradient(-36deg, transparent 0 40%, rgba(255,255,255,.07) 40% 47%, transparent 47%);
+  animation: olFacet 9s ease-in-out infinite alternate;
 }
-.ol-btn-line:active { background: rgba(216,183,126,.08); }
+.ol-btn-line::before { opacity: .4; }
+@keyframes olFacet { from { transform: translateX(-7%) rotate(-3deg); } to { transform: translateX(7%) rotate(3deg); } }
+/* 프리즘: 파랑→흰→금→분홍 무지개 띠가 비스듬히 스쳐 지나감 */
+.ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(112deg, transparent 0 40%, rgba(110,185,255,.3) 43.5%, rgba(255,255,255,.55) 46%,
+    rgba(255,214,130,.4) 48.5%, rgba(255,130,190,.26) 51%, rgba(160,130,255,.14) 53%, transparent 56% 100%);
+  background-size: 320% 100%; background-position: 130% 0;
+  animation: olPrism 6s cubic-bezier(.45,0,.2,1) infinite;
+}
+.ol-btn-line::after { opacity: .5; }
+@keyframes olPrism { 0% { background-position: 130% 0; } 42%, 100% { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ol-btn-gold::before, .ol-btn-line::before, .ol-btn-silver::before, .ol-btn-gold::after, .ol-btn-line::after, .ol-btn-silver::after { animation: none; }
+}
+/* 나머지 단추(칩·탭·선택 단추)도 모서리 없음 */
+.ol-app button[class*="rounded-[4px]"], .ol-app .ol-chip { border-radius: 0 !important; }
 /* 카드 = 채운 판 대신 얇은 선 */
 .ol-card { background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); border-radius: 4px; }
 .ol-card-gold { background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(216,183,126,.3); border-radius: 4px; }
@@ -59,7 +87,6 @@ textarea.ol-input { height: auto; padding: 14px 16px; line-height: 1.6; }
 @keyframes olFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ol-sheet-in { animation: olSheet .28s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes olSheet { from { transform: translateY(100%); } to { transform: none; } }
-.ol-glow { box-shadow: inset 0 0 0 1px rgba(216,183,126,.55); }
 .ol-tab-on::after {
   content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 2px; transform: translateX(-50%);
   background: var(--ol-gold); border-radius: 0;

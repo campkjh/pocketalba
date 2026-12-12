@@ -12,7 +12,7 @@ export interface Manager {
 }
 
 export function StatusDot({ s }: { s: Manager['status'] }) {
-  if (s === 'AVAILABLE') return <span className="flex items-center gap-1 text-[12px] text-[var(--ol-green)]"><span className="w-[7px] h-[7px] rounded-full bg-[var(--ol-green)] shadow-[0_0_8px_var(--ol-green)]" />상담 가능</span>;
+  if (s === 'AVAILABLE') return <span className="flex items-center gap-1 text-[12px] text-[var(--ol-green)]"><span className="w-[7px] h-[7px] rounded-full bg-[var(--ol-green)]" />상담 가능</span>;
   if (s === 'BUSY') return <span className="flex items-center gap-1 text-[12px] text-[#c9b48a]"><span className="w-[7px] h-[7px] rounded-full bg-[#c9b48a]" />자리 확인중</span>;
   return <span className="flex items-center gap-1 text-[12px] text-[var(--ol-mute)]"><span className="w-[7px] h-[7px] rounded-full bg-[var(--ol-mute)]" />상담 종료</span>;
 }

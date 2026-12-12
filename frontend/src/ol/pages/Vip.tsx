@@ -109,7 +109,7 @@ export default function VipHome() {
                     <li key={p} className="flex items-center gap-2 text-[14px] text-white/90"><Ic.Check size={16} style={{ color: t.accent }} strokeWidth={2} />{p}</li>
                   ))}
                 </ul>
-                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'rounded-[4px] font-semibold tracking-[.02em] text-[#111] bg-[#e2e3e7]'}`}>
+                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'ol-btn-silver'}`}>
                   신청하기
                 </Link>
               </div>
@@ -258,7 +258,7 @@ export function VipApply() {
       <div>
         <OlHeader back title="신청 완료" />
         <div className="px-6 pt-20 text-center ol-fade-in">
-          <div className="mx-auto w-[84px] h-[84px] ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={40} strokeWidth={1.6} /></div>
+          <div className="mx-auto w-[84px] h-[84px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={40} strokeWidth={1.6} /></div>
           <h1 className="mt-7 ol-serif-kr text-[22px] font-semibold">신청이 접수되었습니다</h1>
           <p className="mt-3 text-[14px] leading-relaxed text-[var(--ol-sub)]">전담 컨시어지가 영업일 기준 1일 안에<br />남겨주신 연락처로 연락드립니다.</p>
           <div className="mt-10 grid grid-cols-2 gap-2">

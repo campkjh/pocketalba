@@ -173,7 +173,7 @@ export function JoinUser() {
 function JoinDone({ onGo, text, sub }: { onGo: () => void; text: string; sub?: string }) {
   return (
     <div className="mt-14 text-center ol-fade-in">
-      <div className="mx-auto w-[88px] h-[88px] ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={42} strokeWidth={1.5} /></div>
+      <div className="mx-auto w-[88px] h-[88px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={42} strokeWidth={1.5} /></div>
       <h2 className="mt-7 ol-serif-kr text-[21px] font-semibold">가입이 완료되었습니다</h2>
       <p className="mt-2 text-[14px] text-[var(--ol-sub)]">{text}</p>
       {sub && <p className="mt-1 text-[13px] text-[var(--ol-mute)]">{sub}</p>}

@@ -69,7 +69,7 @@ export default function Community() {
 
       {locked ? (
         <div className="px-6 py-14 text-center">
-          <div className="mx-auto w-16 h-16 ol-tile-r border border-[var(--ol-gold)] ol-glow flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
+          <div className="mx-auto w-16 h-16 ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
           <p className="mt-5 ol-serif-kr text-[18px] font-semibold">ViP 회원 전용 공간입니다</p>
           <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">멤버십 회원과 제휴 부장님만<br />글을 보고 쓸 수 있어요.</p>
           <div className="mt-6 flex justify-center gap-2">

@@ -12,7 +12,15 @@ function T(key: string) {
   return C;
 }
 
-export const Crown = T('Crown');
+// ViP 표시 = 브릴리언트 컷 다이아몬드(면마다 농도를 달리해 각진 보석 느낌, 단색 currentColor)
+export const Gem = ({ size = 24, className, strokeWidth: _sw, ...rest }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" {...rest} fill="currentColor">
+    <path d="M7 4 2 9.5h6.5z" opacity=".9" /><path d="M7 4h5L8.5 9.5z" opacity=".5" /><path d="M12 4 8.5 9.5h7z" opacity=".72" />
+    <path d="M12 4h5l-1.5 5.5z" opacity=".5" /><path d="M17 4l5 5.5h-6.5z" opacity=".9" />
+    <path d="M2 9.5h6.5L12 21z" /><path d="M8.5 9.5h7L12 21z" opacity=".62" /><path d="M15.5 9.5H22L12 21z" opacity=".84" />
+  </svg>
+);
+export const Crown = Gem;
 export const Layers = T('Layers');
 export const Chat = T('Chat');
 export const ChatPlain = T('ChatPlain');
@@ -72,7 +80,7 @@ export const Golf = T('Golf');
 export const Moon = T('Moon');
 export const Grid = T('Grid');
 export const Spark = T('Spark');
-export const CrownFill = Crown;
+export const CrownFill = Gem;
 
 export const Kakao = ({ size = 20, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true">
