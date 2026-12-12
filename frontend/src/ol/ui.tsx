@@ -57,7 +57,7 @@ export function AdultGate({ children }: { children: ReactNode }) {
   const { loading } = useAuth();
   if (loading) return <div className="h-[60vh]" />;
   if (ok) return <>{children}</>;
-  return <AdultScreen />;
+  return <><OlHeader /><AdultScreen /></>;
 }
 
 function AdultScreen() {
