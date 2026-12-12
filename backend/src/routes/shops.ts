@@ -219,6 +219,52 @@ export function reviewOut(r: ReviewRow) {
 }
 
 // GET /api/shops/:id/reviews?page
+// ─── 업장 AI 분석(261212) — Gemini(프리티풀과 같은 키, Vercel env GEMINI_API_KEY) ──────────────────
+// 업장 정보 + ViP 후기 최근 40개를 읽고 한 줄 요약·항목 점수·좋은 점·참고할 점·이런 분께. 인스턴스 메모리에 6시간 보관.
+const aiCache = new Map<string, { at: number; data: unknown }>();
+router.get('/:id/ai', async (req, res) => {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) { res.status(503).json({ error: 'AI 분석을 준비 중이에요' }); return; }
+  const hit = aiCache.get(req.params.id);
+  if (hit && Date.now() - hit.at < 6 * 3600_000) { res.json(hit.data); return; }
+  const shop = await prisma.shop.findFirst({ where: { id: req.params.id, status: 'APPROVED' } });
+  if (!shop) { res.status(404).json({ error: '업장을 찾을 수 없어요' }); return; }
+  const reviews = await prisma.shopReview.findMany({ where: { shopId: shop.id }, orderBy: { createdAt: 'desc' }, take: 40, select: { rating: true, content: true } });
+  const managers = await prisma.managerProfile.count({ where: { isActive: true, adUntil: { gt: new Date() }, shopIds: { contains: shop.id } } });
+  const facts = {
+    이름: shop.name, 종류: shop.mainType, 지역: `${shop.district} ${shop.area}`, 영업시간: shop.is24h ? '24시간' : `${shop.openTime}~${shop.closeTime}`,
+    소개: shop.intro.slice(0, 600), 시설: parseList(shop.facilities), 혜택: parseList(shop.benefits), 프리미엄: shop.isPremium,
+    평균평점_10점: shop.reviewCount ? Math.round((shop.ratingSum / shop.reviewCount) * 10) / 10 : null, 후기수: shop.reviewCount, 담당부장수: managers,
+    후기: reviews.map(r => `(${r.rating}/10) ${r.content.slice(0, 220)}`),
+  };
+  const prompt = `너는 프라이빗 멤버십 '만월연회'의 업장 분석가다. 아래 업장 자료와 회원 후기만 근거로, 과장 없이 품위 있는 한국어 존댓말로 분석해라.
+자료에 없는 사실(가격·이벤트·연락처)은 지어내지 마라. 후기가 적으면 그 점을 감안해 신중하게 써라.
+JSON 하나만 출력: {"headline":"한 줄 총평(40자 이내)","summary":"두세 문장 요약","scores":[{"label":"분위기","score":0~100},{"label":"서비스","score":..},{"label":"프라이버시","score":..},{"label":"접대 적합도","score":..}],"strengths":["좋은 점 3개, 각 30자 이내"],"cautions":["참고할 점 1~2개, 각 30자 이내"],"bestFor":["이런 자리에 추천 3개, 각 12자 이내"],"tip":"방문 팁 한 문장"}
+자료: ${JSON.stringify(facts)}`;
+  try {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4, thinkingConfig: { thinkingBudget: 0 } } }),
+    });
+    const j = await r.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+    const text = j.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    const a = JSON.parse(text) as Record<string, unknown>;
+    const arr = (v: unknown, n: number) => (Array.isArray(v) ? v.filter(x => typeof x === 'string').slice(0, n) as string[] : []);
+    const scores = Array.isArray(a.scores) ? (a.scores as { label?: unknown; score?: unknown }[])
+      .filter(x => typeof x.label === 'string').slice(0, 4).map(x => ({ label: String(x.label), score: Math.max(0, Math.min(100, Math.round(Number(x.score) || 0))) })) : [];
+    const data = {
+      headline: String(a.headline ?? '').slice(0, 60), summary: String(a.summary ?? '').slice(0, 400), scores,
+      strengths: arr(a.strengths, 3), cautions: arr(a.cautions, 2), bestFor: arr(a.bestFor, 3), tip: String(a.tip ?? '').slice(0, 160),
+      basedOn: reviews.length, at: new Date().toISOString(),
+    };
+    if (!data.headline || !data.summary) throw new Error('empty');
+    aiCache.set(shop.id, { at: Date.now(), data });
+    res.json(data);
+  } catch {
+    res.status(502).json({ error: 'AI 분석을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요' });
+  }
+});
+
 router.get('/:id/reviews', async (req, res) => {
   const { page, limit, skip } = pageParams(req.query.page, req.query.limit, 30);
   const where = { shopId: req.params.id, isHidden: false };

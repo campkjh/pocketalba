@@ -17,7 +17,15 @@ export function StatusDot({ s }: { s: Manager['status'] }) {
   return <span className="flex items-center gap-1 text-[12px] text-[var(--ol-mute)]"><span className="w-[7px] h-[7px] rounded-full bg-[var(--ol-mute)]" />상담 종료</span>;
 }
 
-function ContactSheet({ m, onClose }: { m: Manager | null; onClose: () => void }) {
+// 문의하기 = 바로 전화(261212 사장): 문의 수 올리고 번호 받아 tel: 로. 실패하면 안내.
+export async function callManager(id: string) {
+  try {
+    const r = await api.post(`/managers/${id}/inquiry`);
+    if (r.data?.phone) window.location.href = `tel:${r.data.phone}`;
+  } catch (e) { alert(errMsg(e, '연락처를 불러오지 못했어요')); }
+}
+
+export function ContactSheet({ m, onClose }: { m: Manager | null; onClose: () => void }) {
   const [c, setC] = useState<{ phone: string; kakaoId: string | null } | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -75,7 +83,7 @@ export function ManagerCard({ m, onAsk }: { m: Manager; onAsk: () => void }) {
         <p className="mt-1.5 text-[13px] leading-snug text-[#cfc9be] line-clamp-2">{m.headline || m.intro}</p>
         <div className="mt-auto pt-2.5 flex items-center justify-between">
           <span className="text-[11.5px] text-[var(--ol-mute)]">문의 {m.inquiryCount.toLocaleString()}</span>
-          <button onClick={onAsk} className="h-[36px] px-4 ol-btn-gold text-[13.5px]">문의하기</button>
+          <button onClick={onAsk} className="h-[36px] px-4 ol-btn-gold text-[13.5px] flex items-center gap-1"><Ic.Phone size={15} />전화 문의</button>
         </div>
       </div>
     </article>
@@ -128,7 +136,7 @@ export default function Managers() {
       <div className="px-4 pt-2 pb-8 ol-list">
         {data == null ? [0, 1, 2].map(i => <div key={i} className="my-3 ol-card h-[140px] animate-pulse" />)
           : data.managers.length === 0 ? <Empty text={tab === 'live' ? '지금 상담 가능한 부장이 없어요' : '등록된 부장이 없어요'} sub="잠시 후 다시 확인해 주세요" />
-          : data.managers.map(m => <ManagerCard key={m.id} m={m} onAsk={() => setAsk(m)} />)}
+          : data.managers.map(m => <ManagerCard key={m.id} m={m} onAsk={() => callManager(m.id)} />)}
       </div>
       <p className="px-5 pb-10 text-[11.5px] leading-relaxed text-[var(--ol-mute)]">부장 정보는 각 부장이 직접 등록한 광고입니다. 만월연회는 예약·이용 과정의 분쟁에 대해 중개 책임을 지지 않습니다.</p>
       <ContactSheet m={ask} onClose={() => setAsk(null)} />
@@ -170,7 +178,7 @@ export function ManagerDetail() {
         <p className="mt-7 text-[12px] text-[var(--ol-mute)]">문의 {m.inquiryCount.toLocaleString()} · 조회 {m.viewCount.toLocaleString()}</p>
       </section>
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-[var(--ol-line)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-        <button onClick={() => setAsk(m)} className="h-[56px] w-full ol-btn-gold text-[16px] flex items-center justify-center gap-2"><Ic.ChatPlain size={20} />{m.name}에게 문의하기</button>
+        <button onClick={() => callManager(m.id)} className="h-[56px] w-full ol-btn-gold text-[16px] flex items-center justify-center gap-2"><Ic.Phone size={20} />{m.name}에게 전화 문의</button>
       </div>
       <ContactSheet m={ask} onClose={() => setAsk(null)} />
     </div>

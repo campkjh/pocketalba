@@ -8,15 +8,21 @@ import { hereQuery, useHere, type ShopCardData } from '../../shop/lib';
 import { naverMapLink } from '../../shop/ShopMap';
 import * as Ic from '../icons';
 import { ago, BgVideo, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sheet, Stars, VipBadge } from '../ui';
+import { callManager, StatusDot, type Manager } from './Managers';
 
-const NIGHT = ['룸', '텐카페', '하이퍼', '노래방', '바', '라운지'];
+const NIGHT = ['룸', '텐카페', '하이퍼', '노래방', '바', '라운지', '마사지'];
 const CATS: { key: string; label: string; match: (t: string) => boolean }[] = [
   { key: '', label: '전체', match: () => true },
   { key: 'room', label: '룸·텐카', match: t => t === '룸' || t === '텐카페' },
   { key: 'hyper', label: '하이퍼', match: t => t === '하이퍼' },
   { key: 'karaoke', label: '노래방', match: t => t === '노래방' },
   { key: 'bar', label: '바·라운지', match: t => t === '바' || t === '라운지' },
+  { key: 'massage', label: '마사지', match: t => t === '마사지' || t === '스파' },
 ];
+
+// 업장 태그: 24시간 + 시설(발렛·VIP룸·법인 증빙…) — 카드·상세 공통
+export const shopTags = (s: { is24h: boolean; facilities?: string[] }) => [...(s.is24h ? ['24시간'] : []), ...(s.facilities ?? [])].slice(0, 5);
+const openLabel = (s: { isOpen: boolean; openTime: string }) => (s.isOpen ? '' : `영업 전 · ${s.openTime} 오픈`);
 
 const five = (r10: number) => Math.round((r10 / 2) * 10) / 10;
 
@@ -41,8 +47,9 @@ export function PartnerCard({ s, fav, onFav }: { s: ShopCardData; fav: boolean; 
   return (
     <article className="ol-press-card ol-fade-in py-6">
       <Link to={`/partners/${s.id}`} className="block relative aspect-[16/9] rounded-[4px] overflow-hidden">
-        <Img src={s.image} alt={`${s.name} 내부`} className="w-full h-full" />
+        <Img src={s.image} alt={`${s.name} 내부`} className={`w-full h-full ${s.isOpen ? '' : 'ol-lights-off'}`} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        {!s.isOpen && <span className="absolute left-3 top-3 h-[22px] px-2 rounded-[3px] bg-black/60 text-[11px] text-white/60 flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-white/35" />{openLabel(s)}</span>}
         {s.isOpen && <span className="absolute left-3 top-3 h-[22px] px-2 rounded-[3px] bg-black/55 backdrop-blur text-[11px] text-[var(--ol-green)] flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[var(--ol-green)]" />영업중</span>}
       </Link>
       <div className="pt-4">
@@ -57,9 +64,12 @@ export function PartnerCard({ s, fav, onFav }: { s: ShopCardData; fav: boolean; 
           <span className="flex items-center gap-1"><Ic.Star size={13} className="text-[var(--ol-gold)]" /><b className="text-[var(--ol-text)] font-semibold">{s.rating ? five(s.rating).toFixed(1) : '신규'}</b>{s.reviewCount > 0 && <span>({s.reviewCount})</span>}</span>
           <span className="flex items-center gap-1 min-w-0"><Ic.Pin size={14} className="text-[var(--ol-gold)]" /><span className="truncate">{s.district} {s.area}</span></span>
         </p>
+        {shopTags(s).length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">{shopTags(s).map(t => <span key={t} className={`ol-tag ${t === '24시간' ? 'ol-tag-gold' : ''}`}>{t}</span>)}</div>
+        )}
         <div className="mt-3.5 grid grid-cols-2 gap-2">
           <Link to={`/partners/${s.id}#reviews`} className="h-[42px] ol-btn-line text-[13.5px] flex items-center justify-center gap-1.5"><Ic.StarLine size={16} />ViP 리뷰/평점</Link>
-          <Link to={`/managers?shopId=${s.id}`} className="h-[42px] ol-btn-gold text-[13.5px] flex items-center justify-center gap-1.5"><Ic.ChatPlain size={16} />문의하기</Link>
+          <a href={s.phone ? `tel:${s.phone}` : `/managers?shopId=${s.id}`} className="h-[42px] ol-btn-gold text-[13.5px] flex items-center justify-center gap-1.5"><Ic.Phone size={16} />전화 문의</a>
         </div>
       </div>
     </article>
@@ -70,7 +80,11 @@ export default function Partners() {
   const [sp, setSp] = useSearchParams();
   const cat = sp.get('cat') ?? '';
   const view = sp.get('view') === 'map' ? 'map' : 'list';
-  const { here } = useHere();
+  const { here, locate } = useHere();
+  const [rk, setRk] = useState(0);
+  const [finding, setFinding] = useState(false);
+  useEffect(() => { if (finding) { setRk(k => k + 1); setFinding(false); } }, [here.lat, here.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  function findMe() { if (here.real) setRk(k => k + 1); else setFinding(true); locate(); }
   const [all, setAll] = useState<ShopCardData[] | null>(null);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<'recommend' | 'rating' | 'distance'>('recommend');
@@ -93,7 +107,7 @@ export default function Partners() {
     return l;
   }, [all, cat, q, sort]);
 
-  const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name }));
+  const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen }));
   const selShop = list.find(s => s.id === sel);
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
 
@@ -118,9 +132,6 @@ export default function Partners() {
             <Ic.Search size={18} className="text-[var(--ol-mute)]" />
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="업장명 · 지역 검색" className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-[#5d5952]" />
           </label>
-          <button onClick={() => set('view', view === 'map' ? '' : 'map')} className="h-[44px] px-3.5 rounded-[4px] border border-[var(--ol-line)] text-[var(--ol-gold)] flex items-center gap-1.5 text-[13.5px] font-semibold">
-            {view === 'map' ? <><Ic.List size={18} />목록</> : <><Ic.MapIcon size={18} />지도</>}
-          </button>
         </div>
         <div className="mt-3 px-4 flex gap-2 ol-scroll-x">
           {CATS.map(c => <Chip key={c.key} on={cat === c.key} onClick={() => set('cat', c.key)}>{c.label}</Chip>)}
@@ -130,16 +141,20 @@ export default function Partners() {
       {view === 'map' ? (
         <div className="relative">
           <div className="ol-map-dark h-[calc(100vh-60px-118px-74px)] min-h-[420px]">
-            <ShopMap center={{ lat: here.lat, lng: here.lng }} zoom={13} pins={pins} selectedId={sel} me={here.real ? here : null} onSelect={setSel} className="w-full h-full" />
+            <ShopMap center={{ lat: here.lat, lng: here.lng }} zoom={13} pins={pins} selectedId={sel} me={here.real ? here : null} onSelect={setSel} recenterKey={rk} className="w-full h-full" />
           </div>
+          <button onClick={findMe} className="absolute right-3 top-3 z-[500] h-[34px] px-3 bg-black/75 backdrop-blur border border-[var(--ol-line)] text-[12.5px] text-[var(--ol-gold)] flex items-center gap-1.5" aria-label="내 위치로 찾기">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+            {finding ? '찾는 중…' : '내 위치로 찾기'}
+          </button>
           {selShop && (
             <div className="absolute left-3 right-3 bottom-3 z-[500]">
               <Link to={`/partners/${selShop.id}`} className="ol-card-gold flex gap-3 p-3 bg-[#111114]">
-                <Img src={selShop.image} alt={selShop.name} className="w-[86px] h-[86px] rounded-[4px] flex-shrink-0" />
+                <Img src={selShop.image} alt={selShop.name} className={`w-[86px] h-[86px] rounded-[4px] flex-shrink-0 ${selShop.isOpen ? '' : 'ol-lights-off'}`} />
                 <div className="min-w-0 flex-1 py-0.5">
                   <p className="flex items-center gap-1.5"><b className="text-[16px] font-semibold truncate">{selShop.name}</b>{selShop.isPremium && <VipBadge />}</p>
                   <p className="mt-1 text-[12.5px] text-[var(--ol-sub)]">{selShop.mainType} · {selShop.district} {selShop.area}</p>
-                  <p className="mt-1.5 flex items-center gap-1 text-[12.5px]"><Ic.Star size={12} className="text-[var(--ol-gold)]" />{selShop.rating ? five(selShop.rating).toFixed(1) : '신규'}</p>
+                  <p className="mt-1.5 flex items-center gap-1 text-[12.5px]"><Ic.Star size={12} className="text-[var(--ol-gold)]" />{selShop.rating ? five(selShop.rating).toFixed(1) : '신규'}{!selShop.isOpen && <span className="ml-2 text-white/45">{openLabel(selShop)}</span>}</p>
                 </div>
                 <Ic.Next size={18} className="self-center text-[var(--ol-gold)]" />
               </Link>
@@ -148,7 +163,7 @@ export default function Partners() {
           <p className="absolute left-3 top-3 z-[500] h-[30px] px-3 rounded-[4px] bg-black/70 text-[12.5px] text-[var(--ol-gold)] flex items-center border border-[var(--ol-line)]">업장 {list.length}곳</p>
         </div>
       ) : (
-        <div className="px-4 pb-8">
+        <div className="px-4 pb-24">
           <div className="flex items-center justify-between py-1">
             <p className="text-[13px] text-[var(--ol-sub)]">총 <b className="text-[var(--ol-gold)]">{list.length}</b>곳</p>
             <div className="flex gap-3 text-[13px]">
@@ -168,6 +183,9 @@ export default function Partners() {
           )}
         </div>
       )}
+      <button onClick={() => { setSel(null); set('view', view === 'map' ? '' : 'map'); window.scrollTo({ top: 0 }); }} className="ol-float-btn">
+        {view === 'map' ? <><Ic.List size={18} />목록으로 보기</> : <><Ic.MapIcon size={18} />지도로 보기</>}
+      </button>
     </div>
   );
 }
@@ -197,6 +215,8 @@ export function PartnerDetail() {
   const [write, setWrite] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
 
+  const [mgrs, setMgrs] = useState<Manager[] | null>(null);
+  useEffect(() => { setMgrs(null); api.get(`/managers?shopId=${id}`).then(r => setMgrs(r.data.fallback ? [] : r.data.managers)).catch(() => setMgrs([])); }, [id]);
   const load = () => api.get(`/shops/${id}`).then(r => { setD(r.data); setFav(r.data.isFavorite); }).catch(e => setErr(errMsg(e, '업장을 찾을 수 없어요')));
   useEffect(() => { load(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -223,8 +243,9 @@ export function PartnerDetail() {
       {/* 사진 */}
       <div className="relative">
         <div ref={scroller} className="flex overflow-x-auto snap-x snap-mandatory ol-scroll-x" onScroll={e => { const el = e.currentTarget; setIdx(Math.round(el.scrollLeft / el.clientWidth)); }}>
-          {imgs.map((src, i) => <Img key={i} src={src} alt={`${d.name} 사진 ${i + 1}`} className="w-full flex-shrink-0 aspect-[4/3] snap-center" />)}
+          {imgs.map((src, i) => <Img key={i} src={src} alt={`${d.name} 사진 ${i + 1}`} className={`w-full flex-shrink-0 aspect-[4/3] snap-center ${d.isOpen ? '' : 'ol-lights-off'}`} />)}
         </div>
+        {!d.isOpen && <span className="absolute left-3 bottom-3 h-[24px] px-2.5 rounded-[3px] bg-black/60 text-[12px] text-white/65 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-white/35" />{openLabel(d)}</span>}
         <span className="absolute right-3 bottom-3 h-[24px] px-2.5 rounded-[3px] bg-black/60 text-[12px] flex items-center">{idx + 1} / {imgs.length}</span>
       </div>
 
@@ -232,8 +253,34 @@ export function PartnerDetail() {
         <div className="flex items-center gap-2"><h1 className="ol-serif-kr text-[24px] font-semibold">{d.name}</h1>{d.isPremium && <VipBadge />}</div>
         <p className="mt-1.5 text-[13.5px] text-[var(--ol-sub)]">{d.mainType} · {d.district} {d.area}</p>
         <p className="mt-2 flex items-center gap-2 text-[14px]"><Stars value={r5} size={15} /><b>{r5 ? r5.toFixed(1) : '신규'}</b><span className="text-[var(--ol-mute)]">후기 {d.reviewCount}</span></p>
+        {shopTags(d).length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{shopTags(d).map(t => <span key={t} className={`ol-tag ${t === '24시간' ? 'ol-tag-gold' : ''}`}>{t}</span>)}</div>}
         {d.intro && <p className="mt-4 text-[14.5px] leading-[1.7] text-[#d9d3c8] whitespace-pre-line">{d.intro}</p>}
       </section>
+
+      {/* 소속 부장 — 옆으로 촤라락 */}
+      {mgrs && mgrs.length > 0 && (
+        <section className="pt-8">
+          <div className="px-5 flex items-end justify-between">
+            <div><p className="ol-eyebrow">MANAGERS</p><p className="mt-1.5 ol-serif-kr text-[18px]">소속 부장 <span className="text-[var(--ol-gold)]">{mgrs.length}</span></p></div>
+            <Link to={`/managers?shopId=${d.id}`} className="text-[12.5px] text-[var(--ol-gold)] flex items-center gap-0.5">전체 보기<Ic.Next size={13} /></Link>
+          </div>
+          <div className="mt-4 px-5 scroll-px-5 flex gap-3 ol-scroll-x snap-x ol-cascade after:content-[''] after:w-px after:flex-shrink-0">
+            {mgrs.map((m, i) => (
+              <div key={m.id} style={{ animationDelay: `${i * 90}ms` }} className="snap-start w-[132px] flex-shrink-0">
+                <Link to={`/managers/${m.id}`} className="block relative">
+                  <Img src={m.photoUrl} alt={m.name} className="w-[132px] h-[164px] rounded-[4px]" />
+                  {m.isRecommended && <span className="absolute left-1.5 top-1.5 h-[18px] px-1.5 bg-black/70 text-[10px] font-bold tracking-wider text-[var(--ol-gold)] flex items-center">추천</span>}
+                </Link>
+                <p className="mt-2 text-[14.5px] font-semibold">{m.name}</p>
+                <div className="mt-0.5"><StatusDot s={m.status} /></div>
+                <button onClick={() => callManager(m.id)} className="mt-2 w-full h-[34px] ol-btn-line text-[12.5px] flex items-center justify-center gap-1"><Ic.Phone size={14} />전화</button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <AiAnalysis shopId={d.id} />
 
       {features.length > 0 && (
         <section className="px-5 pt-6">
@@ -320,12 +367,68 @@ export function PartnerDetail() {
 
       {/* 아래 고정 */}
       <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-[var(--ol-line)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">
-        <Link to={`/managers?shopId=${d.id}`} className="h-[56px] w-full ol-btn-gold text-[16px] flex items-center justify-center gap-2">
-          <Ic.ChatPlain size={20} />문의하기 <span className="text-[13px] font-semibold opacity-75">(부장 안내 및 예약)</span>
-        </Link>
+        <a href={`tel:${d.phone}`} className="h-[56px] w-full ol-btn-gold text-[16px] flex items-center justify-center gap-2">
+          <Ic.Phone size={20} />전화 문의 <span className="text-[13px] font-semibold opacity-75">(예약 · 안내)</span>
+        </a>
       </div>
       <ReviewSheet open={write} onClose={() => setWrite(false)} shopId={d.id} onDone={() => { setWrite(false); load(); }} />
     </div>
+  );
+}
+
+// ── 업장 AI 분석(Gemini) — 열면 한 번 불러옴, 막대 점수·좋은 점·참고할 점·추천 자리 ──
+interface Ai { headline: string; summary: string; scores: { label: string; score: number }[]; strengths: string[]; cautions: string[]; bestFor: string[]; tip: string; basedOn: number }
+function AiAnalysis({ shopId }: { shopId: string }) {
+  const [a, setA] = useState<Ai | null>(null);
+  const [err, setErr] = useState('');
+  const [go, setGo] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  // 화면에 들어올 때 불러옴(스크롤 안 하면 호출 안 함)
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setGo(true); io.disconnect(); } }, { rootMargin: '200px' });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  useEffect(() => { if (go) api.get(`/shops/${shopId}/ai`).then(r => setA(r.data)).catch(e => setErr(errMsg(e, 'AI 분석을 불러오지 못했어요'))); }, [go, shopId]);
+  return (
+    <section ref={box} className="px-5 pt-10">
+      <div className="flex items-center gap-2">
+        <p className="ol-eyebrow">MANWOL AI INSIGHT</p>
+        <span className="h-[18px] px-1.5 text-[10px] tracking-wider text-[var(--ol-gold)] border border-[var(--ol-gold)]/45 flex items-center">AI</span>
+      </div>
+      <p className="mt-1.5 ol-serif-kr text-[18px]">업장 AI 분석</p>
+      <div className="mt-4 relative overflow-hidden p-5 border border-[var(--ol-gold)]/30 bg-[linear-gradient(160deg,rgba(216,183,126,.07),rgba(255,255,255,.01)_55%)]">
+        {err ? <p className="text-[13.5px] text-[var(--ol-sub)]">{err}</p> : !a ? (
+          <div className="space-y-3">
+            <p className="text-[12.5px] text-[var(--ol-gold)] flex items-center gap-2"><span className="w-1.5 h-1.5 rounded-full bg-[var(--ol-gold)] animate-pulse" />후기와 업장 정보를 읽는 중…</p>
+            {[90, 70, 80].map(w => <div key={w} className="h-[12px] bg-white/[.06] animate-pulse" style={{ width: `${w}%` }} />)}
+          </div>
+        ) : (
+          <div className="ol-fade-in">
+            <p className="ol-serif-kr text-[19px] leading-snug ol-gold-text">“{a.headline}”</p>
+            <p className="mt-3 text-[14px] leading-[1.75] text-[#d9d3c8]">{a.summary}</p>
+            {a.scores.length > 0 && (
+              <div className="mt-5 space-y-3">
+                {a.scores.map(s => (
+                  <div key={s.label} className="flex items-center gap-3 text-[12.5px]">
+                    <span className="w-[70px] text-[var(--ol-sub)]">{s.label}</span>
+                    <span className="flex-1 h-[3px] bg-white/10 overflow-hidden"><span className="block h-full bg-[var(--ol-gold)] ol-ai-bar" style={{ width: `${s.score}%` }} /></span>
+                    <b className="w-[26px] text-right font-semibold text-[var(--ol-gold)]">{s.score}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className="mt-6 grid grid-cols-1 gap-5">
+              {a.strengths.length > 0 && <div><p className="text-[11px] tracking-[.22em] text-[var(--ol-gold)]">STRENGTHS</p><ul className="mt-2 space-y-1.5">{a.strengths.map(t => <li key={t} className="flex gap-2 text-[13.5px]"><Ic.Check size={15} className="text-[var(--ol-gold)] mt-0.5 flex-shrink-0" />{t}</li>)}</ul></div>}
+              {a.cautions.length > 0 && <div><p className="text-[11px] tracking-[.22em] text-white/45">NOTE</p><ul className="mt-2 space-y-1.5">{a.cautions.map(t => <li key={t} className="flex gap-2 text-[13.5px] text-[var(--ol-sub)]"><Ic.Info size={15} className="mt-0.5 flex-shrink-0" />{t}</li>)}</ul></div>}
+            </div>
+            {a.bestFor.length > 0 && <div className="mt-5 flex flex-wrap gap-1.5">{a.bestFor.map(t => <span key={t} className="ol-tag ol-tag-gold">#{t}</span>)}</div>}
+            {a.tip && <p className="mt-5 pt-4 border-t border-white/10 text-[13px] leading-relaxed text-[var(--ol-sub)]"><b className="text-[var(--ol-gold)] font-semibold mr-1.5">TIP</b>{a.tip}</p>}
+            <p className="mt-4 text-[11px] text-[var(--ol-mute)]">회원 후기 {a.basedOn}건과 업장 정보를 바탕으로 AI가 정리했어요. 실제와 다를 수 있어요.</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

@@ -14,6 +14,8 @@ export interface ShopCardData {
   therapist: string;
   categories: string[];
   eventTags: string[];
+  facilities?: string[];
+  phone?: string;
   image: string | null;
   isPremium: boolean;
   rating: number;

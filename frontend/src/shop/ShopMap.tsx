@@ -10,6 +10,8 @@ export interface MapPin {
   name: string;
   price?: number | null;
   therapist?: string;
+  img?: string | null; // 업장 프로필 사진(있으면 이름 옆)
+  closed?: boolean; // 지금 영업 전·끝 → 불 꺼진 듯 흐리게
 }
 
 interface Props {
@@ -44,7 +46,8 @@ function pinHtml(p: MapPin, selected: boolean, single?: boolean) {
   const c = TH_COLOR[p.therapist ?? ''] ?? '#6B7280';
   const ch = TH_CH[p.therapist ?? ''] ?? '·';
   const price = p.price ? `${p.price.toLocaleString()}원` : '';
-  return `<div class="pa-pin${selected ? ' is-on' : ''}"><span class="pa-pin-dot" style="background:${c}">${ch}</span><span class="pa-pin-body"><b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : ''}</span></div>`;
+  const av = p.img ? `<img class="pa-pin-av" src="${esc(p.img)}" alt="" />` : '';
+  return `<div class="pa-pin${selected ? ' is-on' : ''}${p.closed ? ' is-closed' : ''}${av ? ' has-av' : ''}"><span class="pa-pin-dot" style="background:${c}">${ch}</span><span class="pa-pin-body">${av}<b>${esc(p.name)}</b>${price ? `<em>${price}</em>` : ''}</span></div>`;
 }
 
 const ME_HTML = '<div class="pa-me"><span></span></div>';

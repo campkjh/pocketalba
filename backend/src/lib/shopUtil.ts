@@ -125,6 +125,8 @@ export function shopCard(s: ShopWithCourses, here?: { lat: number; lng: number }
     therapist: s.therapist,
     categories: parseList(s.categories),
     eventTags: parseList(s.eventTags),
+    facilities: parseList(s.facilities),
+    phone: s.phone,
     image: parseList(s.images)[0] ?? null,
     isPremium: s.isPremium,
     rating,

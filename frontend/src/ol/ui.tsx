@@ -167,7 +167,7 @@ function Tab({ to, label, icon, end }: { to: string; label: string; icon: (on: b
 
 export function OlTabBar() {
   return (
-    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-[var(--ol-line)] h-[calc(66px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] flex">
+    <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-[#0b0b0d]/95 backdrop-blur-md border-t border-x border-[var(--ol-line)] rounded-t-[22px] overflow-hidden h-[calc(66px+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] flex">
       <Tab to="/" end label="ViP" icon={on => (on ? <Ic.CrownFill size={24} /> : <Ic.Crown size={24} />)} />
       <Tab to="/partners" label="제휴업체" icon={() => <Ic.Layers size={24} />} />
       <Tab to="/community" label="커뮤니티" icon={() => <Ic.Chat size={24} />} />

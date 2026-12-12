@@ -119,6 +119,24 @@ textarea.ol-input:focus { border-color: var(--ol-gold); }
 .ol-map-dark .pa-pin.is-on .pa-pin-body { background: #d2b27a; border-color: #d2b27a; }
 .ol-map-dark .pa-pin.is-on .pa-pin-body b { color: #1a140a; }
 .ol-map-dark .pa-pin-single { filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+/* 핀 업장 사진(이름 옆 작은 사각) · 영업 전 = 불 꺼진 듯 */
+.ol-map-dark .pa-pin-body { display: inline-flex; align-items: center; gap: 6px; }
+.ol-map-dark .pa-pin.has-av .pa-pin-body { padding-left: 11px; }
+.ol-map-dark .pa-pin-av { width: 20px; height: 20px; border-radius: 2px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(216,183,126,.45); }
+.ol-map-dark .pa-pin.is-closed { filter: grayscale(.85) brightness(.55) drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+.ol-map-dark .pa-pin.is-closed.is-on { filter: grayscale(.4) brightness(.85) drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+/* 업장 카드 사진: 영업 전이면 불 꺼진 듯 */
+.ol-lights-off { filter: brightness(.42) saturate(.45); transition: filter .4s ease; }
+/* 지도로 보기 떠 있는 단추 */
+.ol-float-btn { position: fixed; left: 50%; transform: translateX(-50%); z-index: 45; bottom: calc(84px + env(safe-area-inset-bottom)); height: 44px; padding: 0 20px;
+  display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; color: #15110a; border-radius: 999px;
+  background: rgba(214,182,124,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 6px 22px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,242,215,.8); }
+.ol-float-btn:active { transform: translateX(-50%) scale(.97); }
+/* 소속 부장 촤라락 */
+.ol-cascade > * { opacity: 0; animation: olCascade .55s cubic-bezier(.2,.8,.2,1) forwards; }
+@keyframes olCascade { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+.ol-tag { height: 22px; padding: 0 7px; display: inline-flex; align-items: center; font-size: 11px; letter-spacing: .02em; color: #cfc6b4; border: 1px solid rgba(255,255,255,.14); }
+.ol-tag-gold { color: var(--ol-gold); border-color: rgba(216,183,126,.45); }
 .ol-map-dark .pa-pin-single path { fill: #d8b77e; }
 .ol-map-dark .pa-pin-single circle { fill: #141417; }
 
@@ -171,3 +189,6 @@ textarea.ol-input:focus { border-color: var(--ol-gold); }
 .ol-mag-zoom { animation: olMagZoom 14s ease-out both; }
 @keyframes olMagZoom { from { transform: scale(1.08); } to { transform: scale(1); } }
 .ol-dropcap::first-letter { float: left; font-family: 'Noto Serif KR', serif; font-size: 3.4em; line-height: .9; padding: .08em .12em 0 0; color: var(--ol-gold); }
+
+.ol-ai-bar { animation: olAiBar 1.1s cubic-bezier(.2,.8,.2,1) both; transform-origin: left; }
+@keyframes olAiBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
