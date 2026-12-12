@@ -91,7 +91,7 @@ export default function VipHome() {
         <div className="mt-5 space-y-4">
           {TIERS.map(t => (
             <article key={t.key} className="relative overflow-hidden rounded-[4px] border" style={{ borderColor: `${t.accent}55` }}>
-              <img src={IMG(t.img)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
+              <BgVideo src={`video/card-${t.key.toLowerCase()}.mp4`} poster={t.img} className="absolute inset-0 w-full h-full opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/55 to-black/85" />
               <div className="relative p-5">
                 <div className="flex items-start justify-between">
