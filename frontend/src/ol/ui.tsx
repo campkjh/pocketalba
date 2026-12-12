@@ -96,7 +96,7 @@ function AdultScreen() {
             <input className="ol-input text-center" inputMode="numeric" maxLength={2} placeholder="DD" value={d} onChange={e => setD(e.target.value.replace(/\D/g, ''))} aria-label="태어난 날" />
           </div>
           <button onClick={() => setAgree(a => !a)} className="mt-4 flex items-center gap-2.5 text-left">
-            <span className={`w-[22px] h-[22px] rounded-[7px] border flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={16} strokeWidth={2.4} />}</span>
+            <span className={`w-[22px] h-[22px] rounded-[4px] border flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={16} strokeWidth={2.4} />}</span>
             <span className="text-[14px] text-[var(--ol-text)]">본인은 만 19세 이상입니다</span>
           </button>
           {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
@@ -142,7 +142,7 @@ export function OlHeader({ title, back, right }: { title?: string; back?: boolea
       {title ? <h1 className="ol-serif-kr text-[17px] font-semibold text-[var(--ol-text)] truncate">{title}</h1> : <Logo />}
       <div className="w-[88px] flex justify-end items-center gap-2">
         {right ?? (
-          <span className={`h-[26px] px-2.5 rounded-full border text-[11px] font-semibold flex items-center gap-1 ${adult ? 'border-[var(--ol-line)] text-[var(--ol-gold)]' : 'border-[#ff8a7a]/50 text-[#ffb3a8]'}`}>
+          <span className={`h-[26px] px-2.5 rounded-[3px] border text-[11px] font-semibold flex items-center gap-1 ${adult ? 'border-[var(--ol-line)] text-[var(--ol-gold)]' : 'border-[#ff8a7a]/50 text-[#ffb3a8]'}`}>
             <b className="font-bold">19+</b> {adult ? '인증완료' : '성인인증'}
           </span>
         )}
@@ -246,7 +246,7 @@ export function SectionTitle({ en, ko, right }: { en?: string; ko: string; right
 }
 
 export function VipBadge({ tier = 'VIP' }: { tier?: string }) {
-  return <span className="inline-flex items-center h-[18px] px-1.5 rounded-[5px] border border-[var(--ol-gold)]/60 text-[10px] font-bold tracking-wider text-[var(--ol-gold)] bg-[var(--ol-gold)]/10">{tier}</span>;
+  return <span className="inline-flex items-center h-[18px] px-1.5 rounded-[4px] border border-[var(--ol-gold)]/60 text-[10px] font-bold tracking-wider text-[var(--ol-gold)] bg-[var(--ol-gold)]/10">{tier}</span>;
 }
 
 export function Stars({ value, size = 13 }: { value: number; size?: number }) {

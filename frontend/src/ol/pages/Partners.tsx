@@ -39,13 +39,13 @@ function useFav() {
 
 export function PartnerCard({ s, fav, onFav }: { s: ShopCardData; fav: boolean; onFav: () => void }) {
   return (
-    <article className="ol-card ol-press-card overflow-hidden ol-fade-in p-2">
-      <Link to={`/partners/${s.id}`} className="block relative aspect-[16/9] rounded-[20px] overflow-hidden">
+    <article className="ol-press-card ol-fade-in py-6">
+      <Link to={`/partners/${s.id}`} className="block relative aspect-[16/9] rounded-[4px] overflow-hidden">
         <Img src={s.image} alt={`${s.name} 내부`} className="w-full h-full" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-        {s.isOpen && <span className="absolute left-3 top-3 h-[22px] px-2 rounded-full bg-black/55 backdrop-blur text-[11px] text-[var(--ol-green)] flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[var(--ol-green)]" />영업중</span>}
+        {s.isOpen && <span className="absolute left-3 top-3 h-[22px] px-2 rounded-[3px] bg-black/55 backdrop-blur text-[11px] text-[var(--ol-green)] flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-[var(--ol-green)]" />영업중</span>}
       </Link>
-      <div className="px-3 pt-3 pb-2.5">
+      <div className="pt-4">
         <div className="flex items-start justify-between gap-2">
           <Link to={`/partners/${s.id}`} className="min-w-0">
             <p className="flex items-center gap-1.5"><b className="text-[17px] font-semibold truncate">{s.name}</b>{s.isPremium && <VipBadge />}</p>
@@ -114,11 +114,11 @@ export default function Partners() {
       )}
       <div className="sticky top-[60px] z-30 bg-[#09090b]/95 backdrop-blur-md pt-3 pb-3">
         <div className="px-4 flex gap-2">
-          <label className="flex-1 h-[44px] rounded-[14px] bg-[#131316] border border-[var(--ol-line2)] flex items-center gap-2 px-3.5">
+          <label className="flex-1 h-[44px] rounded-[4px] bg-[#131316] border border-[var(--ol-line2)] flex items-center gap-2 px-3.5">
             <Ic.Search size={18} className="text-[var(--ol-mute)]" />
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="업장명 · 지역 검색" className="flex-1 bg-transparent outline-none text-[15px] placeholder:text-[#5d5952]" />
           </label>
-          <button onClick={() => set('view', view === 'map' ? '' : 'map')} className="h-[44px] px-3.5 rounded-[14px] border border-[var(--ol-line)] text-[var(--ol-gold)] flex items-center gap-1.5 text-[13.5px] font-semibold">
+          <button onClick={() => set('view', view === 'map' ? '' : 'map')} className="h-[44px] px-3.5 rounded-[4px] border border-[var(--ol-line)] text-[var(--ol-gold)] flex items-center gap-1.5 text-[13.5px] font-semibold">
             {view === 'map' ? <><Ic.List size={18} />목록</> : <><Ic.MapIcon size={18} />지도</>}
           </button>
         </div>
@@ -135,7 +135,7 @@ export default function Partners() {
           {selShop && (
             <div className="absolute left-3 right-3 bottom-3 z-[500]">
               <Link to={`/partners/${selShop.id}`} className="ol-card-gold flex gap-3 p-3 bg-[#111114]">
-                <Img src={selShop.image} alt={selShop.name} className="w-[86px] h-[86px] rounded-[12px] flex-shrink-0" />
+                <Img src={selShop.image} alt={selShop.name} className="w-[86px] h-[86px] rounded-[4px] flex-shrink-0" />
                 <div className="min-w-0 flex-1 py-0.5">
                   <p className="flex items-center gap-1.5"><b className="text-[16px] font-semibold truncate">{selShop.name}</b>{selShop.isPremium && <VipBadge />}</p>
                   <p className="mt-1 text-[12.5px] text-[var(--ol-sub)]">{selShop.mainType} · {selShop.district} {selShop.area}</p>
@@ -145,7 +145,7 @@ export default function Partners() {
               </Link>
             </div>
           )}
-          <p className="absolute left-3 top-3 z-[500] h-[30px] px-3 rounded-[14px] bg-black/70 text-[12.5px] text-[var(--ol-gold)] flex items-center border border-[var(--ol-line)]">업장 {list.length}곳</p>
+          <p className="absolute left-3 top-3 z-[500] h-[30px] px-3 rounded-[4px] bg-black/70 text-[12.5px] text-[var(--ol-gold)] flex items-center border border-[var(--ol-line)]">업장 {list.length}곳</p>
         </div>
       ) : (
         <div className="px-4 pb-8">
@@ -162,7 +162,7 @@ export default function Partners() {
           ) : list.length === 0 ? (
             <Empty text="조건에 맞는 업장이 없어요" sub="다른 종류나 검색어로 찾아보세요" />
           ) : (
-            <div className="mt-3 space-y-4">
+            <div className="mt-3 ol-list">
               {list.map(s => <PartnerCard key={s.id} s={s} fav={favs.has(s.id)} onFav={() => toggle(s.id)} />)}
             </div>
           )}
@@ -225,7 +225,7 @@ export function PartnerDetail() {
         <div ref={scroller} className="flex overflow-x-auto snap-x snap-mandatory ol-scroll-x" onScroll={e => { const el = e.currentTarget; setIdx(Math.round(el.scrollLeft / el.clientWidth)); }}>
           {imgs.map((src, i) => <Img key={i} src={src} alt={`${d.name} 사진 ${i + 1}`} className="w-full flex-shrink-0 aspect-[4/3] snap-center" />)}
         </div>
-        <span className="absolute right-3 bottom-3 h-[24px] px-2.5 rounded-full bg-black/60 text-[12px] flex items-center">{idx + 1} / {imgs.length}</span>
+        <span className="absolute right-3 bottom-3 h-[24px] px-2.5 rounded-[3px] bg-black/60 text-[12px] flex items-center">{idx + 1} / {imgs.length}</span>
       </div>
 
       <section className="px-5 pt-5">
@@ -262,7 +262,7 @@ export function PartnerDetail() {
 
       <section className="px-5 pt-8">
         <SectionTitle ko="이용 안내" />
-        <dl className="mt-3 ol-card divide-y divide-[var(--ol-line2)]">
+        <dl className="mt-3 ol-list">
           {([
             [Ic.Clock, '영업시간', hours],
             [Ic.Pin, '위치', `${d.address}${d.addressDetail ? ` ${d.addressDetail}` : ''}${d.station ? `\n${d.station}` : ''}`],
@@ -275,7 +275,7 @@ export function PartnerDetail() {
             </div>
           ))}
         </dl>
-        <div className="mt-3 ol-map-dark h-[170px] rounded-[20px] overflow-hidden border border-[var(--ol-line2)]">
+        <div className="mt-3 ol-map-dark h-[170px] rounded-[4px] overflow-hidden border border-[var(--ol-line2)]">
           <ShopMap center={{ lat: d.lat, lng: d.lng }} zoom={16} pins={[{ id: d.id, lat: d.lat, lng: d.lng, name: d.name }]} single className="w-full h-full" />
         </div>
         <a href={naverMapLink(d.name, d.lat, d.lng)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-[13px] text-[var(--ol-gold)]">네이버 지도에서 길찾기 <Ic.Next size={14} /></a>
@@ -294,7 +294,7 @@ export function PartnerDetail() {
             {([['서비스', d.subScores.service], ['컨디션', d.subScores.condition], ['만족도', d.subScores.satisfy]] as const).map(([k, v]) => (
               <div key={k} className="flex items-center gap-2.5 text-[12.5px]">
                 <span className="w-[44px] text-[var(--ol-sub)]">{k}</span>
-                <span className="flex-1 h-[5px] rounded-full bg-white/8 overflow-hidden bg-[#26252a]"><span className="block h-full rounded-full bg-gradient-to-r from-[#b48a4f] to-[#ecd3a1]" style={{ width: `${((v ?? r5) / 5) * 100}%` }} /></span>
+                <span className="flex-1 h-[5px] rounded-full bg-white/8 overflow-hidden bg-[#26252a]"><span className="block h-full rounded-full bg-[var(--ol-gold)]" style={{ width: `${((v ?? r5) / 5) * 100}%` }} /></span>
                 <b className="w-[26px] text-right font-semibold">{(v ?? r5 ?? 0).toFixed(1)}</b>
               </div>
             ))}

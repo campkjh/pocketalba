@@ -21,26 +21,32 @@
 .ol-serif { font-family: var(--ol-serif); }
 .ol-serif-kr { font-family: var(--ol-serif-kr); }
 .ol-gold-text {
-  background: linear-gradient(180deg, #f6e4bd 0%, #d8b77e 45%, #a98149 100%);
+  background: linear-gradient(180deg, #efdcb4 0%, #d3b37c 60%, #c1a06a 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .ol-btn-gold {
-  background: linear-gradient(180deg, #e9cf9c 0%, #d2ad6f 55%, #b48a4f 100%);
-  color: #1a140a; font-weight: 700; border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 18px rgba(184,146,90,.18);
-  transition: transform .12s, filter .12s;
+  /* 단색 금(아만 톤) — 그라데이션·광택 없음, 아주 옅은 윗선만 */
+  background: #d2b27a; color: #15110a; font-weight: 600; letter-spacing: .02em; border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16);
+  transition: background-color .2s ease, filter .2s ease;
 }
-.ol-btn-gold:active { transform: scale(.98); filter: brightness(.95); }
+.ol-btn-gold:hover { background: #dcbd87; }
+.ol-btn-gold:active { background: #c4a46d; }
 .ol-btn-gold:disabled { filter: grayscale(.6) brightness(.6); }
 .ol-btn-line {
-  border: 0; box-shadow: inset 0 0 0 1px var(--ol-line); color: var(--ol-gold); border-radius: 16px; font-weight: 600;
-  background: rgba(216,183,126,.04); transition: transform .12s, background .12s;
+  border: 0; box-shadow: inset 0 0 0 1px rgba(216,183,126,.45); color: var(--ol-gold); border-radius: 4px; font-weight: 500; letter-spacing: .02em;
+  background: transparent; transition: background-color .2s ease;
 }
-.ol-btn-line:active { transform: scale(.98); background: rgba(216,183,126,.1); }
-.ol-card { background: #151518; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); border-radius: 26px; }
-.ol-card-gold { background: #151518; border: 0; box-shadow: inset 0 0 0 1px rgba(216,183,126,.22); border-radius: 26px; }
+.ol-btn-line:active { background: rgba(216,183,126,.08); }
+/* 카드 = 채운 판 대신 얇은 선 */
+.ol-card { background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.09); border-radius: 4px; }
+.ol-card-gold { background: transparent; border: 0; box-shadow: inset 0 0 0 1px rgba(216,183,126,.3); border-radius: 4px; }
+.ol-card.animate-pulse, .ol-card-gold.animate-pulse { background: #141417; box-shadow: none; }
+/* 목록 = 판으로 묶지 않고 위·사이 선으로만 */
+.ol-list { border-top: 1px solid var(--ol-line2); }
+.ol-list > * { border-bottom: 1px solid var(--ol-line2); }
 .ol-input {
-  width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1px solid transparent;
+  width: 100%; height: 52px; padding: 0 16px; border-radius: 4px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.12);
   color: var(--ol-text); font-size: 16px; outline: none; transition: border-color .15s;
 }
 .ol-input::placeholder { color: #5d5952; }
@@ -53,10 +59,10 @@ textarea.ol-input { height: auto; padding: 14px 16px; line-height: 1.6; }
 @keyframes olFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .ol-sheet-in { animation: olSheet .28s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes olSheet { from { transform: translateY(100%); } to { transform: none; } }
-.ol-glow { box-shadow: 0 0 0 1px rgba(216,183,126,.35), 0 0 24px rgba(216,183,126,.12); }
+.ol-glow { box-shadow: inset 0 0 0 1px rgba(216,183,126,.55); }
 .ol-tab-on::after {
   content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 2px; transform: translateX(-50%);
-  background: var(--ol-gold); box-shadow: 0 0 12px 2px rgba(216,183,126,.55); border-radius: 2px;
+  background: var(--ol-gold); border-radius: 0;
 }
 /* 지도 칸: 밝은 지도 그림(네이버 타일·OSM 타일)만 뒤집어 어둡게, 핀·로고는 그대로 */
 .ol-map-dark { background: #0d0d10; }
@@ -70,36 +76,41 @@ textarea.ol-input { height: auto; padding: 14px 16px; line-height: 1.6; }
   width: 24px; height: 24px; line-height: 20px; font-size: 0; border: 2px solid #d8b77e;
   background: radial-gradient(circle at 50% 50%, #f1dcb0 0 3px, #1a160e 4px) !important;
 }
-.ol-map-dark .pa-pin-body { background: #141417; border: 1px solid rgba(216,183,126,.55); margin-left: -8px; padding: 4px 11px 4px 13px; }
+.ol-map-dark .pa-pin-body { border-radius: 3px !important; background: #141417; border: 1px solid rgba(216,183,126,.55); margin-left: -8px; padding: 4px 11px 4px 13px; }
 .ol-map-dark .pa-pin-body b { color: #f3eee5; font-weight: 600; }
 .ol-map-dark .pa-pin-body em { color: #d8b77e; }
-.ol-map-dark .pa-pin.is-on .pa-pin-body { background: linear-gradient(180deg, #e9cf9c, #b48a4f); border-color: #e9cf9c; }
+.ol-map-dark .pa-pin.is-on .pa-pin-body { background: #d2b27a; border-color: #d2b27a; }
 .ol-map-dark .pa-pin.is-on .pa-pin-body b { color: #1a140a; }
 .ol-map-dark .pa-pin-single { filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
 .ol-map-dark .pa-pin-single path { fill: #d8b77e; }
 .ol-map-dark .pa-pin-single circle { fill: #141417; }
 
-/* ── 원라인 모양·손맛(261212) — 색은 검정·금 그대로, 모양만 원라인 카드 키트 ──
- * 카드 r26 · 묶음 판 r34(유리) · 칩·입력 r14 · 단추 r16 · 아이콘 칸 = 스쿼클 */
-.ol-tile, .ol-tile-r { border-radius: 30%; }
-.ol-tile { background: rgba(216,183,126,.08); box-shadow: inset 0 0 0 1px rgba(216,183,126,.18); color: var(--ol-gold); }
+/* ── 모양(261212 아만 톤) — 색은 검정·금 그대로, 모서리 4·얇은 선·단색 ── */
+.ol-tile, .ol-tile-r { border-radius: 4px; }
+.ol-tile { background: transparent; box-shadow: inset 0 0 0 1px rgba(216,183,126,.32); color: var(--ol-gold); }
 .ol-chip {
-  display: inline-flex; align-items: center; justify-content: center; border-radius: 14px; font-weight: 500;
-  background: rgba(255,255,255,.06); color: var(--ol-sub);
-  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, scale .35s cubic-bezier(.34,1.56,.64,1);
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 400; letter-spacing: .01em;
+  background: transparent; color: var(--ol-sub); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, scale .35s cubic-bezier(.34,1.56,.64,1);
 }
-.ol-chip[aria-pressed="true"] { background: rgba(216,183,126,.16); color: var(--ol-gold3); font-weight: 600; box-shadow: inset 0 0 0 1.5px rgba(216,183,126,.75); }
-/* 떠 있는 판(원라인 .jj-pop) — 유리 흰 10% + 안쪽 카드 */
+.ol-chip[aria-pressed="true"] { background: rgba(216,183,126,.08); color: var(--ol-gold3); font-weight: 500; box-shadow: inset 0 0 0 1px rgba(216,183,126,.8); }
+/* 떠 있는 판 */
 .ol-pop {
-  display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 34px; overscroll-behavior: contain;
-  background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 16px 48px rgba(0,0,0,.45);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
-  animation: olFloatIn .42s cubic-bezier(.2,.9,.25,1.12) both;
+  display: flex; flex-direction: column; border-radius: 4px; overscroll-behavior: contain;
+  background: #121215; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 24px 60px rgba(0,0,0,.6);
+  animation: olFloatIn .42s cubic-bezier(.2,.9,.25,1) both;
 }
-.ol-pop-card { border-radius: 26px; background: #18181c; }
-@keyframes olFloatIn { from { opacity: 0; transform: translateY(28px) scale(.96); } to { opacity: 1; transform: none; } }
+.ol-pop-card { border-radius: 4px; background: transparent; }
+@keyframes olFloatIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .ol-back-in { animation: olBack .2s ease both; }
 @keyframes olBack { from { opacity: 0; } to { opacity: 1; } }
+/* 제목 세리프 = 굵지 않게(아만) */
+.ol-app .ol-serif { font-weight: 400; }
+.ol-app .ol-serif-kr { font-weight: 500; }
+/* 대문자 작은 라벨 */
+.ol-eyebrow { font-family: var(--ol-serif); font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--ol-gold); }
+/* 밑줄 글 링크(Discover more 결) */
+.ol-link { display: inline-flex; align-items: center; gap: 6px; padding-bottom: 3px; border-bottom: 1px solid rgba(216,183,126,.55); color: var(--ol-gold); font-size: 13px; letter-spacing: .04em; }
 /* 누름 = 살짝 줄었다가 놓으면 스프링(원라인 active:scale .97~.98 + 통통) — scale 속성이라 기존 translate 와 안 겹침 */
 :where(.ol-app) :where(button, a[href], label[for], [role="button"]) {
   transition-property: scale, background-color, color, border-color, box-shadow, opacity, filter;

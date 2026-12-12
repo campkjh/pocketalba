@@ -39,13 +39,13 @@ function ContactSheet({ m, onClose }: { m: Manager | null; onClose: () => void }
           </div>
           <p className="mt-4 text-[13px] leading-relaxed text-[var(--ol-sub)]">"원라인 보고 연락드렸어요"라고 말씀하시면 멤버 혜택으로 안내해 드립니다.</p>
           {err ? <p className="mt-4 text-[13px] text-[#ff8a7a]">{err}</p> : !c ? (
-            <div className="mt-5 h-[110px] rounded-[20px] bg-[#17171b] animate-pulse" />
+            <div className="mt-5 h-[110px] rounded-[4px] bg-[#17171b] animate-pulse" />
           ) : (
             <div className="mt-5 space-y-2.5">
               <a href={`tel:${tel}`} className="h-[56px] w-full ol-btn-gold text-[16px] flex items-center justify-center gap-2"><Ic.Phone size={20} />전화하기 <span className="font-semibold opacity-80">{pretty}</span></a>
               <a href={`sms:${tel}`} className="h-[52px] w-full ol-btn-line text-[15px] flex items-center justify-center gap-2"><Ic.ChatPlain size={19} />문자 보내기</a>
               {c.kakaoId && (
-                <button onClick={() => navigator.clipboard?.writeText(c.kakaoId!).catch(() => {})} className="h-[52px] w-full rounded-[14px] bg-[#FEE500] text-[#191600] font-bold text-[15px] flex items-center justify-center gap-2">
+                <button onClick={() => navigator.clipboard?.writeText(c.kakaoId!).catch(() => {})} className="h-[52px] w-full rounded-[4px] bg-[#FEE500] text-[#191600] font-bold text-[15px] flex items-center justify-center gap-2">
                   <Ic.Kakao size={19} />카카오톡 ID {c.kakaoId} <span className="text-[12px] font-semibold opacity-70">복사</span>
                 </button>
               )}
@@ -59,9 +59,9 @@ function ContactSheet({ m, onClose }: { m: Manager | null; onClose: () => void }
 
 export function ManagerCard({ m, onAsk }: { m: Manager; onAsk: () => void }) {
   return (
-    <article className="ol-card p-3.5 flex gap-3.5 ol-fade-in">
+    <article className="py-4 flex gap-3.5 ol-fade-in">
       <Link to={`/managers/${m.id}`} className="relative flex-shrink-0">
-        <Img src={m.photoUrl} alt={m.name} className="w-[92px] h-[112px] rounded-[14px]" />
+        <Img src={m.photoUrl} alt={m.name} className="w-[92px] h-[112px] rounded-[4px]" />
         {m.isRecommended && <span className="absolute left-1.5 top-1.5 h-[18px] px-1.5 rounded bg-black/70 text-[10px] font-bold tracking-wider text-[var(--ol-gold)] flex items-center">추천</span>}
       </Link>
       <div className="flex-1 min-w-0 flex flex-col">
@@ -103,7 +103,7 @@ export default function Managers() {
   return (
     <div>
       <OlHeader back title="문의하기" />
-      <section className="relative mx-4 mt-4 h-[120px] rounded-[26px] overflow-hidden border border-[var(--ol-line)]">
+      <section className="relative mx-4 mt-4 h-[120px] rounded-[4px] overflow-hidden border border-[var(--ol-line)]">
         <img src={IMG('manager-1.jpg')} alt="" className="absolute right-0 top-0 h-full w-[55%] object-cover object-top opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0d0c0f] via-[#0d0c0f]/90 to-transparent" />
         <div className="relative p-5">
@@ -112,7 +112,7 @@ export default function Managers() {
         </div>
       </section>
       {shopId && (
-        <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-[14px] bg-[var(--ol-gold)]/8 border border-[var(--ol-line)] text-[13px] flex items-center gap-2">
+        <div className="mx-4 mt-3 px-3.5 py-2.5 rounded-[4px] bg-[var(--ol-gold)]/8 border border-[var(--ol-line)] text-[13px] flex items-center gap-2">
           <Ic.Store size={16} className="text-[var(--ol-gold)]" />
           <span className="flex-1 truncate"><b className="text-[var(--ol-gold)]">{shopName || '선택한 업장'}</b> {data?.fallback ? '담당 부장이 없어 전체 부장을 보여드려요' : '담당 부장'}</span>
           <button onClick={() => { const n = new URLSearchParams(sp); n.delete('shopId'); setSp(n, { replace: true }); }} className="text-[var(--ol-mute)]" aria-label="업장 거르기 해제"><Ic.Close size={16} /></button>
@@ -125,8 +125,8 @@ export default function Managers() {
           </button>
         ))}
       </div>
-      <div className="px-4 pt-4 pb-8 space-y-3">
-        {data == null ? [0, 1, 2].map(i => <div key={i} className="ol-card h-[140px] animate-pulse" />)
+      <div className="px-4 pt-2 pb-8 ol-list">
+        {data == null ? [0, 1, 2].map(i => <div key={i} className="my-3 ol-card h-[140px] animate-pulse" />)
           : data.managers.length === 0 ? <Empty text={tab === 'live' ? '지금 상담 가능한 부장이 없어요' : '등록된 부장이 없어요'} sub="잠시 후 다시 확인해 주세요" />
           : data.managers.map(m => <ManagerCard key={m.id} m={m} onAsk={() => setAsk(m)} />)}
       </div>
@@ -163,7 +163,7 @@ export function ManagerDetail() {
           <>
             <p className="mt-7 text-[13px] font-semibold text-[var(--ol-sub)]">담당 업장</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {m.shops.map(s => <Link key={s.id} to={`/partners/${s.id}`} className="h-[36px] px-3.5 rounded-[14px] border border-[var(--ol-line)] text-[13.5px] text-[var(--ol-gold)] flex items-center gap-1">{s.name}<Ic.Next size={13} /></Link>)}
+              {m.shops.map(s => <Link key={s.id} to={`/partners/${s.id}`} className="h-[36px] px-3.5 rounded-[4px] border border-[var(--ol-line)] text-[13.5px] text-[var(--ol-gold)] flex items-center gap-1">{s.name}<Ic.Next size={13} /></Link>)}
             </div>
           </>
         )}

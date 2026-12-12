@@ -90,7 +90,7 @@ export default function VipHome() {
         <SectionTitle en="MEMBERSHIP" ko="멤버십 상품" right={<span className="text-[12px] text-[var(--ol-mute)]">100명 한정 · 추천제</span>} />
         <div className="mt-5 space-y-4">
           {TIERS.map(t => (
-            <article key={t.key} className="relative overflow-hidden rounded-[26px] border" style={{ borderColor: `${t.accent}55` }}>
+            <article key={t.key} className="relative overflow-hidden rounded-[4px] border" style={{ borderColor: `${t.accent}55` }}>
               <img src={IMG(t.img)} alt="" className="absolute inset-0 w-full h-full object-cover opacity-70" />
               <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/55 to-black/85" />
               <div className="relative p-5">
@@ -109,14 +109,14 @@ export default function VipHome() {
                     <li key={p} className="flex items-center gap-2 text-[14px] text-white/90"><Ic.Check size={16} style={{ color: t.accent }} strokeWidth={2} />{p}</li>
                   ))}
                 </ul>
-                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'rounded-[14px] font-bold text-[#111] bg-gradient-to-b from-[#f1f2f5] to-[#b9bcc4]'}`}>
+                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'rounded-[4px] font-semibold tracking-[.02em] text-[#111] bg-[#e2e3e7]'}`}>
                   신청하기
                 </Link>
               </div>
             </article>
           ))}
           {/* 최상위 */}
-          <article className="relative overflow-hidden rounded-[26px] border border-[var(--ol-gold)]/40 bg-[radial-gradient(120%_90%_at_100%_0%,#2a2215_0%,#0c0b0d_60%)] p-5">
+          <article className="relative overflow-hidden rounded-[4px] border border-[var(--ol-gold)]/40 bg-[radial-gradient(120%_90%_at_100%_0%,#2a2215_0%,#0c0b0d_60%)] p-5">
             <p className="text-[11px] tracking-[.3em] text-[var(--ol-gold)]">EXCLUSIVE · INVITATION ONLY</p>
             <p className="mt-2 ol-serif text-[26px] font-semibold tracking-[.12em] ol-gold-text">BLACK SIGNATURE</p>
             <p className="text-[13px] text-[var(--ol-sub)]">골프 · 요트 · 별장까지 하나로 · 연 4억 2,000만 원</p>
@@ -160,7 +160,7 @@ export default function VipHome() {
       {/* 라이프스타일 */}
       <section className="pt-12">
         <div className="px-4"><SectionTitle en="LIFESTYLE COLLECTION" ko="프리미엄 제휴 혜택" /></div>
-        <div className="mx-4 mt-5 relative aspect-[16/9] rounded-[26px] overflow-hidden shadow-[inset_0_0_0_1px_rgba(216,183,126,.22)]">
+        <div className="mx-4 mt-5 relative aspect-[16/9] rounded-[4px] overflow-hidden shadow-[inset_0_0_0_1px_rgba(216,183,126,.22)]">
           <BgVideo src="video/experience.mp4" poster="yacht.jpg" className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
@@ -170,7 +170,7 @@ export default function VipHome() {
         </div>
         <div className="mt-3 px-4 flex gap-3 ol-scroll-x snap-x">
           {LIFESTYLE.map(l => (
-            <article key={l.name} className="snap-start relative w-[220px] h-[270px] flex-shrink-0 rounded-[26px] overflow-hidden border border-[var(--ol-line2)]">
+            <article key={l.name} className="snap-start relative w-[220px] h-[270px] flex-shrink-0 rounded-[4px] overflow-hidden border border-[var(--ol-line2)]">
               <img src={IMG(l.img)} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4">
@@ -281,7 +281,7 @@ export function VipApply() {
         <div className="mt-6 grid grid-cols-4 gap-1.5">
           {(['TRIAL', 'GOLD', 'BLACK', 'SIGNATURE'] as const).map(k => (
             <button key={k} onClick={() => setPick(k)}
-              className={`h-[44px] rounded-[12px] text-[12.5px] font-semibold border ${pick === k ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>
+              className={`h-[44px] rounded-[4px] text-[12.5px] font-semibold border ${pick === k ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>
               {k === 'TRIAL' ? '체험' : k === 'SIGNATURE' ? '시그니처' : k}
             </button>
           ))}
@@ -295,7 +295,7 @@ export function VipApply() {
         </div>
 
         <button onClick={() => setAgree(a => !a)} className="mt-6 flex items-start gap-2.5 text-left">
-          <span className={`mt-0.5 w-[20px] h-[20px] rounded-md border flex-shrink-0 flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={14} strokeWidth={2.6} />}</span>
+          <span className={`mt-0.5 w-[20px] h-[20px] rounded-[4px] border flex-shrink-0 flex items-center justify-center ${agree ? 'bg-[var(--ol-gold)] border-[var(--ol-gold)] text-black' : 'border-[var(--ol-line)]'}`}>{agree && <Ic.Check size={14} strokeWidth={2.6} />}</span>
           <span className="text-[13px] leading-relaxed text-[var(--ol-sub)]">상담을 위한 개인정보(성함·연락처·회사명) 수집·이용에 동의합니다. 상담 완료 후 1년간 보관됩니다.</span>
         </button>
         {!user && <p className="mt-4 text-[12.5px] text-[var(--ol-mute)]">로그인하고 신청하면 승인 즉시 마이페이지에 멤버십이 표시돼요. <Link to="/login" className="text-[var(--ol-gold)] underline underline-offset-2">로그인</Link></p>}
