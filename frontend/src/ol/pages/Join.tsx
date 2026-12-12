@@ -164,7 +164,7 @@ export function JoinUser() {
             <button disabled={busy} onClick={submit} className="mt-7 w-full h-[56px] ol-btn-gold text-[16px]">{busy ? '가입 중…' : '가입하기'}</button>
           </div>
         )}
-        {step === 2 && <JoinDone onGo={() => nav('/', { replace: true })} text="ONE LINE 회원이 되신 것을 환영합니다" />}
+        {step === 2 && <JoinDone onGo={() => nav('/', { replace: true })} text="만월연회 회원이 되신 것을 환영합니다" />}
       </div>
     </div>
   );

@@ -168,7 +168,7 @@ export default function VipHome() {
           <BgVideo src="video/experience.mp4" poster="yacht.jpg" className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">ONE LINE LIFESTYLE</p>
+            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">MANWOL LIFESTYLE</p>
             <p className="mt-1 ol-serif-kr text-[18px] font-semibold">요트 · 골프 · 별장, 멤버의 시간</p>
           </div>
         </div>
@@ -294,7 +294,7 @@ export function VipApply() {
         <div className="mt-7 space-y-5">
           <Field label="성함"><input className="ol-input" value={name} onChange={e => setName(e.target.value)} placeholder="홍길동" maxLength={20} /></Field>
           <Field label="연락처"><input className="ol-input" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="010-0000-0000" maxLength={13} /></Field>
-          <Field label="회사명 (선택)" hint="법인 증빙이 필요하면 적어 주세요"><input className="ol-input" value={company} onChange={e => setCompany(e.target.value)} placeholder="(주)원라인" maxLength={40} /></Field>
+          <Field label="회사명 (선택)" hint="법인 증빙이 필요하면 적어 주세요"><input className="ol-input" value={company} onChange={e => setCompany(e.target.value)} placeholder="(주)만월" maxLength={40} /></Field>
           <Field label="요청 사항 (선택)"><textarea className="ol-input" rows={4} value={memo} onChange={e => setMemo(e.target.value)} placeholder="원하시는 지역, 방문 인원, 희망 일정 등을 남겨 주세요" maxLength={500} /></Field>
         </div>
 

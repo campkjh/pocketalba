@@ -1,4 +1,4 @@
-// ONE LINE 프라이빗 멤버십 견본 데이터: 유흥 제휴업장 12곳 · 부장 8명 · ViP 후기 · 커뮤니티 글
+// 만월연회(MANWOL) 프라이빗 멤버십 견본 데이터: 유흥 제휴업장 12곳 · 부장 8명 · ViP 후기 · 커뮤니티 글
 // 이미 '제우스' 업장이 있으면 아무것도 안 함. 실행: npx ts-node prisma/seed-ol.ts
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
@@ -75,7 +75,7 @@ const VIP_POSTS: [string, string, string][] = [
 ];
 const FREE_POSTS: [string, string, string][] = [
   ['자유', '강남 하이퍼 처음 가보는데 매너 같은 거 있나요?', '회사 회식으로 처음 가게 됐는데 알아둬야 할 게 있을까요? 복장이나 예약 방법 같은 거요.'],
-  ['질문', '부장님한테 문의할 때 뭐라고 말하면 되나요?', '"원라인 보고 연락드렸다"고 하면 된다는데 인원, 시간 말고 또 알려드려야 할 게 있을까요?'],
+  ['질문', '부장님한테 문의할 때 뭐라고 말하면 되나요?', '"만월연회 보고 연락드렸다"고 하면 된다는데 인원, 시간 말고 또 알려드려야 할 게 있을까요?'],
   ['정보', '노래방 단체 예약 시 인원별 룸 크기 정리', '10인 이하 중형, 10~20인 대형, 20인 이상은 파티룸으로 잡는 게 무난합니다. 정부장님이 정리해 주신 내용 공유합니다.'],
   ['업장후기', '논현 아우라 다녀왔습니다', '시스템이 깔끔하고 정찰제라 마음 편했습니다. 인테리어도 새로 해서 분위기 좋았어요.'],
   ['자유', '연말 회식 장소 추천 부탁드려요', '15명 정도 팀 회식인데 1차 끝나고 2차로 갈 만한 곳 추천 부탁드립니다. 강남이나 잠실이면 좋겠어요.'],
@@ -89,7 +89,7 @@ async function main() {
   const mkUser = (email: string, data: Record<string, unknown> = {}) =>
     prisma.user.upsert({ where: { email }, update: {}, create: { email, passwordHash: hash, adultVerifiedAt: new Date(), ...data } });
 
-  const owner = await mkUser('ol-partner@seed.oneline', { role: 'BUSINESS', nickname: '원라인 제휴팀' });
+  const owner = await mkUser('ol-partner@seed.oneline', { role: 'BUSINESS', nickname: '만월연회 제휴팀' });
   const members = [];
   for (let i = 0; i < MEMBERS.length; i++) {
     const m = MEMBERS[i];
@@ -109,7 +109,7 @@ async function main() {
         openTime: v.type === '바' ? '19:00' : '20:00', closeTime: '05:00',
         categories: JSON.stringify([v.type, ...(v.type === '룸' ? ['접대'] : v.type === '하이퍼' ? ['단체'] : [])]),
         mainType: v.type, therapist: '한국', customerGender: 'ALL',
-        intro: pick(INTRO[v.type]) + '\n원라인 멤버는 전담 부장을 통해 예약 시 VIP 의전을 받으실 수 있습니다.',
+        intro: pick(INTRO[v.type]) + '\n만월연회 멤버는 전담 부장을 통해 예약 시 VIP 의전을 받으실 수 있습니다.',
         notice: '부장 예약 후 방문 · 드레스코드 비즈니스 캐주얼 이상 · 만 19세 이상',
         facilities: JSON.stringify(FAC[i % FAC.length]),
         benefits: JSON.stringify([BENEFIT[i % BENEFIT.length]]),
@@ -146,7 +146,7 @@ async function main() {
         userId: u.id, name: m.name, photoUrl: `/ol/manager-${i + 1}.jpg`, phone: `0100000${String(1000 + i).padStart(4, '0')}`,
         kakaoId: null, areas: JSON.stringify(m.areas), shopIds: JSON.stringify(m.shops.map(x => shopByName.get(x)).filter(Boolean)),
         headline: m.head,
-        intro: `${m.areas.join('·')} 일대 제휴업장을 담당하고 있습니다.\n인원·시간·예산만 말씀해 주시면 가장 맞는 룸으로 바로 잡아드립니다.\n원라인 멤버는 웰컴 서비스와 VIP룸 우선 배정이 적용됩니다.`,
+        intro: `${m.areas.join('·')} 일대 제휴업장을 담당하고 있습니다.\n인원·시간·예산만 말씀해 주시면 가장 맞는 룸으로 바로 잡아드립니다.\n만월연회 멤버는 웰컴 서비스와 VIP룸 우선 배정이 적용됩니다.`,
         status: m.status, adUntil: new Date(Date.now() + 365 * 864e5), recommendUntil: m.rec ? new Date(Date.now() + 365 * 864e5) : null,
         viewCount: m.views, inquiryCount: m.asks,
       },

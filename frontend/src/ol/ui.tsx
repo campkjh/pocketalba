@@ -1,4 +1,4 @@
-// ONE LINE 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
+// 만월연회(MANWOL) 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -117,9 +117,9 @@ function AdultScreen() {
 // ── 머리·탭 ──────────────────────────────────────────────────────────────────
 export function Logo({ small }: { small?: boolean }) {
   return (
-    <Link to="/" className="flex flex-col items-center leading-none" aria-label="ONE LINE 홈">
-      <span className={`ol-serif ol-gold-text font-semibold tracking-[.32em] ${small ? 'text-[17px]' : 'text-[21px]'}`}>ONE LINE</span>
-      <span className="mt-[3px] text-[7.5px] tracking-[.42em] text-[var(--ol-gold)]/80 font-medium">PRIVATE MEMBERSHIP</span>
+    <Link to="/" className="flex flex-col items-center leading-none" aria-label="만월연회 홈">
+      <span className={`ol-serif ol-gold-text tracking-[.36em] pl-[.36em] ${small ? 'text-[17px]' : 'text-[21px]'}`}>MANWOL</span>
+      <span className="mt-[4px] ol-serif-kr text-[8.5px] tracking-[.6em] pl-[.6em] text-[var(--ol-gold)]/80">滿月宴會</span>
     </Link>
   );
 }

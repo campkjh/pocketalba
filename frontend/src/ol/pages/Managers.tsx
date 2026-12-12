@@ -37,7 +37,7 @@ function ContactSheet({ m, onClose }: { m: Manager | null; onClose: () => void }
               <StatusDot s={m.status} />
             </div>
           </div>
-          <p className="mt-4 text-[13px] leading-relaxed text-[var(--ol-sub)]">"원라인 보고 연락드렸어요"라고 말씀하시면 멤버 혜택으로 안내해 드립니다.</p>
+          <p className="mt-4 text-[13px] leading-relaxed text-[var(--ol-sub)]">"만월연회 보고 연락드렸어요"라고 말씀하시면 멤버 혜택으로 안내해 드립니다.</p>
           {err ? <p className="mt-4 text-[13px] text-[#ff8a7a]">{err}</p> : !c ? (
             <div className="mt-5 h-[110px] rounded-[4px] bg-[#17171b] animate-pulse" />
           ) : (
@@ -107,8 +107,8 @@ export default function Managers() {
         <img src={IMG('manager-1.jpg')} alt="" className="absolute right-0 top-0 h-full w-[55%] object-cover object-top opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0d0c0f] via-[#0d0c0f]/90 to-transparent" />
         <div className="relative p-5">
-          <p className="ol-serif text-[11px] tracking-[.3em] text-[var(--ol-gold)]">ONE LINE NETWORK</p>
-          <p className="mt-1.5 ol-serif-kr text-[18px] font-semibold leading-snug">원라인 전담<br />부장 네트워크</p>
+          <p className="ol-serif text-[11px] tracking-[.3em] text-[var(--ol-gold)]">MANWOL NETWORK</p>
+          <p className="mt-1.5 ol-serif-kr text-[18px] font-semibold leading-snug">만월연회 전담<br />부장 네트워크</p>
         </div>
       </section>
       {shopId && (
@@ -130,7 +130,7 @@ export default function Managers() {
           : data.managers.length === 0 ? <Empty text={tab === 'live' ? '지금 상담 가능한 부장이 없어요' : '등록된 부장이 없어요'} sub="잠시 후 다시 확인해 주세요" />
           : data.managers.map(m => <ManagerCard key={m.id} m={m} onAsk={() => setAsk(m)} />)}
       </div>
-      <p className="px-5 pb-10 text-[11.5px] leading-relaxed text-[var(--ol-mute)]">부장 정보는 각 부장이 직접 등록한 광고입니다. 원라인은 예약·이용 과정의 분쟁에 대해 중개 책임을 지지 않습니다.</p>
+      <p className="px-5 pb-10 text-[11.5px] leading-relaxed text-[var(--ol-mute)]">부장 정보는 각 부장이 직접 등록한 광고입니다. 만월연회는 예약·이용 과정의 분쟁에 대해 중개 책임을 지지 않습니다.</p>
       <ContactSheet m={ask} onClose={() => setAsk(null)} />
     </div>
   );

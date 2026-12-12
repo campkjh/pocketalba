@@ -108,7 +108,7 @@ export default function Partners() {
           <div className="relative px-5 pt-8">
             <p className="ol-serif text-[12px] tracking-[.34em] text-[var(--ol-gold)]">PARTNERS</p>
             <h1 className="mt-1.5 ol-serif-kr text-[25px] font-semibold">제휴업체</h1>
-            <p className="mt-1 text-[13px] text-[var(--ol-sub)]">원라인이 엄선한 프리미엄 업장</p>
+            <p className="mt-1 text-[13px] text-[var(--ol-sub)]">만월연회가 엄선한 프리미엄 업장</p>
           </div>
         </section>
       )}
