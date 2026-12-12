@@ -16,7 +16,6 @@ const CATS: { key: string; label: string; match: (t: string) => boolean }[] = [
   { key: 'hyper', label: '하이퍼', match: t => t === '하이퍼' },
   { key: 'karaoke', label: '노래방', match: t => t === '노래방' },
   { key: 'bar', label: '바·라운지', match: t => t === '바' || t === '라운지' },
-  { key: 'wellness', label: '마사지', match: t => !NIGHT.includes(t) },
 ];
 
 const five = (r10: number) => Math.round((r10 / 2) * 10) / 10;
