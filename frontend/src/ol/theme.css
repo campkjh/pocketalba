@@ -58,5 +58,23 @@ textarea.ol-input { height: auto; padding: 14px 16px; line-height: 1.6; }
   content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 2px; transform: translateX(-50%);
   background: var(--ol-gold); box-shadow: 0 0 12px 2px rgba(216,183,126,.55); border-radius: 2px;
 }
-/* 지도 칸: 어두운 테마 안 */
-.ol-map-dark .leaflet-tile-pane { filter: brightness(.72) contrast(1.08) saturate(.6) hue-rotate(-8deg); }
+/* 지도 칸: 밝은 지도 그림(네이버 타일·OSM 타일)만 뒤집어 어둡게, 핀·로고는 그대로 */
+.ol-map-dark { background: #0d0d10; }
+.ol-map-dark img[src*="pstatic.net/styles"],
+.ol-map-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.82) contrast(.88) saturate(.45) sepia(.18);
+}
+/* 핀: 검정 알약 + 금 테두리 */
+.ol-map-dark .pa-pin { filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+.ol-map-dark .pa-pin-dot {
+  width: 24px; height: 24px; line-height: 20px; font-size: 0; border: 2px solid #d8b77e;
+  background: radial-gradient(circle at 50% 50%, #f1dcb0 0 3px, #1a160e 4px) !important;
+}
+.ol-map-dark .pa-pin-body { background: #141417; border: 1px solid rgba(216,183,126,.55); margin-left: -8px; padding: 4px 11px 4px 13px; }
+.ol-map-dark .pa-pin-body b { color: #f3eee5; font-weight: 600; }
+.ol-map-dark .pa-pin-body em { color: #d8b77e; }
+.ol-map-dark .pa-pin.is-on .pa-pin-body { background: linear-gradient(180deg, #e9cf9c, #b48a4f); border-color: #e9cf9c; }
+.ol-map-dark .pa-pin.is-on .pa-pin-body b { color: #1a140a; }
+.ol-map-dark .pa-pin-single { filter: drop-shadow(0 4px 10px rgba(0,0,0,.6)); }
+.ol-map-dark .pa-pin-single path { fill: #d8b77e; }
+.ol-map-dark .pa-pin-single circle { fill: #141417; }
