@@ -1,4 +1,4 @@
-// 만월연회(MANWOL) 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
+// 밤의천하(BAMCHEONHA) 공통: 앱 틀(머리·하단 4탭)·성인 확인·버튼·칩·별점·시트
 import { createContext, useContext, useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
@@ -118,9 +118,9 @@ function AdultScreen() {
 // ── 머리·탭 ──────────────────────────────────────────────────────────────────
 export function Logo({ small }: { small?: boolean }) {
   return (
-    <Link to="/" className="flex flex-col items-center leading-none" aria-label="만월연회 홈">
-      <span className={`ol-serif ol-gold-text tracking-[.36em] pl-[.36em] ${small ? 'text-[17px]' : 'text-[21px]'}`}>MANWOL</span>
-      <span className="mt-[4px] ol-serif-kr text-[8.5px] tracking-[.6em] pl-[.6em] text-[var(--ol-gold)]/80">滿月宴會</span>
+    <Link to="/" className="flex flex-col items-center leading-none" aria-label="밤의천하 홈">
+      <span className={`ol-serif ol-gold-text tracking-[.22em] pl-[.22em] ${small ? 'text-[15px]' : 'text-[18px]'}`}>BAMCHEONHA</span>
+      <span className="mt-[4px] ol-serif-kr text-[8.5px] tracking-[.6em] pl-[.6em] text-[var(--ol-gold)]/80">夜之天下</span>
     </Link>
   );
 }

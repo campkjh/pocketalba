@@ -9,7 +9,7 @@ import { ageOf, BgVideo, errMsg, Field, IMG, OlHeader, PwInput, Steps } from '..
 
 const idOk = (v: string) => /^[a-z0-9_]{4,20}$/.test(v);
 
-// 로그인 = 만월 표지(세로 영상 전면) + 아래 밑줄 입력칸 · 금 단추 · 카카오
+// 로그인 = 밤의천하 표지(세로 영상 전면) + 아래 밑줄 입력칸 · 금 단추 · 카카오
 function FullScreen({ children }: { children: ReactNode }) {
   return <div className="fixed inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-[60] bg-[#050506] overflow-y-auto overscroll-contain">{children}</div>;
 }
@@ -18,7 +18,7 @@ function TopBar() {
   const nav = useNavigate();
   return (
     <div className="absolute inset-x-0 top-0 z-10 h-[60px] px-5 pt-[env(safe-area-inset-top)] flex items-center justify-between">
-      <Link to="/" className="ol-serif text-[17px] tracking-[.36em] text-white/90">MANWOL</Link>
+      <Link to="/" className="ol-serif text-[15px] tracking-[.26em] text-white/90">BAMCHEONHA</Link>
       <button onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))} aria-label="닫기" className="-mr-2 w-10 h-10 flex items-center justify-center text-white/85">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
       </button>
@@ -74,10 +74,10 @@ export function Login() {
         <BgVideo src="video/login.mp4" poster="login-moon.jpg" className="absolute inset-0 w-full h-full object-[60%_20%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-[#050506]" />
         <div className="absolute inset-x-0 bottom-0 pb-4 text-center ol-fade-in">
-          <h1 className="ol-serif-kr text-[44px] leading-none tracking-[.22em] pl-[.22em] ol-gold-text">滿月宴會</h1>
+          <h1 className="ol-serif-kr text-[44px] leading-none tracking-[.22em] pl-[.22em] ol-gold-text">夜之天下</h1>
           <div className="mt-4 flex items-center justify-center gap-4">
             <span className="w-12 h-px bg-white/45" />
-            <span className="ol-serif-kr text-[16px] tracking-[.4em] pl-[.4em] text-[var(--ol-gold)]">만월연회</span>
+            <span className="ol-serif-kr text-[16px] tracking-[.4em] pl-[.4em] text-[var(--ol-gold)]">밤의천하</span>
             <span className="w-12 h-px bg-white/45" />
           </div>
           <p className="mt-5 ol-serif-kr text-[17px] tracking-[.08em] text-white/85">당신의 특별한 하루를.</p>
@@ -213,7 +213,7 @@ export function JoinUser() {
             <button disabled={busy} onClick={submit} className="mt-7 w-full h-[56px] ol-btn-gold text-[16px]">{busy ? '가입 중…' : '가입하기'}</button>
           </div>
         )}
-        {step === 2 && <JoinDone onGo={() => nav('/', { replace: true })} text="만월연회 회원이 되신 것을 환영합니다" />}
+        {step === 2 && <JoinDone onGo={() => nav('/', { replace: true })} text="밤의천하 회원이 되신 것을 환영합니다" />}
       </div>
     </div>
   );

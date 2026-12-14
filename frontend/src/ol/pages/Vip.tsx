@@ -168,7 +168,7 @@ export default function VipHome() {
           <BgVideo src="video/experience.mp4" poster="yacht.jpg" className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">MANWOL LIFESTYLE</p>
+            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">BAMCHEONHA LIFESTYLE</p>
             <p className="mt-1 ol-serif-kr text-[18px] font-semibold">요트 · 골프 · 별장, 멤버의 시간</p>
           </div>
         </div>
@@ -294,7 +294,7 @@ export function VipApply() {
         <div className="mt-7 space-y-5">
           <Field label="성함"><input className="ol-input" value={name} onChange={e => setName(e.target.value)} placeholder="홍길동" maxLength={20} /></Field>
           <Field label="연락처"><input className="ol-input" inputMode="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="010-0000-0000" maxLength={13} /></Field>
-          <Field label="회사명 (선택)" hint="법인 증빙이 필요하면 적어 주세요"><input className="ol-input" value={company} onChange={e => setCompany(e.target.value)} placeholder="(주)만월" maxLength={40} /></Field>
+          <Field label="회사명 (선택)" hint="법인 증빙이 필요하면 적어 주세요"><input className="ol-input" value={company} onChange={e => setCompany(e.target.value)} placeholder="(주)천하" maxLength={40} /></Field>
           <Field label="요청 사항 (선택)"><textarea className="ol-input" rows={4} value={memo} onChange={e => setMemo(e.target.value)} placeholder="원하시는 지역, 방문 인원, 희망 일정 등을 남겨 주세요" maxLength={500} /></Field>
         </div>
 
@@ -317,7 +317,7 @@ const MAGAZINE: Record<string, {
 }> = {
   golf: {
     en: 'GOLF & RESORT', name: 'PACIFIC LINKS', ko: '바다를 건너는 첫 번째 티샷', issue: 'ISSUE 01 · LIFESTYLE', img: 'golf.jpg', imgs: ['mag-golf-1.jpg', 'mag-golf-2.jpg'],
-    lead: '해가 산 능선을 넘어오기 전, 이슬이 채 마르지 않은 페어웨이 위에 첫 번째 공을 올려 둡니다. 예약 대기도, 동반자 조율도 필요 없습니다. 만월연회 컨시어지가 원하시는 날짜와 티타임을 먼저 비워 둡니다.',
+    lead: '해가 산 능선을 넘어오기 전, 이슬이 채 마르지 않은 페어웨이 위에 첫 번째 공을 올려 둡니다. 예약 대기도, 동반자 조율도 필요 없습니다. 밤의천하 컨시어지가 원하시는 날짜와 티타임을 먼저 비워 둡니다.',
     quote: '“라운드는 18홀에서 끝나지만, 하루는 그보다 길게 이어집니다.”',
     body: '라운드가 끝나면 클럽하우스의 프라이빗 다이닝과 리조트 스위트가 기다립니다. 법인 고객을 위한 단체 라운드, 캐디·카트·의전 차량까지 한 번에 묶어 안내합니다.',
     items: [['회원제 티타임', '주말 오전 우선 배정'], ['동반 라운드', '거래처 접대 4인·8인 구성'], ['리조트 스테이', '라운드 다음 날까지 스위트 예약'], ['의전 차량', '서울 출발부터 귀가까지']],
@@ -374,7 +374,7 @@ export function VipLife() {
         <p className="text-[15px] leading-[1.95] text-white/75">{m.body}</p>
         <figure className="mt-10 grid grid-cols-[1fr_1.2fr] gap-3 items-end">
           <figcaption className="pb-1 text-[11px] leading-relaxed tracking-[.08em] text-[var(--ol-mute)]">
-            <span className="ol-eyebrow !text-[10px] block mb-2">PHOTOGRAPH</span>MANWOL<br />{m.en}
+            <span className="ol-eyebrow !text-[10px] block mb-2">PHOTOGRAPH</span>BAMCHEONHA<br />{m.en}
           </figcaption>
           <img src={IMG(m.imgs[1])} alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
         </figure>

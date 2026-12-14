@@ -1,4 +1,4 @@
-// 첫 화면(261214 사장 시안): 보름달 + 滿月宴會 풀이 + 네 갈래(유흥정보·마사지·VIP·커뮤니티)
+// 첫 화면(261214 사장 시안): 보름달 + 夜之天下 풀이(261214 만월연회 → 밤의천하) + 네 갈래(유흥정보·마사지·VIP·커뮤니티)
 // 로그인 안 했으면 어느 칸을 눌러도 로그인(가는 곳은 from 으로 넘겨 로그인 뒤 그리로) · 로그인했으면 바로 그 화면.
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -18,7 +18,7 @@ const DOORS: { to: string; ko: string; en: string; ic: ReactNode }[] = [
   { to: '/', ko: 'VIP ZONE', en: 'PREMIUM EXPERIENCE', ic: <IcCrown /> },
   { to: '/community', ko: '커뮤니티', en: 'COMMUNITY', ic: <IcTalk /> },
 ];
-const HANJA: [string, string][] = [['滿', '가득 차다, 충만하다.'], ['月', '달.'], ['宴', '잔치, 즐거움을 나누다.'], ['會', '모이다, 함께하다.']];
+const HANJA: [string, string][] = [['夜', '밤, 어둠이 내린 시간.'], ['之', '~의, 서로를 잇다.'], ['天', '하늘, 가장 높은 곳.'], ['下', '아래, 온 세상을 품다.']];
 
 // 보름달(그림 파일 없이 SVG — 잡티 무늬 + 은은한 테두리 빛)
 function Moon() {
@@ -56,16 +56,16 @@ export default function Intro() {
         ))}
       </svg>
       <header className="relative h-[60px] px-6 pt-[env(safe-area-inset-top)] flex items-center justify-between">
-        <span className="ol-serif text-[17px] tracking-[.36em] ol-gold-text">MANWOL</span>
+        <span className="ol-serif text-[15px] tracking-[.26em] ol-gold-text">BAMCHEONHA</span>
         <Link to={user ? '/' : '/login'} className="text-[12.5px] tracking-[.12em] text-[var(--ol-sub)]">{user ? '홈으로' : '로그인'}</Link>
       </header>
 
       <main className="relative flex-1 flex flex-col items-center px-6 pt-[clamp(6px,2svh,32px)]">
         <div className="ol-page-in"><Moon /></div>
-        <h1 className="mt-[clamp(16px,3svh,36px)] ol-serif-kr text-[clamp(32px,4.8svh,40px)] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">滿月宴會</h1>
+        <h1 className="mt-[clamp(16px,3svh,36px)] ol-serif-kr text-[clamp(32px,4.8svh,40px)] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">夜之天下</h1>
         <div className="mt-[clamp(10px,1.8svh,16px)] w-full max-w-[300px] flex items-center gap-4">
           <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[rgba(216,183,126,.5)]" />
-          <span className="ol-serif-kr text-[15px] tracking-[.5em] pl-[.5em] text-[var(--ol-gold)]">만월연회</span>
+          <span className="ol-serif-kr text-[15px] tracking-[.5em] pl-[.5em] text-[var(--ol-gold)]">밤의천하</span>
           <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[rgba(216,183,126,.5)]" />
         </div>
         <dl className="mt-[clamp(12px,2.4svh,24px)] space-y-[clamp(2px,.6svh,6px)] text-[12.5px] text-white/75">
@@ -88,7 +88,7 @@ export default function Intro() {
 
       <footer className="relative mt-[clamp(10px,1.8svh,32px)] mx-6 pt-[clamp(10px,1.8svh,20px)] pb-[calc(clamp(10px,1.8svh,20px)+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
         <p className="text-[10px] tracking-[.32em] text-[var(--ol-sub)]">PRIVATE LIFESTYLE PLATFORM</p>
-        <p className="mt-1.5 text-[11px] text-white/40">© MANWOL. All rights reserved.</p>
+        <p className="mt-1.5 text-[11px] text-white/40">© BAMCHEONHA. All rights reserved.</p>
       </footer>
     </div>
   );

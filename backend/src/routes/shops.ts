@@ -237,7 +237,7 @@ router.get('/:id/ai', async (req, res) => {
     평균평점_10점: shop.reviewCount ? Math.round((shop.ratingSum / shop.reviewCount) * 10) / 10 : null, 후기수: shop.reviewCount, 담당부장수: managers,
     후기: reviews.map(r => `(${r.rating}/10) ${r.content.slice(0, 220)}`),
   };
-  const prompt = `너는 프라이빗 멤버십 '만월연회'의 업장 분석가다. 아래 업장 자료와 회원 후기만 근거로, 과장 없이 품위 있는 한국어 존댓말로 분석해라.
+  const prompt = `너는 프라이빗 멤버십 '밤의천하'의 업장 분석가다. 아래 업장 자료와 회원 후기만 근거로, 과장 없이 품위 있는 한국어 존댓말로 분석해라.
 자료에 없는 사실(가격·이벤트·연락처)은 지어내지 마라. 후기가 적으면 그 점을 감안해 신중하게 써라.
 JSON 하나만 출력: {"headline":"한 줄 총평(40자 이내)","summary":"두세 문장 요약","scores":[{"label":"분위기","score":0~100},{"label":"서비스","score":..},{"label":"프라이버시","score":..},{"label":"접대 적합도","score":..}],"strengths":["좋은 점 3개, 각 30자 이내"],"cautions":["참고할 점 1~2개, 각 30자 이내"],"bestFor":["이런 자리에 추천 3개, 각 12자 이내"],"tip":"방문 팁 한 문장"}
 자료: ${JSON.stringify(facts)}`;

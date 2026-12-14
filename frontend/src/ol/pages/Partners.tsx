@@ -159,7 +159,7 @@ export default function Partners() {
           <div className="relative px-5 pt-8">
             <p className="ol-serif text-[12px] tracking-[.34em] text-[var(--ol-gold)]">PARTNERS</p>
             <h1 className="mt-1.5 ol-serif-kr text-[25px] font-semibold">제휴업체</h1>
-            <p className="mt-1 text-[13px] text-[var(--ol-sub)]">만월연회가 엄선한 프리미엄 업장</p>
+            <p className="mt-1 text-[13px] text-[var(--ol-sub)]">밤의천하가 엄선한 프리미엄 업장</p>
           </div>
         </section>
       )}
@@ -446,7 +446,7 @@ function AiAnalysis({ shopId }: { shopId: string }) {
   return (
     <section ref={box} className="px-5 pt-10">
       <div className="flex items-center gap-2">
-        <p className="ol-eyebrow">MANWOL AI INSIGHT</p>
+        <p className="ol-eyebrow">BAMCHEONHA AI INSIGHT</p>
         <span className="h-[18px] px-1.5 text-[10px] tracking-wider text-[var(--ol-gold)] border border-[var(--ol-gold)]/45 flex items-center">AI</span>
       </div>
       <p className="mt-1.5 ol-serif-kr text-[18px]">업장 AI 분석</p>

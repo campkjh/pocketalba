@@ -133,7 +133,7 @@ function FilterScreen({ init, all, onClose, onApply }: { init: MF; all: ShopCard
       <div className="flex-1 overflow-y-auto px-5">
         <Sec t="CONDITION · 예약 조건">
           <Sw on={f.open} t="지금 영업중인 샵" d="지금 바로 방문할 수 있는 곳" onClick={() => setF({ ...f, open: !f.open })} />
-          <Sw on={f.vip} t="VIP 인증 업장" d="만월연회가 직접 확인한 프리미엄 업장" onClick={() => setF({ ...f, vip: !f.vip })} />
+          <Sw on={f.vip} t="VIP 인증 업장" d="밤의천하가 직접 확인한 프리미엄 업장" onClick={() => setF({ ...f, vip: !f.vip })} />
           <Sw on={f.coupon} t="쿠폰 혜택" d="멤버 할인 쿠폰을 쓸 수 있는 곳" onClick={() => setF({ ...f, coupon: !f.coupon })} />
         </Sec>
         <Sec t="COURSE · 관리 종목">
@@ -146,7 +146,7 @@ function FilterScreen({ init, all, onClose, onApply }: { init: MF; all: ShopCard
           <div className="mt-3 flex flex-wrap gap-1.5">{FAC.map(x => <Pill key={x} on={f.fac.includes(x)} onClick={() => setF({ ...f, fac: toggle(f.fac, x) })}>{x}</Pill>)}</div>
         </Sec>
         <Sec t="PRICE · 가격">
-          <p className="mt-3 text-[13px] text-[var(--ol-sub)]">만월연회에 등록된 평균 마사지 가격은 <b className="text-[var(--ol-text)] font-semibold">{won(avg)}</b>입니다.</p>
+          <p className="mt-3 text-[13px] text-[var(--ol-sub)]">밤의천하에 등록된 평균 마사지 가격은 <b className="text-[var(--ol-text)] font-semibold">{won(avg)}</b>입니다.</p>
           <input type="range" min={P_MIN} max={P_MAX} step={10000} value={max} onChange={e => { const v = Number(e.target.value); setF({ ...f, max: v >= P_MAX ? null : v }); }}
             className="ol-range mt-6 w-full" style={{ ['--p' as string]: `${((max - P_MIN) / (P_MAX - P_MIN)) * 100}%` }} aria-label="최대 가격" />
           <p className="mt-3 text-center text-[14px]">설정 가격: <b className="text-[var(--ol-gold)] font-semibold">{f.max == null ? '제한 없음' : `${won(f.max)} 이하`}</b></p>
