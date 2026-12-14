@@ -67,8 +67,10 @@ export function Login() {
   return (
     <FullScreen>
       <TopBar />
+      {/* 한 화면에 딱 맞춤(261214 '높이가 너무 높아 스크롤 생김'): 표지는 남는 높이만 차지, 아래 입력 칸은 제 크기 */}
+      <div className="min-h-[100svh] flex flex-col">
       {/* 표지 */}
-      <section className="relative h-[68svh] min-h-[460px] overflow-hidden">
+      <section className="relative flex-1 min-h-[230px] overflow-hidden">
         <BgVideo src="video/login.mp4" poster="login-moon.jpg" className="absolute inset-0 w-full h-full object-[60%_20%]" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-[#050506]" />
         <div className="absolute inset-x-0 bottom-0 pb-4 text-center ol-fade-in">
@@ -83,20 +85,21 @@ export function Login() {
       </section>
 
       {/* 입력 */}
-      <section className="px-7 pt-6 pb-[calc(28px+env(safe-area-inset-bottom))]">
+      <section className="flex-shrink-0 px-7 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
         <div className="space-y-2">
           <input className="ol-input" value={id} onChange={e => setId(e.target.value)} placeholder="아이디" autoCapitalize="none" autoComplete="username" />
           <PwInput value={pw} onChange={e => setPw(e.target.value)} onEnter={go} placeholder="비밀번호" autoComplete="current-password" />
         </div>
         {err && <p className="mt-3 text-[13px] text-[#ff8a7a]">{err}</p>}
-        <button disabled={busy} onClick={go} className="mt-7 w-full h-[54px] ol-btn-gold text-[16px]">{busy ? '로그인 중…' : '로그인'}</button>
-        <button onClick={kakao} className="mt-2.5 w-full h-[54px] bg-[#FEE500] text-[rgba(0,0,0,.85)] text-[15.5px] font-semibold flex items-center justify-center gap-2 active:brightness-95">
+        <button disabled={busy} onClick={go} className="mt-5 w-full h-[50px] ol-btn-gold text-[16px]">{busy ? '로그인 중…' : '로그인'}</button>
+        <button onClick={kakao} className="mt-2 w-full h-[50px] bg-[#FEE500] text-[rgba(0,0,0,.85)] text-[15.5px] font-semibold flex items-center justify-center gap-2 active:brightness-95">
           <Ic.Kakao size={20} className="text-black" />카카오로 시작하기
         </button>
-        <div className="mt-7 flex items-center justify-center gap-5 text-[13px] text-[var(--ol-sub)]">
+        <div className="mt-5 flex items-center justify-center gap-5 text-[13px] text-[var(--ol-sub)]">
           <span>아직 회원이 아니신가요?</span><Link to="/join" className="ol-link">회원가입</Link>
         </div>
       </section>
+      </div>
     </FullScreen>
   );
 }
