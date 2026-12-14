@@ -13,6 +13,7 @@ import Managers, { ManagerDetail } from './ol/pages/Managers';
 import Community, { CommunityPost, CommunityWrite } from './ol/pages/Community';
 import MyPage, { MyAds, MyFavs, MyManagerForm, MyMembership, MyPoints, MyPurchases, MySettings } from './ol/pages/MyPage';
 import { JoinBusiness, JoinChoice, JoinUser, Login as OlLogin } from './ol/pages/Join';
+import Intro from './ol/pages/Intro';
 import OwnerShops from './shop/pages/owner/OwnerShops';
 import OwnerShopForm from './shop/pages/owner/OwnerShopForm';
 import OwnerReservations from './shop/pages/owner/OwnerReservations';
@@ -65,6 +66,13 @@ function Plain({ title, children }: { title: string; children: import('react').R
 const biz = (el: JSX.Element) => <RequireRole role={['BUSINESS', 'ADMIN']}>{el}</RequireRole>;
 const admin = (el: JSX.Element) => <RequireRole role="ADMIN">{el}</RequireRole>;
 
+// 첫 화면: 로그인 안 했으면 시안 첫 화면(/welcome)으로, 했으면 VIP 홈(261214)
+function RootGate() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  return user ? <VipHome /> : <Navigate to="/welcome" replace />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -73,7 +81,8 @@ export default function App() {
         <Frame>
           <Routes>
             {/* ViP 탭 (성인 인증 전에도 보임) */}
-            <Route path="/" element={<VipHome />} />
+            <Route path="/" element={<RootGate />} />
+            <Route path="/welcome" element={<Intro />} />
             <Route path="/vip/apply/:tier" element={<VipApply />} />
             <Route path="/vip/life/:key" element={<VipLife />} />
             <Route path="/login" element={<OlLogin />} />

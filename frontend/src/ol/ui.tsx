@@ -177,7 +177,7 @@ export function OlTabBar() {
   );
 }
 
-const NO_TABS = [/^\/partners\/[^/]+/, /^\/managers\/[^/]+/, /^\/community\/(write|[^/]+)/, /^\/join/, /^\/login/, /^\/vip\/apply/, /^\/my\/.+/];
+const NO_TABS = [/^\/welcome/, /^\/partners\/[^/]+/, /^\/managers\/[^/]+/, /^\/community\/(write|[^/]+)/, /^\/join/, /^\/login/, /^\/vip\/apply/, /^\/my\/.+/];
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, logout } = useAuth();
