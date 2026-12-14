@@ -62,7 +62,7 @@ export default function Intro() {
 
       <main className="relative flex-1 flex flex-col items-center px-6 pt-[clamp(6px,2svh,32px)]">
         <div className="ol-page-in"><Moon /></div>
-        <h1 className="mt-[clamp(18px,3.6svh,36px)] ol-serif-kr text-[clamp(32px,4.8svh,40px)] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">滿月宴會</h1>
+        <h1 className="mt-[clamp(16px,3svh,36px)] ol-serif-kr text-[clamp(32px,4.8svh,40px)] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">滿月宴會</h1>
         <div className="mt-[clamp(10px,1.8svh,16px)] w-full max-w-[300px] flex items-center gap-4">
           <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[rgba(216,183,126,.5)]" />
           <span className="ol-serif-kr text-[15px] tracking-[.5em] pl-[.5em] text-[var(--ol-gold)]">만월연회</span>
@@ -80,13 +80,13 @@ export default function Intro() {
             <button key={d.ko} onClick={() => go(d.to)} className="mw-door group h-[clamp(92px,13.5svh,124px)] flex flex-col items-center justify-center text-[var(--ol-gold)]">
               <span className="transition-transform duration-500 group-active:scale-90">{d.ic}</span>
               <b className="mt-2.5 ol-serif-kr text-[19px] font-semibold text-[#f1e3c2]">{d.ko}</b>
-              <span className="mt-1 text-[9.5px] tracking-[.32em] pl-[.32em] text-[var(--ol-gold)]/80">{d.en}</span>
+              <span className="mt-1 whitespace-nowrap text-[9px] tracking-[.26em] pl-[.26em] text-[var(--ol-gold)]/80">{d.en}</span>
             </button>
           ))}
         </div>
       </main>
 
-      <footer className="relative mt-[clamp(12px,2.6svh,32px)] mx-6 pt-[clamp(10px,1.8svh,20px)] pb-[calc(clamp(10px,1.8svh,20px)+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
+      <footer className="relative mt-[clamp(10px,1.8svh,32px)] mx-6 pt-[clamp(10px,1.8svh,20px)] pb-[calc(clamp(10px,1.8svh,20px)+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
         <p className="text-[10px] tracking-[.32em] text-[var(--ol-sub)]">PRIVATE LIFESTYLE PLATFORM</p>
         <p className="mt-1.5 text-[11px] text-white/40">© MANWOL. All rights reserved.</p>
       </footer>
