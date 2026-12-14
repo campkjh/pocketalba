@@ -11,15 +11,33 @@ import { ago, BgVideo, Chip, Empty, errMsg, IMG, Img, OlHeader, SectionTitle, Sh
 import { callManager, StatusDot, type Manager } from './Managers';
 import { applyMF, MassageBar, MF0, type MF } from './MassageFilter';
 
-const NIGHT = ['룸', '텐카페', '하이퍼', '노래방', '바', '라운지', '마사지'];
+const NIGHT = ['룸', '텐카페', '하이퍼', '퍼블릭', '쩜오', '텐프로', '일프로', '바', '라운지', '마사지'];
+// 261214 사장: 전체 → 추천업장, 노래방 뺌, 하이퍼·텐카는 룸 안 종류로
+const ROOM_TYPES = ['룸', '텐카페', '하이퍼', '퍼블릭', '쩜오', '텐프로', '일프로'];
 const CATS: { key: string; label: string; match: (t: string) => boolean }[] = [
-  { key: '', label: '전체', match: () => true },
-  { key: 'room', label: '룸·텐카', match: t => t === '룸' || t === '텐카페' },
-  { key: 'hyper', label: '하이퍼', match: t => t === '하이퍼' },
-  { key: 'karaoke', label: '노래방', match: t => t === '노래방' },
+  { key: '', label: '추천업장', match: t => t !== '노래방' },
+  { key: 'room', label: '룸', match: t => ROOM_TYPES.includes(t) },
   { key: 'bar', label: '바·라운지', match: t => t === '바' || t === '라운지' },
   { key: 'massage', label: '마사지', match: t => t === '마사지' || t === '스파' },
 ];
+// 지역: 강남(강남·서초) / 강동(송파·강동·광진) / 강서(한강 남서쪽) / 강북(나머지 서울) / 서울외
+const ZONES = ['강남', '강동', '강서', '강북', '서울외'] as const;
+const GANGSEO = ['강서구', '양천구', '영등포구', '구로구', '금천구', '관악구', '동작구'];
+export const zoneOf = (s: { region?: string; district: string }): (typeof ZONES)[number] => {
+  if (s.region && s.region !== '서울') return '서울외';
+  if (['강남구', '서초구'].includes(s.district)) return '강남';
+  if (['송파구', '강동구', '광진구'].includes(s.district)) return '강동';
+  if (GANGSEO.includes(s.district)) return '강서';
+  return '강북';
+};
+// 룸 종류: 대표 종류(하이퍼·텐카페)나 종류 목록(퍼블릭·쩜오·텐프로·일프로)에서
+const ROOM_KINDS = ['퍼블릭', '하퍼', '쩜오', '텐카', '텐프로', '일프로'] as const;
+const roomKindOf = (s: { mainType: string; categories: string[] }) => {
+  const all = [s.mainType, ...s.categories];
+  if (all.includes('하이퍼') || all.includes('하퍼')) return '하퍼';
+  if (all.includes('텐카페') || all.includes('텐카')) return '텐카';
+  return ROOM_KINDS.find(k => all.includes(k)) ?? null;
+};
 
 // 업장 태그: 24시간 + 시설(발렛·VIP룸·법인 증빙…) — 카드·상세 공통
 export const shopTags = (s: { is24h: boolean; facilities?: string[] }) => [...(s.is24h ? ['24시간'] : []), ...(s.facilities ?? [])].slice(0, 5);
@@ -80,7 +98,9 @@ export function PartnerCard({ s, fav, onFav, dist }: { s: ShopCardData; fav: boo
 
 export default function Partners() {
   const [sp, setSp] = useSearchParams();
-  const cat = sp.get('cat') ?? '';
+  const cat = CATS.some(c => c.key === sp.get('cat')) ? sp.get('cat')! : '';
+  const zone = sp.get('zone') ?? '';
+  const kind = cat === 'room' ? sp.get('kind') ?? '' : '';
   const view = sp.get('view') === 'map' ? 'map' : 'list';
   const { here, locate } = useHere();
   const [rk, setRk] = useState(0);
@@ -105,12 +125,14 @@ export default function Partners() {
     const c = CATS.find(x => x.key === cat) ?? CATS[0];
     const k = q.trim();
     let l = (all ?? []).filter(s => c.match(s.mainType));
-    if (k) l = l.filter(s => `${s.name} ${s.area} ${s.district} ${s.mainType}`.includes(k));
+    if (zone) l = l.filter(s => zoneOf(s) === zone);
+    if (kind) l = l.filter(s => roomKindOf(s) === kind);
+    if (k) l = l.filter(s => `${s.name} ${s.area} ${s.district} ${s.mainType} ${s.categories.join(' ')}`.includes(k));
     if (cat === 'massage') l = applyMF(l, mf);
-    // 전체: 유흥 제휴업장 먼저
-    if (!cat && sort === 'recommend') l = [...l].sort((a, b) => Number(NIGHT.includes(b.mainType)) - Number(NIGHT.includes(a.mainType)));
+    // 추천업장: 프리미엄 → 유흥 제휴업장 먼저
+    if (!cat && sort === 'recommend') l = [...l].sort((a, b) => Number(!!b.isPremium) - Number(!!a.isPremium) || Number(NIGHT.includes(b.mainType)) - Number(NIGHT.includes(a.mainType)));
     return l;
-  }, [all, cat, q, sort, mf]);
+  }, [all, cat, zone, kind, q, sort, mf]);
 
   const pins: MapPin[] = list.map(s => ({ id: s.id, lat: s.lat, lng: s.lng, name: s.name, img: s.image, closed: !s.isOpen, sub: here.real ? fmtDist(s.distance) : null }));
   const selShop = list.find(s => s.id === sel);
@@ -123,8 +145,8 @@ export default function Partners() {
     const r = requestAnimationFrame(fit);
     window.addEventListener('resize', fit);
     return () => { cancelAnimationFrame(r); window.removeEventListener('resize', fit); };
-  }, [view, cat]);
-  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); setSp(n, { replace: true }); };
+  }, [view, cat, zone, kind]);
+  const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); if (k === 'cat') n.delete('kind'); setSp(n, { replace: true }); };
 
   return (
     <div>
@@ -151,6 +173,21 @@ export default function Partners() {
         <div className="mt-3 px-4 flex gap-2 ol-scroll-x">
           {CATS.map(c => <Chip key={c.key} on={cat === c.key} onClick={() => set('cat', c.key)}>{c.label}</Chip>)}
         </div>
+        {/* 지역(다시 누르면 풀림) */}
+        <div className="mt-2.5 mx-4 grid grid-cols-5 border-b border-[var(--ol-line2)]">
+          {ZONES.map(z => (
+            <button key={z} onClick={() => set('zone', zone === z ? '' : z)} aria-pressed={zone === z}
+              className={`relative h-[36px] text-[13px] transition-colors ${zone === z ? 'text-[var(--ol-gold)] font-semibold ol-tab-on' : 'text-[var(--ol-mute)]'}`}>{z}</button>
+          ))}
+        </div>
+        {cat === 'room' && (
+          <div className="mt-2.5 px-4 flex gap-1.5 ol-scroll-x">
+            {ROOM_KINDS.map(r => (
+              <button key={r} onClick={() => set('kind', kind === r ? '' : r)} aria-pressed={kind === r}
+                className={`flex-shrink-0 h-[28px] px-3 rounded-full text-[12px] border transition-colors ${kind === r ? 'border-[var(--ol-gold)] text-[var(--ol-gold)] bg-[var(--ol-gold)]/10' : 'border-[var(--ol-line2)] text-[var(--ol-sub)]'}`}>{r}</button>
+            ))}
+          </div>
+        )}
         {cat === 'massage' && <MassageBar f={mf} setF={setMf} sort={sort} setSort={setSort} all={(all ?? []).filter(s => s.mainType === '마사지' || s.mainType === '스파')} />}
       </div>
 
