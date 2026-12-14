@@ -23,7 +23,7 @@ const HANJA: [string, string][] = [['滿', '가득 차다, 충만하다.'], ['�
 // 보름달(그림 파일 없이 SVG — 잡티 무늬 + 은은한 테두리 빛)
 function Moon() {
   return (
-    <div className="relative mx-auto w-[148px] h-[148px]">
+    <div className="relative mx-auto w-[clamp(88px,14svh,148px)] h-[clamp(88px,14svh,148px)]">
       <span className="absolute -inset-[22px] rounded-full border border-[rgba(216,183,126,.16)]" />
       <span className="absolute -inset-[44px] rounded-full border border-[rgba(216,183,126,.07)]" />
       <svg viewBox="0 0 200 200" className="relative w-full h-full ol-moon-glow" aria-hidden="true">
@@ -60,24 +60,24 @@ export default function Intro() {
         <Link to={user ? '/' : '/login'} className="text-[12.5px] tracking-[.12em] text-[var(--ol-sub)]">{user ? '홈으로' : '로그인'}</Link>
       </header>
 
-      <main className="relative flex-1 flex flex-col items-center px-6 pt-8">
+      <main className="relative flex-1 flex flex-col items-center px-6 pt-[clamp(6px,2svh,32px)]">
         <div className="ol-page-in"><Moon /></div>
-        <h1 className="mt-9 ol-serif-kr text-[40px] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">滿月宴會</h1>
-        <div className="mt-4 w-full max-w-[300px] flex items-center gap-4">
+        <h1 className="mt-[clamp(18px,3.6svh,36px)] ol-serif-kr text-[clamp(32px,4.8svh,40px)] leading-none tracking-[.3em] pl-[.3em] ol-gold-text ol-fade-in">滿月宴會</h1>
+        <div className="mt-[clamp(10px,1.8svh,16px)] w-full max-w-[300px] flex items-center gap-4">
           <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[rgba(216,183,126,.5)]" />
           <span className="ol-serif-kr text-[15px] tracking-[.5em] pl-[.5em] text-[var(--ol-gold)]">만월연회</span>
           <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[rgba(216,183,126,.5)]" />
         </div>
-        <dl className="mt-6 space-y-1.5 text-[13px] text-white/75">
+        <dl className="mt-[clamp(12px,2.4svh,24px)] space-y-[clamp(2px,.6svh,6px)] text-[12.5px] text-white/75">
           {HANJA.map(([h, m]) => (
             <div key={h} className="flex gap-2.5"><dt className="ol-serif-kr text-[var(--ol-gold)]">{h}</dt><dd>·&nbsp; {m}</dd></div>
           ))}
         </dl>
-        <p className="mt-8 ol-serif-kr text-[22px] tracking-[.06em] text-[#ead7ad]">당신의 특별한 하루를.</p>
+        <p className="mt-[clamp(14px,3svh,32px)] ol-serif-kr text-[clamp(19px,2.8svh,22px)] tracking-[.06em] text-[#ead7ad]">당신의 특별한 하루를.</p>
 
-        <div className="mt-8 w-full grid grid-cols-2 gap-3 ol-list">
+        <div className="mt-[clamp(14px,3svh,32px)] w-full grid grid-cols-2 gap-3 ol-list">
           {DOORS.map(d => (
-            <button key={d.ko} onClick={() => go(d.to)} className="mw-door group h-[124px] flex flex-col items-center justify-center text-[var(--ol-gold)]">
+            <button key={d.ko} onClick={() => go(d.to)} className="mw-door group h-[clamp(92px,13.5svh,124px)] flex flex-col items-center justify-center text-[var(--ol-gold)]">
               <span className="transition-transform duration-500 group-active:scale-90">{d.ic}</span>
               <b className="mt-2.5 ol-serif-kr text-[19px] font-semibold text-[#f1e3c2]">{d.ko}</b>
               <span className="mt-1 text-[9.5px] tracking-[.32em] pl-[.32em] text-[var(--ol-gold)]/80">{d.en}</span>
@@ -86,7 +86,7 @@ export default function Intro() {
         </div>
       </main>
 
-      <footer className="relative mt-8 mx-6 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
+      <footer className="relative mt-[clamp(12px,2.6svh,32px)] mx-6 pt-[clamp(10px,1.8svh,20px)] pb-[calc(clamp(10px,1.8svh,20px)+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
         <p className="text-[10px] tracking-[.32em] text-[var(--ol-sub)]">PRIVATE LIFESTYLE PLATFORM</p>
         <p className="mt-1.5 text-[11px] text-white/40">© MANWOL. All rights reserved.</p>
       </footer>
