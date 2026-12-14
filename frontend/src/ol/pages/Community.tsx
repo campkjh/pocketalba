@@ -20,8 +20,11 @@ interface Post {
 
 function useCanVip() {
   const { user } = useAuth();
-  const u = user as (typeof user & { membershipTier?: string | null }) | null;
-  return !!u && (u.role === 'ADMIN' || u.role === 'BUSINESS' || !!u.membershipTier);
+  // 월 500만·연 6,000만 원 이상 유료 멤버십만(서버 canSeeVip 와 같은 규칙). 부장(사업자)·일반 고객 X
+  const u = user as (typeof user & { membershipTier?: string | null; membershipUntil?: string | null }) | null;
+  if (!u) return false;
+  if (u.role === 'ADMIN') return true;
+  return ['GOLD', 'BLACK', 'SIGNATURE'].includes(u.membershipTier ?? '') && (!u.membershipUntil || new Date(u.membershipUntil) > new Date());
 }
 
 export default function Community() {
@@ -71,7 +74,7 @@ export default function Community() {
         <div className="px-6 py-14 text-center">
           <div className="mx-auto w-16 h-16 ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Lock size={28} /></div>
           <p className="mt-5 ol-serif-kr text-[18px] font-semibold">ViP 회원 전용 공간입니다</p>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">멤버십 회원과 제휴 부장님만<br />글을 보고 쓸 수 있어요.</p>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--ol-sub)]">월 500만 원 · 연 6,000만 원 이상<br />멤버십 회원만 보고 쓸 수 있어요.</p>
           <div className="mt-6 mx-auto grid grid-cols-2 gap-2 max-w-[320px]">
             <Link to="/vip/apply/GOLD" className="h-[46px] ol-btn-gold text-[14px] flex items-center justify-center">멤버십 신청</Link>
             <button onClick={() => set('board', 'FREE')} className="h-[46px] ol-btn-line text-[14px]">자유 커뮤니티</button>

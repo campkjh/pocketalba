@@ -9,13 +9,14 @@ const router = Router();
 
 export const POST_TAGS = ['업장후기', '의전·예약', '멤버십', '제휴소식', '자유', '질문', '정보'];
 
-/** VIP 게시판: 멤버십 회원·부장(사업자)·관리자만 */
+/** VIP 게시판(261214 사장): 월 500만·연 6,000만 원 이상 유료 멤버십(GOLD·BLACK·SIGNATURE, 기간 안)만. 일반 고객·부장(사업자)은 못 봄. 관리자만 예외. */
+const PAID_TIERS = ['GOLD', 'BLACK', 'SIGNATURE'];
 async function canSeeVip(uid: string | null | undefined) {
   if (!uid) return false;
-  const u = await prisma.user.findUnique({ where: { id: uid }, select: { role: true, membershipTier: true, membershipUntil: true } });
-  if (!u) return false;
-  if (u.role === 'ADMIN' || u.role === 'BUSINESS') return true;
-  return !!u.membershipTier && (!u.membershipUntil || u.membershipUntil > new Date());
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { role: true, membershipTier: true, membershipUntil: true, isActive: true } });
+  if (!u || !u.isActive) return false;
+  if (u.role === 'ADMIN') return true;
+  return !!u.membershipTier && PAID_TIERS.includes(u.membershipTier) && (!u.membershipUntil || u.membershipUntil > new Date());
 }
 
 function getUserId(req: AuthRequest): string | null {
@@ -97,6 +98,8 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
   const sort = req.query.sort === 'popular' ? 'popular' : 'latest';
   const page = Math.max(1, parseInt(String(req.query.page ?? '1'), 10) || 1);
   if (board === 'VIP' && !(await canSeeVip(uid))) { res.status(403).json({ error: 'VIP 회원만 볼 수 있어요', code: 'VIP_ONLY' }); return; }
+  // 게시판을 안 고르면 전체 — 유료 멤버십이 아니면 VIP 글은 빼고
+  const boardWhere = board ? { board } : (await canSeeVip(uid)) ? {} : { board: { not: 'VIP' } };
 
   // Blocked user list
   let blockedIds: string[] = [];
@@ -109,7 +112,7 @@ router.get('/posts', async (req: AuthRequest, res: Response) => {
     where: {
       isActive: true,
       ...(categoryId ? { categoryId } : {}),
-      ...(board ? { board } : {}),
+      ...boardWhere,
       ...(tag ? { tag } : {}),
       ...(blockedIds.length > 0 ? { authorId: { notIn: blockedIds } } : {}),
     },
