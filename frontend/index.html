@@ -17,9 +17,25 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600&display=swap" />
     <script src="//t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+    <link rel="alternate" type="text/plain" title="LLMs" href="/llms.txt" />
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"Organization","@id":"https://pocketalba.vercel.app/#org","name":"밤의천하","alternateName":["夜之天下","밤의 천하"],"url":"https://pocketalba.vercel.app/","logo":"https://pocketalba.vercel.app/logo.svg","description":"비즈니스와 여가를 잇는 프라이빗 멤버십. 제휴업장 예약·VIP 의전·전담 컨시어지"},
+      {"@type":"WebSite","@id":"https://pocketalba.vercel.app/#site","name":"밤의천하","url":"https://pocketalba.vercel.app/","inLanguage":"ko-KR","publisher":{"@id":"https://pocketalba.vercel.app/#org"}},
+      {"@type":"OfferCatalog","name":"밤의천하 멤버십","itemListElement":[
+        {"@type":"Offer","name":"GOLD 멤버십","description":"제휴업장 예약과 VIP 의전","price":"5000000","priceCurrency":"KRW","url":"https://pocketalba.vercel.app/vip/apply/GOLD"},
+        {"@type":"Offer","name":"BLACK 멤버십","description":"최우선 예약과 전담 컨시어지, GOLD 혜택 전체 포함","price":"10000000","priceCurrency":"KRW","url":"https://pocketalba.vercel.app/vip/apply/BLACK"}
+      ]}
+    ]}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><main style="min-height:100vh;background:#09090b;color:#c9a96e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:'Noto Serif KR',serif;text-align:center;padding:24px">
+      <h1 style="margin:0;font-size:22px;letter-spacing:.2em;font-weight:600">밤의천하</h1>
+      <p style="margin:0;font-size:12px;letter-spacing:.3em;opacity:.7">夜之天下</p>
+      <p style="margin:8px 0 0;font-size:12px;color:#a1a1aa;font-family:sans-serif">비즈니스와 여가를 잇는 프라이빗 멤버십 · 제휴업장 예약 · VIP 의전 · 전담 컨시어지</p>
+      <nav style="display:flex;gap:14px;font-size:11px;font-family:sans-serif;opacity:.5"><a href="/welcome" style="color:inherit">소개</a><a href="/vip/apply/GOLD" style="color:inherit">GOLD 멤버십</a><a href="/vip/apply/BLACK" style="color:inherit">BLACK 멤버십</a><a href="/partners" style="color:inherit">제휴업장</a><a href="/managers" style="color:inherit">부장</a></nav>
+    </main></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
