@@ -163,7 +163,8 @@ export default function Partners() {
           </div>
         </section>
       )}
-      <div className="sticky top-[60px] z-30 bg-[#09090b]/95 backdrop-blur-md pt-3 pb-3">
+      {/* 검색·분류 줄: 목록에선 스크롤 따라 같이 올라감(고정 X, 261215 대표) · 지도에선 고정 */}
+      <div className={`${view === 'map' ? 'sticky top-[60px] z-30 bg-[#09090b]/95 backdrop-blur-md' : 'relative bg-[#09090b]'} pt-3 pb-3`}>
         <div className="px-4 flex gap-2">
           <label className="flex-1 h-[44px] rounded-[4px] bg-[#131316] border border-[var(--ol-line2)] flex items-center gap-2 px-3.5">
             <Ic.Search size={18} className="text-[var(--ol-mute)]" />
