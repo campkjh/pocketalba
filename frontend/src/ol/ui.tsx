@@ -119,7 +119,7 @@ function AdultScreen() {
 export function Logo({ small }: { small?: boolean }) {
   return (
     <Link to="/" className="flex flex-col items-center leading-none" aria-label="밤의천하 홈">
-      <span className={`ol-serif ol-gold-text tracking-[.22em] pl-[.22em] ${small ? 'text-[15px]' : 'text-[18px]'}`}>BAMCHEONHA</span>
+      <span className={`ol-serif-kr ol-gold-text font-semibold tracking-[.2em] pl-[.2em] ${small ? 'text-[16px]' : 'text-[19px]'}`}>밤의천하</span>
       <span className="mt-[4px] ol-serif-kr text-[8.5px] tracking-[.6em] pl-[.6em] text-[var(--ol-gold)]/80">夜之天下</span>
     </Link>
   );

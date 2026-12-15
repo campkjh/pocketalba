@@ -115,7 +115,7 @@ export default function Managers() {
         <img src={IMG('manager-1.jpg')} alt="" className="absolute right-0 top-0 h-full w-[55%] object-cover object-top opacity-80" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0d0c0f] via-[#0d0c0f]/90 to-transparent" />
         <div className="relative p-5">
-          <p className="ol-serif text-[11px] tracking-[.3em] text-[var(--ol-gold)]">BAMCHEONHA NETWORK</p>
+          <p className="ol-serif text-[11px] tracking-[.3em] text-[var(--ol-gold)]">밤의천하 NETWORK</p>
           <p className="mt-1.5 ol-serif-kr text-[18px] font-semibold leading-snug">밤의천하 전담<br />부장 네트워크</p>
         </div>
       </section>

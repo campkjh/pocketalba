@@ -56,7 +56,7 @@ export default function Intro() {
         ))}
       </svg>
       <header className="relative h-[60px] px-6 pt-[env(safe-area-inset-top)] flex items-center justify-between">
-        <span className="ol-serif text-[15px] tracking-[.26em] ol-gold-text">BAMCHEONHA</span>
+        <span className="ol-serif-kr font-semibold text-[16px] tracking-[.2em] ol-gold-text">밤의천하</span>
         <Link to={user ? '/' : '/login'} className="text-[12.5px] tracking-[.12em] text-[var(--ol-sub)]">{user ? '홈으로' : '로그인'}</Link>
       </header>
 
@@ -88,7 +88,7 @@ export default function Intro() {
 
       <footer className="relative mt-[clamp(10px,1.8svh,32px)] mx-6 pt-[clamp(10px,1.8svh,20px)] pb-[calc(clamp(10px,1.8svh,20px)+env(safe-area-inset-bottom))] border-t border-white/[.08] text-center">
         <p className="text-[10px] tracking-[.32em] text-[var(--ol-sub)]">PRIVATE LIFESTYLE PLATFORM</p>
-        <p className="mt-1.5 text-[11px] text-white/40">© BAMCHEONHA. All rights reserved.</p>
+        <p className="mt-1.5 text-[11px] text-white/40">© 밤의천하. All rights reserved.</p>
       </footer>
     </div>
   );

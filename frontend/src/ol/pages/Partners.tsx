@@ -446,7 +446,7 @@ function AiAnalysis({ shopId }: { shopId: string }) {
   return (
     <section ref={box} className="px-5 pt-10">
       <div className="flex items-center gap-2">
-        <p className="ol-eyebrow">BAMCHEONHA AI INSIGHT</p>
+        <p className="ol-eyebrow">밤의천하 AI INSIGHT</p>
         <span className="h-[18px] px-1.5 text-[10px] tracking-wider text-[var(--ol-gold)] border border-[var(--ol-gold)]/45 flex items-center">AI</span>
       </div>
       <p className="mt-1.5 ol-serif-kr text-[18px]">업장 AI 분석</p>

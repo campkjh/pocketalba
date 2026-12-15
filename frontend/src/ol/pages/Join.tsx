@@ -18,7 +18,7 @@ function TopBar() {
   const nav = useNavigate();
   return (
     <div className="absolute inset-x-0 top-0 z-10 h-[60px] px-5 pt-[env(safe-area-inset-top)] flex items-center justify-between">
-      <Link to="/" className="ol-serif text-[15px] tracking-[.26em] text-white/90">BAMCHEONHA</Link>
+      <Link to="/" className="ol-serif-kr font-semibold text-[16px] tracking-[.2em] text-white/90">밤의천하</Link>
       <button onClick={() => (window.history.length > 1 ? nav(-1) : nav('/'))} aria-label="닫기" className="-mr-2 w-10 h-10 flex items-center justify-center text-white/85">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
       </button>

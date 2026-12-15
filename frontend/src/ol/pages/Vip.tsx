@@ -168,7 +168,7 @@ export default function VipHome() {
           <BgVideo src="video/experience.mp4" poster="yacht.jpg" className="absolute inset-0 w-full h-full" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4">
-            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">BAMCHEONHA LIFESTYLE</p>
+            <p className="text-[10.5px] tracking-[.25em] text-[var(--ol-gold)]">밤의천하 LIFESTYLE</p>
             <p className="mt-1 ol-serif-kr text-[18px] font-semibold">요트 · 골프 · 별장, 멤버의 시간</p>
           </div>
         </div>
@@ -374,7 +374,7 @@ export function VipLife() {
         <p className="text-[15px] leading-[1.95] text-white/75">{m.body}</p>
         <figure className="mt-10 grid grid-cols-[1fr_1.2fr] gap-3 items-end">
           <figcaption className="pb-1 text-[11px] leading-relaxed tracking-[.08em] text-[var(--ol-mute)]">
-            <span className="ol-eyebrow !text-[10px] block mb-2">PHOTOGRAPH</span>BAMCHEONHA<br />{m.en}
+            <span className="ol-eyebrow !text-[10px] block mb-2">PHOTOGRAPH</span>밤의천하<br />{m.en}
           </figcaption>
           <img src={IMG(m.imgs[1])} alt="" className="w-full aspect-[3/4] object-cover" loading="lazy" />
         </figure>
