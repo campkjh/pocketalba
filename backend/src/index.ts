@@ -27,6 +27,7 @@ import managerRoutes from './routes/managers';
 import reservationRoutes, { reviewRouter } from './routes/reservations';
 import ownerShopRoutes from './routes/ownerShops';
 import adminShopRoutes from './routes/adminShops';
+import { sitemap } from './routes/sitemap';
 import { startJumpScheduler } from './lib/cron';
 import prisma from './lib/prisma';
 
@@ -74,6 +75,7 @@ app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: 
   res.status(500).json({ error: '서버 오류가 났어요' });
 });
 
+app.get(['/sitemap.xml', '/api/sitemap.xml'], sitemap);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '2.0.0' }));
 
 // Serve frontend in production
