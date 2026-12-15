@@ -67,7 +67,7 @@ export default function VipHome() {
             법인 대표 · 임원 · VIP 고객을 위한<br />예약 · 의전 · 접대 통합 컨시어지
           </p>
           <div className="mt-7 grid grid-cols-2 gap-2.5 max-w-[330px]">
-            <Link to="/vip/apply/TRIAL" className="h-[48px] ol-btn-gold text-[15px] flex items-center justify-center">체험하기</Link>
+            <Link to="/partners" className="h-[48px] ol-btn-gold text-[15px] flex items-center justify-center">체험하기</Link>
             <a href="#tiers" className="h-[48px] ol-btn-line text-[15px] flex items-center justify-center gap-1">멤버십 안내 <Ic.Next size={16} /></a>
           </div>
         </div>
@@ -84,50 +84,6 @@ export default function VipHome() {
           <button onClick={() => nav('/partners')} className="h-[36px] px-3.5 ol-btn-gold text-[13px] flex-shrink-0">성인 인증하기</button>
         </div>
       )}
-
-      {/* 멤버십 상품 */}
-      <section id="tiers" className="px-4 pt-10 scroll-mt-16">
-        <SectionTitle en="MEMBERSHIP" ko="멤버십 상품" right={<span className="text-[12px] text-[var(--ol-mute)]">100명 한정 · 추천제</span>} />
-        <div className="mt-5 space-y-4">
-          {TIERS.map(t => (
-            <article key={t.key} className="relative overflow-hidden rounded-[4px] border" style={{ borderColor: `${t.accent}55` }}>
-              <BgVideo src={`video/card-${t.key.toLowerCase()}.mp4`} poster={t.img} className="absolute inset-0 w-full h-full opacity-80" />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/55 to-black/85" />
-              <div className="relative p-5">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="ol-serif text-[30px] font-semibold tracking-[.18em]" style={{ color: t.accent }}>{t.name}</p>
-                    <p className="text-[11px] tracking-[.3em] text-white/60 -mt-0.5">MEMBERSHIP</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="ol-serif-kr text-[20px] font-semibold">{t.price}</p>
-                    <p className="text-[12px] text-white/55 mt-0.5">{t.yearly}</p>
-                  </div>
-                </div>
-                <ul className="mt-5 space-y-2">
-                  {t.perks.map(p => (
-                    <li key={p} className="flex items-center gap-2 text-[14px] text-white/90"><Ic.Check size={16} style={{ color: t.accent }} strokeWidth={2} />{p}</li>
-                  ))}
-                </ul>
-                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'ol-btn-silver'}`}>
-                  신청하기
-                </Link>
-              </div>
-            </article>
-          ))}
-          {/* 최상위 */}
-          <article className="relative overflow-hidden rounded-[4px] aspect-[16/10] border border-white/[.07] bg-black">
-            <BgVideo src="video/signature.mp4" poster="card-gold.jpg" className="absolute inset-0 w-full h-full" />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
-            <div className="relative h-full flex flex-col justify-end p-5">
-              <p className="ol-eyebrow !text-[10.5px]">EXCLUSIVE · INVITATION ONLY</p>
-              <p className="mt-2 ol-serif text-[27px] tracking-[.12em] ol-gold-text">BLACK SIGNATURE</p>
-              <p className="text-[13px] text-white/70">골프 · 요트 · 별장까지 하나로 · 연 4억 2,000만 원</p>
-              <Link to="/vip/apply/SIGNATURE" className="mt-4 self-start ol-link">초청 상담 신청 <Ic.Next size={14} /></Link>
-            </div>
-          </article>
-        </div>
-      </section>
 
       {/* 혜택 */}
       <section className="px-4 pt-12">
@@ -184,6 +140,50 @@ export default function VipHome() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* 멤버십 상품 */}
+      <section id="tiers" className="px-4 pt-12 scroll-mt-16">
+        <SectionTitle en="MEMBERSHIP" ko="멤버십 상품" right={<span className="text-[12px] text-[var(--ol-mute)]">100명 한정 · 추천제</span>} />
+        <div className="mt-5 space-y-4">
+          {TIERS.map(t => (
+            <article key={t.key} className="relative overflow-hidden rounded-[4px] border" style={{ borderColor: `${t.accent}55` }}>
+              <BgVideo src={`video/card-${t.key.toLowerCase()}.mp4`} poster={t.img} className="absolute inset-0 w-full h-full opacity-80" />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/55 to-black/85" />
+              <div className="relative p-5">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <p className="ol-serif text-[30px] font-semibold tracking-[.18em]" style={{ color: t.accent }}>{t.name}</p>
+                    <p className="text-[11px] tracking-[.3em] text-white/60 -mt-0.5">MEMBERSHIP</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="ol-serif-kr text-[20px] font-semibold">{t.price}</p>
+                    <p className="text-[12px] text-white/55 mt-0.5">{t.yearly}</p>
+                  </div>
+                </div>
+                <ul className="mt-5 space-y-2">
+                  {t.perks.map(p => (
+                    <li key={p} className="flex items-center gap-2 text-[14px] text-white/90"><Ic.Check size={16} style={{ color: t.accent }} strokeWidth={2} />{p}</li>
+                  ))}
+                </ul>
+                <Link to={`/vip/apply/${t.key}`} className={`mt-5 h-[50px] w-full flex items-center justify-center text-[15px] ${t.key === 'GOLD' ? 'ol-btn-gold' : 'ol-btn-silver'}`}>
+                  신청하기
+                </Link>
+              </div>
+            </article>
+          ))}
+          {/* 최상위 */}
+          <article className="relative overflow-hidden rounded-[4px] aspect-[16/10] border border-white/[.07] bg-black">
+            <BgVideo src="video/signature.mp4" poster="card-gold.jpg" className="absolute inset-0 w-full h-full" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/35 to-transparent" />
+            <div className="relative h-full flex flex-col justify-end p-5">
+              <p className="ol-eyebrow !text-[10.5px]">EXCLUSIVE · INVITATION ONLY</p>
+              <p className="mt-2 ol-serif text-[27px] tracking-[.12em] ol-gold-text">BLACK SIGNATURE</p>
+              <p className="text-[13px] text-white/70">골프 · 요트 · 별장까지 하나로 · 연 4억 2,000만 원</p>
+              <Link to="/vip/apply/SIGNATURE" className="mt-4 self-start ol-link">초청 상담 신청 <Ic.Next size={14} /></Link>
+            </div>
+          </article>
         </div>
       </section>
 
