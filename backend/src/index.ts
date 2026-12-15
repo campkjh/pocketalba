@@ -28,6 +28,7 @@ import reservationRoutes, { reviewRouter } from './routes/reservations';
 import ownerShopRoutes from './routes/ownerShops';
 import adminShopRoutes from './routes/adminShops';
 import { sitemap } from './routes/sitemap';
+import olAdminRoutes from './routes/olAdmin';
 import { startJumpScheduler } from './lib/cron';
 import prisma from './lib/prisma';
 
@@ -64,6 +65,7 @@ app.use('/api/reservations', reservationRoutes);
 app.use('/api/shop-reviews', reviewRouter);
 app.use('/api/owner/shops', ownerShopRoutes);
 app.use('/api/admin/shops', adminShopRoutes);
+app.use('/api/admin/ol', olAdminRoutes);
 
 // 위 라우트에서 throw 된 에러(잘못된 입력 등) → 500 한 번 응답하고 끝 (프로세스 안 죽음)
 app.use('/api', (err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

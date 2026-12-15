@@ -24,13 +24,19 @@ router.patch('/:id', async (req: AuthRequest, res: Response) => {
   if (!s) { res.status(404).json({ error: '샵 없음' }); return; }
   const data: any = {};
   if (typeof req.body?.isPremium === 'boolean') data.isPremium = req.body.isPremium;
+  // 업종·룸 종류 태그(추천업장·룸·바·마사지 / 퍼블릭·하퍼·쩜오…) 고치기
+  if (Array.isArray(req.body?.categories)) {
+    const list = [...new Set(req.body.categories.filter((c: unknown) => typeof c === 'string' && c.trim()).map((c: string) => c.trim().slice(0, 20)))].slice(0, 12);
+    data.categories = JSON.stringify(list);
+  }
+  if (typeof req.body?.mainType === 'string' && req.body.mainType.trim()) data.mainType = req.body.mainType.trim().slice(0, 20);
   if (req.body?.status) {
-    if (!['APPROVED', 'REJECTED', 'HIDDEN'].includes(req.body.status)) { res.status(400).json({ error: '상태 값 오류' }); return; }
+    if (!['APPROVED', 'REJECTED', 'HIDDEN', 'PENDING'].includes(req.body.status)) { res.status(400).json({ error: '상태 값 오류' }); return; }
     data.status = req.body.status;
     data.rejectReason = req.body.status === 'REJECTED' ? String(req.body.reason ?? '').slice(0, 200) || '기준 미달' : null;
   }
   const shop = await prisma.shop.update({ where: { id: s.id }, data });
-  if (data.status && data.status !== s.status) {
+  if (data.status && data.status !== s.status && data.status !== 'PENDING') {
     const m: Record<string, [string, string]> = {
       APPROVED: ['샵 승인', `${s.name}이(가) 승인되어 지금부터 노출돼요.`],
       REJECTED: ['샵 반려', `${s.name} 등록이 반려됐어요. 사유: ${data.rejectReason}`],

@@ -17,8 +17,8 @@ import Intro from './ol/pages/Intro';
 import OwnerShops from './shop/pages/owner/OwnerShops';
 import OwnerShopForm from './shop/pages/owner/OwnerShopForm';
 import OwnerReservations from './shop/pages/owner/OwnerReservations';
-import AdminShops from './pages/admin/AdminShops';
-import AdminMembership from './pages/admin/AdminMembership';
+import { AdminHome, AdminApplications, AdminMembers, AdminPartners, AdminManagers, AdminCommunity, AdminReservations, AdminAds } from './ol/admin/pages';
+import { NEW_ADMIN_PATHS } from './ol/admin/kit';
 
 import Notifications from './pages/Notifications';
 
@@ -50,6 +50,8 @@ function RequireRole({ role, children }: { role: string | string[]; children: im
 const LIGHT = [/^\/reserve\//, /^\/my\/(reservations|reviews|coupons)/, /^\/reservations\//, /^\/business/, /^\/notifications/, /^\/notices/, /^\/shops\/[^/]+\/reviews/];
 function Frame({ children }: { children: import('react').ReactNode }) {
   const { pathname } = useLocation();
+  // 밤의천하 어드민(검정·금, 자체 틀) / 예전 포켓알바 관리 메뉴(밝은 틀)
+  if (NEW_ADMIN_PATHS.includes(pathname.replace(/\/$/, '') || '/')) return <>{children}</>;
   if (pathname.startsWith('/admin')) return <Layout>{children}</Layout>;
   if (LIGHT.some(r => r.test(pathname))) return <AppShell>{children}</AppShell>;
   return <OlShell>{children}</OlShell>;
@@ -125,9 +127,16 @@ export default function App() {
             <Route path="/business/reservations" element={biz(<OwnerReservations />)} />
             <Route path="/business/*" element={<Navigate to="/business/shops" replace />} />
 
-            <Route path="/admin" element={admin(<AdminDashboard />)} />
-            <Route path="/admin/shops" element={admin(<AdminShops />)} />
-            <Route path="/admin/membership" element={admin(<AdminMembership />)} />
+            <Route path="/admin" element={admin(<AdminHome />)} />
+            <Route path="/admin/membership" element={admin(<AdminApplications />)} />
+            <Route path="/admin/members" element={admin(<AdminMembers />)} />
+            <Route path="/admin/partners" element={admin(<AdminPartners />)} />
+            <Route path="/admin/managers" element={admin(<AdminManagers />)} />
+            <Route path="/admin/community" element={admin(<AdminCommunity />)} />
+            <Route path="/admin/reservations" element={admin(<AdminReservations />)} />
+            <Route path="/admin/ads" element={admin(<AdminAds />)} />
+            <Route path="/admin/shops" element={<Navigate to="/admin/partners" replace />} />
+            <Route path="/admin/legacy" element={admin(<AdminDashboard />)} />
             <Route path="/admin/jobs" element={admin(<AdminJobs />)} />
             <Route path="/admin/banners" element={admin(<AdminBanners />)} />
             <Route path="/admin/users" element={admin(<AdminUsers />)} />
