@@ -253,7 +253,8 @@ export function OlShell({ children }: { children: ReactNode }) {
   const showTabs = !NO_TABS.some(r => r.test(pathname));
   // 원라인 앱 안 = 아래 탭은 앱이 그림(inapp.ts) — 웹 탭바는 안 그리고 지금 탭·보일지만 알림
   const [app] = useState(inOnelineApp);
-  useEffect(() => { if (app) postInAppTabs(pathname, showTabs); else if (inOnelineFrame()) postFrameTabs(showTabs); }, [app, pathname, showTabs]);
+  // 서랍 메뉴가 열려 있으면 앱 탭바·알약도 내림(메뉴 아래를 가리지 않게)
+  useEffect(() => { if (app) postInAppTabs(pathname, showTabs && !menu); else if (inOnelineFrame()) postFrameTabs(showTabs && !menu); }, [app, pathname, showTabs, menu]);
   useEffect(() => {
     if (!app) return;
     const go = (e: Event) => { const p = (e as CustomEvent<{ path?: string }>).detail?.path; if (typeof p === 'string' && p.startsWith('/')) nav(p); };
