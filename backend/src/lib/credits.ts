@@ -3,13 +3,16 @@
 // DB 에서 조건부 증감(decrement/increment)으로 한 번에 바꾼다.
 import { Prisma } from '@prisma/client';
 import prisma from './prisma';
-import { OlNotEnoughError, olBalance, olCredit, olSpend, olTxScope } from './oneline';
+import { OlNotEnoughError, OlViewOnlyError, olBalance, olCredit, olSpend, olTxScope } from './oneline';
 
 export type Tx = Prisma.TransactionClient;
 
 export class InsufficientCreditsError extends Error {
-  constructor() {
-    super('크레딧이 부족합니다');
+  /** 원라인 마스터 전환 중(보기만) — 모자란 게 아니라 쓰기가 막힌 것 */
+  viewOnly: boolean;
+  constructor(viewOnly = false) {
+    super(viewOnly ? '마스터 전환 중엔 포인트를 쓸 수 없어요' : '크레딧이 부족합니다');
+    this.viewOnly = viewOnly;
   }
 }
 
@@ -45,6 +48,7 @@ export async function spendCredits(tx: Tx, userId: string, cost: number, log: Lo
       return r.points;
     } catch (e) {
       if (e instanceof OlNotEnoughError) throw new InsufficientCreditsError();
+      if (e instanceof OlViewOnlyError) throw new InsufficientCreditsError(true);
       throw e;
     }
   }

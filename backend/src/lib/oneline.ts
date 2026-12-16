@@ -6,6 +6,8 @@
 //  ② 포인트: 원라인 POST /api/nightking/points · 머리 x-nk-ts(ms) · x-nk-sig = hex HMAC(비밀, `${ts}.${본문}`)
 //     balance · spend · credit · refund(request_id 같으면 한 번만)
 // 비밀 = env NIGHTKING_LINK_SECRET(원라인과 같은 값). 없으면 연동 꺼짐.
+//  ③ 마스터 전환(261217): 원라인 마스터가 계정 전환으로 들어온 세션이면 표에 vm:1 → 그 계정으로 로그인은 하되
+//     JWT 에 olvm → 그 요청들에선 포인트 쓰기 막음(olViewScope · OlViewOnlyError). 원라인 '전환해도 돈은 그대로' 원칙.
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
@@ -20,9 +22,17 @@ export class OlNotEnoughError extends Error {
   points: number;
   constructor(points: number) { super('포인트가 부족해요'); this.points = points; }
 }
+export class OlViewOnlyError extends Error {
+  constructor() { super('마스터 전환 중엔 포인트를 쓸 수 없어요'); }
+}
+
+// ③ 요청 단위 '보기만' 표지 — index.ts 가 Authorization JWT 의 olvm 을 보고 감싼다
+const viewOnly = new AsyncLocalStorage<boolean>();
+export function olViewScope(on: boolean, next: () => void) { if (on) viewOnly.run(true, next); else next(); }
+export const olViewOnly = () => viewOnly.getStore() === true;
 
 /** ① 표 확인 — 맞으면 내용 */
-export function verifyOlSso(token: string, nowMs = Date.now()): { eid: string; cid: string; nick: string; store: string; n: string } | null {
+export function verifyOlSso(token: string, nowMs = Date.now()): { eid: string; cid: string; nick: string; store: string; n: string; vm: boolean } | null {
   const secret = olSecret();
   const [body, sig] = String(token || '').split('.');
   if (!secret || !body || !sig) return null;
@@ -33,7 +43,7 @@ export function verifyOlSso(token: string, nowMs = Date.now()): { eid: string; c
     const o = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
     if (o.v !== 1 || typeof o.exp !== 'number' || o.exp * 1000 < nowMs) return null;
     if (typeof o.eid !== 'string' || !/^[0-9a-f-]{36}$/i.test(o.eid) || typeof o.n !== 'string') return null;
-    return { eid: o.eid, cid: String(o.cid || ''), nick: String(o.nick || ''), store: String(o.store || ''), n: o.n };
+    return { eid: o.eid, cid: String(o.cid || ''), nick: String(o.nick || ''), store: String(o.store || ''), n: o.n, vm: o.vm === 1 };
   } catch { return null; }
 }
 
@@ -91,6 +101,7 @@ async function olSpendRaw(eid: string, amount: number, note: string): Promise<{ 
 }
 
 export async function olSpend(eid: string, amount: number, note: string): Promise<{ points: number; rid: string }> {
+  if (olViewOnly()) throw new OlViewOnlyError();
   const r = await olSpendRaw(eid, amount, note);
   pending.getStore()?.push({ eid, rid: r.rid, kind: 'spend', amount });
   return r;

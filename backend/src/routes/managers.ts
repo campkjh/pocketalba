@@ -122,6 +122,7 @@ router.post('/me/buy', authenticate, requireRole('BUSINESS', 'ADMIN'), async (re
     });
     res.json(result);
   } catch (e) {
+    if (e instanceof InsufficientCreditsError && e.viewOnly) { res.status(403).json({ error: e.message, code: 'VIEW_ONLY' }); return; }
     if (e instanceof InsufficientCreditsError) { res.status(400).json({ error: '포인트가 부족해요', code: 'NO_POINT' }); return; }
     throw e;
   }

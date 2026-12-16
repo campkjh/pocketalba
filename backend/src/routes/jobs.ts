@@ -179,6 +179,7 @@ router.post('/',
         return created;
       });
     } catch (e) {
+      if (e instanceof InsufficientCreditsError && e.viewOnly) { res.status(403).json({ error: e.message, code: 'VIEW_ONLY' }); return; }
       if (e instanceof InsufficientCreditsError) { res.status(402).json({ error: `크레딧이 부족합니다 (${creditCost} 크레딧 필요)` }); return; }
       throw e;
     }
@@ -252,6 +253,7 @@ router.patch('/:id',
     });
       });
     } catch (e: any) {
+      if (e instanceof InsufficientCreditsError && e.viewOnly) { res.status(403).json({ error: e.message, code: 'VIEW_ONLY' }); return; }
       if (e instanceof InsufficientCreditsError) { res.status(402).json({ error: `크레딧이 부족합니다 (${price.credits} 크레딧 필요)` }); return; }
       if (e?.message === 'STATE_CHANGED') { res.status(409).json({ error: '이미 제출된 공고예요' }); return; }
       throw e;

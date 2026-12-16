@@ -178,7 +178,9 @@ router.post('/oneline', async (req: Request, res: Response) => {
   if (!user.isActive) { res.status(403).json({ error: '이용이 정지된 계정이에요' }); return; }
   // 오래된 표 흔적 정리(하루 지난 것)
   prisma.olSsoNonce.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600e3) } } }).catch(() => {});
-  res.json({ token: sign(user), user: { id: user.id, role: user.role, email: user.email } });
+  // 마스터 전환으로 온 표(vm) = 보기만 JWT(olvm) — 포인트 쓰기는 index.ts olViewScope 가 막는다
+  const token = v.vm ? jwt.sign({ id: user.id, role: user.role, olvm: true }, process.env.JWT_SECRET!, { expiresIn: '1d' }) : sign(user);
+  res.json({ token, user: { id: user.id, role: user.role, email: user.email } });
 });
 
 // ─── Me ──────────────────────────────────────────────────────────────────────

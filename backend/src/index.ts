@@ -31,12 +31,21 @@ import { sitemap } from './routes/sitemap';
 import olAdminRoutes from './routes/olAdmin';
 import { startJumpScheduler } from './lib/cron';
 import prisma from './lib/prisma';
+import jwt from 'jsonwebtoken';
+import { olViewScope } from './lib/oneline';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors({ origin: '*' }));
 app.use(express.json());
+// 원라인 마스터 전환으로 들어온 JWT(olvm) = 이 요청에선 포인트 쓰기 막음(lib/oneline ③)
+app.use((req, _res, next) => {
+  let vm = false;
+  const h = req.headers.authorization;
+  if (h?.startsWith('Bearer ')) { try { vm = (jwt.verify(h.slice(7), process.env.JWT_SECRET!) as { olvm?: boolean }).olvm === true; } catch { /* 각 길에서 다시 확인 */ } }
+  olViewScope(vm, next);
+});
 app.use('/uploads', express.static(path.resolve(process.env.UPLOAD_DIR || (process.env.VERCEL ? '/tmp/uploads' : 'uploads')), {
   setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff'),
 }));
