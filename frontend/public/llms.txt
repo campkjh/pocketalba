@@ -1,14 +1,14 @@
 # 밤의천하 (夜之天下)
 
-> 밤의천하는 비즈니스와 여가를 잇는 프라이빗 멤버십 서비스입니다. 회원은 제휴업장 예약, VIP 의전, 전담 컨시어지, 골프·요트·별장 라이프스타일 서비스를 이용할 수 있습니다. 웹앱 주소: https://pocketalba.vercel.app
+> 밤의천하는 비즈니스와 여가를 잇는 프라이빗 멤버십 서비스입니다. 회원은 제휴업장 예약, VIP 의전, 전담 컨시어지, 골프·요트·별장 라이프스타일 서비스를 이용할 수 있습니다. 웹사이트: https://nightking.kr
 
 제휴업장·부장·커뮤니티 정보는 만 19세 이상 성인 인증 후에만 볼 수 있습니다.
 
 ## 서비스 안내
 
-- [밤의천하 소개](https://pocketalba.vercel.app/welcome): 브랜드 소개와 멤버십 안내, 로그인(카카오)
-- [GOLD 멤버십 신청](https://pocketalba.vercel.app/vip/apply/GOLD): 월 500만 원 · 제휴업장 예약과 VIP 의전
-- [BLACK 멤버십 신청](https://pocketalba.vercel.app/vip/apply/BLACK): 월 1,000만 원 · 최우선 예약과 전담 컨시어지 (GOLD 혜택 전체 포함)
+- [밤의천하 소개](https://nightking.kr/welcome): 브랜드 소개와 멤버십 안내, 로그인(카카오)
+- [GOLD 멤버십 신청](https://nightking.kr/vip/apply/GOLD): 월 500만 원 · 제휴업장 예약과 VIP 의전
+- [BLACK 멤버십 신청](https://nightking.kr/vip/apply/BLACK): 월 1,000만 원 · 최우선 예약과 전담 컨시어지 (GOLD 혜택 전체 포함)
 - SIGNATURE: 초청 상담으로만 가입하는 최상위 등급
 
 ## 주요 기능

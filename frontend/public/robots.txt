@@ -1,5 +1,5 @@
 # 밤의천하 — 일반 검색엔진과 AI 검색(ChatGPT·Claude·Perplexity·Gemini·Copilot·네이버 등) 모두 허용
-# 서비스 안내(AI용 요약): https://pocketalba.vercel.app/llms.txt
+# 서비스 안내(AI용 요약): https://nightking.kr/llms.txt
 User-agent: *
 User-agent: Googlebot
 User-agent: Google-Extended
@@ -28,4 +28,4 @@ Disallow: /api/
 Disallow: /reserve/
 Disallow: /reservations/
 
-Sitemap: https://pocketalba.vercel.app/sitemap.xml
+Sitemap: https://nightking.kr/sitemap.xml

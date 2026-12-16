@@ -2,7 +2,7 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
 
-const BASE = 'https://pocketalba.vercel.app';
+const BASE = 'https://nightking.kr';
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
 export async function sitemap(_req: Request, res: Response) {
