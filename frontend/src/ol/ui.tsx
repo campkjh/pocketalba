@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import api from '../lib/api';
 import * as Ic from './icons';
+import { inOnelineApp, inOnelineFrame, postFrameTabs, postInAppTabs } from './inapp';
 import './theme.css';
 
 export const IMG = (name: string) => `/ol/${name}`;
@@ -247,17 +248,27 @@ function useReveal() {
 
 export function OlShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
+  const nav = useNavigate();
   const [menu, setMenu] = useState(false);
   const showTabs = !NO_TABS.some(r => r.test(pathname));
+  // 원라인 앱 안 = 아래 탭은 앱이 그림(inapp.ts) — 웹 탭바는 안 그리고 지금 탭·보일지만 알림
+  const [app] = useState(inOnelineApp);
+  useEffect(() => { if (app) postInAppTabs(pathname, showTabs); else if (inOnelineFrame()) postFrameTabs(showTabs); }, [app, pathname, showTabs]);
+  useEffect(() => {
+    if (!app) return;
+    const go = (e: Event) => { const p = (e as CustomEvent<{ path?: string }>).detail?.path; if (typeof p === 'string' && p.startsWith('/')) nav(p); };
+    window.addEventListener('oneline:inapp-tab', go);
+    return () => window.removeEventListener('oneline:inapp-tab', go);
+  }, [app, nav]);
   useEffect(() => { window.scrollTo(0, 0); setMenu(false); }, [pathname]);
   useReveal();
   return (
     <DrawerCtx.Provider value={() => setMenu(true)}>
       <div className="ol-app min-h-screen">
-        <div className={`ol-col relative mx-auto w-full max-w-[480px] min-h-screen ${showTabs ? 'pb-[calc(74px+env(safe-area-inset-bottom))]' : ''}`}>
+        <div className={`ol-col relative mx-auto w-full max-w-[480px] min-h-screen ${app ? (showTabs ? 'pb-[calc(128px+env(safe-area-inset-bottom))]' : 'pb-[calc(64px+env(safe-area-inset-bottom))]') : showTabs ? 'pb-[calc(74px+env(safe-area-inset-bottom))]' : ''}`}>
           <div key={pathname} className="ol-page-in">{children}</div>
         </div>
-        {showTabs && <OlTabBar />}
+        {showTabs && !app && <OlTabBar />}
         <Drawer open={menu} onClose={() => setMenu(false)} />
       </div>
     </DrawerCtx.Provider>
