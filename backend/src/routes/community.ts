@@ -10,12 +10,14 @@ const router = Router();
 export const POST_TAGS = ['업장후기', '의전·예약', '멤버십', '제휴소식', '자유', '질문', '정보'];
 
 /** VIP 게시판(261214 사장): 월 500만·연 6,000만 원 이상 유료 멤버십(GOLD·BLACK·SIGNATURE, 기간 안)만. 일반 고객·부장(사업자)은 못 봄. 관리자만 예외. */
+// 261217 사장 "VIP에 있는 글들이 안나오는데 원라인통해 들어가니깐" → 원라인 계정(olEmployeeId)은 VIP 글 **읽기**만 됨(쓰기·댓글은 유료 멤버십 그대로).
 const PAID_TIERS = ['GOLD', 'BLACK', 'SIGNATURE'];
-async function canSeeVip(uid: string | null | undefined) {
+async function canSeeVip(uid: string | null | undefined, write = false) {
   if (!uid) return false;
-  const u = await prisma.user.findUnique({ where: { id: uid }, select: { role: true, membershipTier: true, membershipUntil: true, isActive: true } });
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { role: true, membershipTier: true, membershipUntil: true, isActive: true, olEmployeeId: true } });
   if (!u || !u.isActive) return false;
   if (u.role === 'ADMIN') return true;
+  if (!write && u.olEmployeeId) return true;
   return !!u.membershipTier && PAID_TIERS.includes(u.membershipTier) && (!u.membershipUntil || u.membershipUntil > new Date());
 }
 
@@ -185,7 +187,7 @@ router.post('/posts', authenticate, async (req: AuthRequest, res: Response) => {
   const board = req.body.board === 'VIP' ? 'VIP' : 'FREE';
   const title = typeof req.body.title === 'string' ? req.body.title.trim().slice(0, 60) : '';
   const tag = typeof req.body.tag === 'string' && POST_TAGS.includes(req.body.tag) ? req.body.tag : null;
-  if (board === 'VIP' && !(await canSeeVip(req.user!.id))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
+  if (board === 'VIP' && !(await canSeeVip(req.user!.id, true))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
   if (req.body.board && !title) { res.status(400).json({ error: '제목을 적어 주세요' }); return; }
   if (String(content ?? '').length > 5000) { res.status(400).json({ error: '글이 너무 길어요' }); return; }
   const mediaArr: string[] = Array.isArray(media_urls) ? media_urls : [];
@@ -323,7 +325,7 @@ router.post('/posts/:id/comments', authenticate, async (req: AuthRequest, res: R
   const { content, parent_comment_id, image_url } = req.body;
   const post = await prisma.communityPost.findUnique({ where: { id: req.params.id }, select: { board: true, isActive: true } });
   if (!post || !post.isActive) { res.status(404).json({ error: '글을 찾을 수 없어요' }); return; }
-  if (post.board === 'VIP' && !(await canSeeVip(req.user!.id))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
+  if (post.board === 'VIP' && !(await canSeeVip(req.user!.id, true))) { res.status(403).json({ error: 'VIP 회원만 쓸 수 있어요' }); return; }
   if (!String(content ?? '').trim() || String(content).length > 1000) { res.status(400).json({ error: '댓글을 1~1000자로 적어 주세요' }); return; }
   const comment = await prisma.communityComment.create({
     data: {

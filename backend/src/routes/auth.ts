@@ -172,10 +172,13 @@ router.post('/oneline', async (req: Request, res: Response) => {
     user = await prisma.user.create({ data: {
       email: `ol_${v.eid}@oneline.nightking`, passwordHash, role: 'USER',
       nickname: (v.nick || '원라인 회원').slice(0, 20), olEmployeeId: v.eid, olCompanyId: v.cid || null,
+      adultVerifiedAt: new Date(),
     } });
     await prisma.creditBalance.create({ data: { userId: user.id, amount: 0 } }).catch(() => {});
   }
   if (!user.isActive) { res.status(403).json({ error: '이용이 정지된 계정이에요' }); return; }
+  // 원라인은 만 19세 이상만 쓰는 앱 — 원라인 계정은 성인 인증 된 것으로(261217 사장 "19세 인증 필요없음")
+  if (!user.adultVerifiedAt) user = await prisma.user.update({ where: { id: user.id }, data: { adultVerifiedAt: new Date() } });
   // 오래된 표 흔적 정리(하루 지난 것)
   prisma.olSsoNonce.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600e3) } } }).catch(() => {});
   // 마스터 전환으로 온 표(vm) = 보기만 JWT(olvm) — 포인트 쓰기는 index.ts olViewScope 가 막는다

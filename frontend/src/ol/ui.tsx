@@ -44,8 +44,9 @@ export function useAdult() {
     window.addEventListener('ol-adult', on);
     return () => window.removeEventListener('ol-adult', on);
   }, []);
-  const u = user as (typeof user & { adultVerifiedAt?: string | null }) | null;
-  return !!u?.adultVerifiedAt || (!u && guest) || u?.role === 'ADMIN';
+  const u = user as (typeof user & { adultVerifiedAt?: string | null; oneline?: boolean }) | null;
+  // 원라인 계정 = 만 19세 이상만 쓰는 앱에서 온 사람(261217 사장 "19세 인증 필요없음")
+  return !!u?.adultVerifiedAt || !!u?.oneline || (!u && guest) || u?.role === 'ADMIN';
 }
 export async function verifyAdult(birthDate: string, loggedIn: boolean) {
   if (ageOf(birthDate) < 19) throw new Error('만 19세 이상만 이용할 수 있어요');
