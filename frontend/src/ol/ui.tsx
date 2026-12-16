@@ -178,6 +178,8 @@ export function OlTabBar() {
   );
 }
 
+// 자기 아래 고정 막대(예약·문의·댓글)가 있는 상세 화면 — 원라인 앱 안이면 [‹ 원라인] 알약을 내림(그 화면 ‹ 로 돌아감)
+const OWN_BAR = [/^\/partners\/[^/]+/, /^\/managers\/[^/]+/, /^\/community\/(?!write)[^/]+/];
 const NO_TABS = [/^\/welcome/, /^\/partners\/[^/]+/, /^\/managers\/[^/]+/, /^\/community\/(write|[^/]+)/, /^\/join/, /^\/login/, /^\/vip\/apply/, /^\/my\/.+/];
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -254,7 +256,8 @@ export function OlShell({ children }: { children: ReactNode }) {
   // 원라인 앱 안 = 아래 탭은 앱이 그림(inapp.ts) — 웹 탭바는 안 그리고 지금 탭·보일지만 알림
   const [app] = useState(inOnelineApp);
   // 서랍 메뉴가 열려 있으면 앱 탭바·알약도 내림(메뉴 아래를 가리지 않게)
-  useEffect(() => { if (app) postInAppTabs(pathname, showTabs && !menu); else if (inOnelineFrame()) postFrameTabs(showTabs && !menu); }, [app, pathname, showTabs, menu]);
+  const pill = !menu && !OWN_BAR.some(r => r.test(pathname));
+  useEffect(() => { if (app) postInAppTabs(pathname, showTabs && !menu, pill); else if (inOnelineFrame()) postFrameTabs(pill); }, [app, pathname, showTabs, menu, pill]);
   useEffect(() => {
     if (!app) return;
     const go = (e: Event) => { const p = (e as CustomEvent<{ path?: string }>).detail?.path; if (typeof p === 'string' && p.startsWith('/')) nav(p); };
