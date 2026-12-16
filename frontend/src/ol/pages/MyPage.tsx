@@ -12,8 +12,11 @@ import { StatusDot, type Manager } from './Managers';
 type Me = {
   id: string; role: 'USER' | 'BUSINESS' | 'ADMIN'; email: string; nickname?: string | null; avatarUrl?: string | null;
   membershipTier?: string | null; membershipUntil?: string | null; adultVerifiedAt?: string | null;
-  creditBalance?: { amount: number }; businessProfile?: { managerName?: string | null; businessName?: string | null };
+  creditBalance?: { amount: number } | null; businessProfile?: { managerName?: string | null; businessName?: string | null };
+  /** 원라인 계정(261216 한 지갑) — 포인트 = 원라인 포인트 · 구매도 원라인에서 */ oneline?: boolean;
 };
+const ptLabel = (me: Me) => (me.oneline ? '원라인 포인트' : '보유 포인트');
+const ptAmount = (me: Me) => (me.creditBalance == null ? '-' : me.creditBalance.amount.toLocaleString());
 const useMe = () => { const a = useAuth(); return { ...a, me: a.user as unknown as Me | null }; };
 const P = (n: number) => `${n.toLocaleString()} P`;
 const loginId = (email: string) => (email.endsWith('@id.pocketalba') ? email.split('@')[0] : email);
@@ -65,8 +68,8 @@ export default function MyPage() {
           </div>
           <div className="mt-5 pt-4 border-t border-[var(--ol-line2)] flex items-end justify-between">
             <div>
-              <p className="text-[12.5px] text-[var(--ol-sub)]">보유 포인트</p>
-              <p className="mt-0.5 ol-serif text-[28px] font-semibold ol-gold-text leading-none">{(me.creditBalance?.amount ?? 0).toLocaleString()} <span className="text-[18px]">P</span></p>
+              <p className="text-[12.5px] text-[var(--ol-sub)]">{ptLabel(me)}</p>
+              <p className="mt-0.5 ol-serif text-[28px] font-semibold ol-gold-text leading-none">{ptAmount(me)} <span className="text-[18px]">P</span></p>
             </div>
             <Link to="/my/points?tab=log" className="text-[13px] text-[var(--ol-sub)] flex items-center">포인트 내역<Ic.Next size={15} /></Link>
           </div>
@@ -158,7 +161,7 @@ export function MyPoints() {
       <OlHeader back title="포인트" />
       <div className="px-4 pt-4">
         <div className="ol-card-gold p-5 flex items-end justify-between">
-          <div><p className="text-[12.5px] text-[var(--ol-sub)]">보유 포인트</p><p className="mt-1 ol-serif text-[30px] font-semibold ol-gold-text leading-none">{(me.creditBalance?.amount ?? 0).toLocaleString()} P</p></div>
+          <div><p className="text-[12.5px] text-[var(--ol-sub)]">{ptLabel(me)}</p><p className="mt-1 ol-serif text-[30px] font-semibold ol-gold-text leading-none">{ptAmount(me)} P</p></div>
           <Ic.Coin size={34} className="text-[var(--ol-gold)]/60" />
         </div>
       </div>
@@ -168,7 +171,8 @@ export function MyPoints() {
         ))}
       </div>
       {tab === 'charge' ? (
-        !isBiz ? <Empty text="포인트 충전은 사업자회원 전용이에요" sub="부장·업장 회원으로 가입하면 알을 구매할 수 있어요" action={<Link to="/join/business" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">사업자회원 가입</Link>} />
+        me.oneline ? <Empty text="포인트 구매는 원라인 앱에서" sub="라운지 → 마켓 → 포인트 구매하기" />
+        : !isBiz ? <Empty text="포인트 충전은 사업자회원 전용이에요" sub="부장·업장 회원으로 가입하면 알을 구매할 수 있어요" action={<Link to="/join/business" className="h-[44px] px-6 ol-btn-gold text-[14px] inline-flex items-center">사업자회원 가입</Link>} />
           : done ? (
             <div className="px-6 pt-12 pb-10 text-center ol-fade-in">
               <div className="mx-auto w-[72px] h-[72px] ol-tile-r border border-[var(--ol-gold)] flex items-center justify-center text-[var(--ol-gold)]"><Ic.Check size={34} /></div>

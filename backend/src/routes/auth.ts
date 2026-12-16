@@ -5,6 +5,7 @@ import prisma from '../lib/prisma';
 import { authenticate, AuthRequest } from '../middleware/auth';
 import { createNotification } from '../lib/notifications';
 import { isOurBlobUrl } from '../lib/storage';
+import { verifyOlSso, olBalance } from '../lib/oneline';
 
 // 아이디 로그인: '@' 없는 아이디는 내부 메일 주소로 바꿔 저장·조회
 export const ID_DOMAIN = 'id.pocketalba';
@@ -157,6 +158,29 @@ router.get('/kakao/callback', async (req, res) => {
   }
 });
 
+// ─── 원라인 계정으로 들어오기(261216 한 지갑 · lib/oneline ①) ─────────────────────
+// 원라인 라운지 마켓 → https://nightking.kr/?ol=<3분 표> → 화면이 이리로 → 원라인 직원 한 명 = 회원 한 명(olEmployeeId)
+// 메일 = ol_<직원id>@oneline.nightking(아이디 로그인과 안 겹침) · 비밀번호 무작위(아이디 로그인 불가) · 표의 n 은 한 번만.
+router.post('/oneline', async (req: Request, res: Response) => {
+  const v = verifyOlSso(String(req.body?.token || ''));
+  if (!v) { res.status(401).json({ error: '원라인에서 다시 열어 주세요' }); return; }
+  try { await prisma.olSsoNonce.create({ data: { nonce: v.n } }); }
+  catch { res.status(401).json({ error: '원라인에서 다시 열어 주세요' }); return; }
+  let user = await prisma.user.findUnique({ where: { olEmployeeId: v.eid } });
+  if (!user) {
+    const passwordHash = await bcrypt.hash(require('crypto').randomBytes(24).toString('hex'), 10);
+    user = await prisma.user.create({ data: {
+      email: `ol_${v.eid}@oneline.nightking`, passwordHash, role: 'USER',
+      nickname: (v.nick || '원라인 회원').slice(0, 20), olEmployeeId: v.eid, olCompanyId: v.cid || null,
+    } });
+    await prisma.creditBalance.create({ data: { userId: user.id, amount: 0 } }).catch(() => {});
+  }
+  if (!user.isActive) { res.status(403).json({ error: '이용이 정지된 계정이에요' }); return; }
+  // 오래된 표 흔적 정리(하루 지난 것)
+  prisma.olSsoNonce.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 24 * 3600e3) } } }).catch(() => {});
+  res.json({ token: sign(user), user: { id: user.id, role: user.role, email: user.email } });
+});
+
 // ─── Me ──────────────────────────────────────────────────────────────────────
 
 router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
@@ -166,6 +190,12 @@ router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
   });
   if (!user) { res.status(404).json({ error: '사용자를 찾을 수 없습니다' }); return; }
   const { passwordHash, ...safe } = user;
+  // 원라인 계정 = 포인트는 원라인 포인트(한 지갑) · 못 읽으면 null(화면은 '-')
+  if (user.olEmployeeId) {
+    const amount = await olBalance(user.olEmployeeId).catch(() => null);
+    res.json({ ...safe, oneline: true, creditBalance: amount == null ? null : { ...(user.creditBalance || {}), amount } });
+    return;
+  }
   res.json(safe);
 });
 

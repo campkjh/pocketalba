@@ -22,6 +22,9 @@ model User {
   membershipTier  String? // GOLD | BLACK | SIGNATURE
   membershipUntil DateTime?
   isActive        Boolean   @default(true)
+  // 원라인 계정으로 들어온 회원(261216 원라인 한 지갑) — 있으면 포인트 = 원라인 포인트(lib/oneline.ts)
+  olEmployeeId    String?   @unique
+  olCompanyId     String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -237,7 +240,15 @@ model CreditLog {
   jobPost      JobPost? @relation(fields: [jobPostId], references: [id])
   bannerId     String?
   note         String?
+  // 원라인 포인트로 움직인 줄 = 원라인 원장 request_id(맞춰 보기·되돌리기)
+  olRequestId  String?
   createdAt    DateTime @default(now())
+}
+
+// 원라인 들어가기 표 한 번만(261216) — 쓴 표의 n
+model OlSsoNonce {
+  nonce     String   @id
+  createdAt DateTime @default(now())
 }
 
 model RechargeRequest {

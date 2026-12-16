@@ -2,7 +2,7 @@
 import { Router, Response } from 'express';
 import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
-import { spendCredits, InsufficientCreditsError } from '../lib/credits';
+import { spendCredits, InsufficientCreditsError, runTx } from '../lib/credits';
 import { isOurBlobUrl } from '../lib/storage';
 import { parseList } from '../lib/shopUtil';
 
@@ -107,7 +107,7 @@ router.post('/me/buy', authenticate, requireRole('BUSINESS', 'ADMIN'), async (re
   const m = await prisma.managerProfile.findUnique({ where: { userId: req.user!.id } });
   if (!m) { res.status(400).json({ error: '먼저 공고를 등록해 주세요', code: 'NO_PROFILE' }); return; }
   try {
-    const result = await prisma.$transaction(async tx => {
+    const result = await runTx(async tx => {
       const balance = await spendCredits(tx, req.user!.id, item.cost, { type: 'AD_BUY', note: item.label });
       const cur = await tx.managerProfile.findUniqueOrThrow({ where: { id: m.id } });
       const now = Date.now();

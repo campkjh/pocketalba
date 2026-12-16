@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import prisma from '../lib/prisma';
 import { authenticate, requireRole, AuthRequest } from '../middleware/auth';
+import { balanceOf } from '../lib/credits';
 
 const router = Router();
 
@@ -15,8 +16,11 @@ const PACKAGES = [
 
 // GET /api/credits/balance
 router.get('/balance', authenticate, async (req: AuthRequest, res: Response) => {
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: req.user!.id } });
-  res.json({ balance: balance?.amount ?? 0 });
+  // 원라인 계정이면 원라인 포인트(한 지갑)
+  try {
+    const b = await balanceOf(req.user!.id);
+    res.json({ balance: b.amount, oneline: b.oneline });
+  } catch { res.status(503).json({ error: '원라인 포인트에 잠시 연결할 수 없어요' }); }
 });
 
 // GET /api/credits/logs
@@ -36,6 +40,8 @@ router.get('/packages', (_req, res) => res.json(PACKAGES));
 router.post('/recharge', authenticate, requireRole('BUSINESS'), async (req: AuthRequest, res: Response) => {
   const { amount, note, bankName, bankAccount, depositorName } = req.body;
   if (!PACKAGES.some(p => p.credits === parseInt(amount))) { res.status(400).json({ error: '충전 상품을 골라 주세요' }); return; }
+  const me = await prisma.user.findUnique({ where: { id: req.user!.id }, select: { olEmployeeId: true } });
+  if (me?.olEmployeeId) { res.status(400).json({ error: '원라인 앱 라운지 마켓에서 포인트를 구매해 주세요', code: 'ONELINE' }); return; }
 
   const request = await prisma.rechargeRequest.create({
     data: { userId: req.user!.id, amount: parseInt(amount), note, bankName, bankAccount, depositorName } as any,

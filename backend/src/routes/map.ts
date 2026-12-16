@@ -1,5 +1,6 @@
 import { Router, Response, Request } from 'express';
 import prisma from '../lib/prisma';
+import { balanceOf } from '../lib/credits';
 import { authenticate, AuthRequest } from '../middleware/auth';
 
 const router = Router();
@@ -35,7 +36,7 @@ router.get('/my', authenticate, async (req: AuthRequest, res: Response) => {
   if (!bp) { res.status(404).json({ error: '사업자 프로필 없음' }); return; }
 
   const setting = await prisma.mapSetting.findUnique({ where: { businessProfileId: bp.id } });
-  const balance = await prisma.creditBalance.findUnique({ where: { userId: req.user!.id } });
+  const balance = await balanceOf(req.user!.id).catch(() => ({ amount: 0, oneline: false }));
   const cfg1 = await prisma.systemConfig.findUnique({ where: { key: 'map_credit_cost_per_hour' } });
   const cfg2 = await prisma.systemConfig.findUnique({ where: { key: 'map_billing_interval_minutes' } });
 
@@ -56,7 +57,7 @@ router.put('/my', authenticate, async (req: AuthRequest, res: Response) => {
 
   if (isActive) {
     // check credit balance
-    const balance = await prisma.creditBalance.findUnique({ where: { userId: req.user!.id } });
+    const balance = await balanceOf(req.user!.id).catch(() => null);
     if (!balance || balance.amount <= 0) {
       res.status(400).json({ error: '크레딧이 부족합니다. 충전 후 활성화하세요.' });
       return;

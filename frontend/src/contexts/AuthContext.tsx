@@ -41,6 +41,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
+    // 원라인 앱에서 열림(?ol=<표>) — 원라인 계정으로 바로 로그인(261216 한 지갑). 표는 주소에서 바로 지운다.
+    const q = new URLSearchParams(window.location.search);
+    const ol = q.get('ol');
+    if (ol) {
+      q.delete('ol');
+      const rest = q.toString();
+      window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+      api.post('/auth/oneline', { token: ol })
+        .then(({ data }) => { localStorage.setItem('token', data.token); return fetchMe(); })
+        .catch(() => (localStorage.getItem('token') ? fetchMe() : undefined))
+        .finally(() => setLoading(false));
+      return;
+    }
     if (localStorage.getItem('token')) {
       fetchMe().finally(() => setLoading(false));
     } else {
