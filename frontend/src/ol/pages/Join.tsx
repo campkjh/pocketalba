@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../lib/api';
 import { toast } from '../../lib/toast';
+import { linkGuardOn, OUT_MSG } from '../linkGuard';
 import * as Ic from '../icons';
 import { ageOf, BgVideo, errMsg, Field, IMG, OlHeader, PwInput, Steps } from '../ui';
 
@@ -62,6 +63,8 @@ export function Login() {
   }
   function kakao() {
     if (kakaoOn === false) { toast.info('카카오 로그인은 연결 준비 중이에요. 아이디로 로그인해 주세요'); return; }
+    // 원라인 앱 안 = 카카오 로그인은 카카오(앱 밖)로 빠짐 → 막음(원라인 계정은 들어올 때 저절로 로그인)
+    if (linkGuardOn()) { toast.info(OUT_MSG); return; }
     window.location.href = '/api/auth/kakao/start';
   }
   return (
